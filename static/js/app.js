@@ -1,6 +1,6 @@
 /* ============================================================
    Онлайн-библиотека — Школа №73
-   by suzarux — demo v0.1.4 build 191906102026
+   by suzarux — demo v0.1.4.1 build 191906102026
    ============================================================ */
 (() => {
 'use strict';
@@ -10,18 +10,15 @@ const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 
 function toast(m, kind){
   if(!state.data || !state.data.settings.toasts) return;
-  const w=$('#toastWrap'), e=document.createElement('div');
-  e.className='toast'+(kind==='err'?' err':kind==='ok'?' ok':'');
-  e.textContent=m; w.appendChild(e);
-  setTimeout(()=>{e.classList.add('out');setTimeout(()=>e.remove(),300)},2200);
+  const w = $('#toastWrap'), e = document.createElement('div');
+  e.className = 'toast' + (kind==='err'?' err':kind==='ok'?' ok':'');
+  e.textContent = m; w.appendChild(e);
+  setTimeout(()=>{ e.classList.add('out'); setTimeout(()=>e.remove(),300); }, 2400);
 }
 
 async function api(path, opts = {}){
-  const cfg = {
-    method: opts.method || 'GET',
-    credentials: 'same-origin',
-    headers: { 'Content-Type': 'application/json' },
-  };
+  const cfg = { method: opts.method || 'GET', credentials:'same-origin',
+    headers: { 'Content-Type':'application/json' } };
   if(opts.body !== undefined) cfg.body = JSON.stringify(opts.body);
   const res = await fetch(path, cfg);
   let data = {};
@@ -32,22 +29,28 @@ async function api(path, opts = {}){
 
 const state = {
   user: null, role: 'user',
-  books: [], users: [],
+  books: [], users: [], tickets: [], chat: [],
+  externalResults: null, externalAvailable: null,
   currentBook: null, currentText: '',
-  data: null, tab: 'home', search: '', filter: 'all', sortBy: 'alpha',
-  authMode: 'login', reportTarget: null,
+  data: null, tab:'home', search:'', filter:'all', sortBy:'alpha',
+  authMode:'login', reportTarget:null,
 };
 
 const ADMIN_LOGIN = 'suzarux';
 
 function defaultData(){
   return {
-    favorites: [], notes: {}, highlights: {}, readScroll: {},
-    settings: { theme:'dark', fontSize:17, fontFamily:'Inter', fontReader:'PT Serif',
-      compact:false, anim:true, toasts:true, cols:2, glow:true, accent:'mono', radius:1,
-      logoutConfirm:false, hideRead:false, avatars:true, saveScroll:true },
-    profile: { bio:'', avatar:null, readBooks:[] },
-    stats: { timeTotal:0, lastOnline:0 },
+    favorites:[], notes:{}, highlights:{}, readScroll:{},
+    settings: {
+      theme:'dark', fontSize:17, fontFamily:'Inter', fontReader:'PT Serif',
+      compact:false, anim:true, toasts:true, cols:2, glow:true,
+      accent:'mono', radius:1,
+      logoutConfirm:false, hideRead:false, avatars:true, saveScroll:true,
+      autoTheme:false, showAuthor:true, showYear:true, confirmDelete:false,
+      readerWidth:'normal', lineHeight:'normal'
+    },
+    profile:{ bio:'', avatar:null, readBooks:[] },
+    stats:{ timeTotal:0, lastOnline:0 },
     role:'user', banned:false, muted:false
   };
 }
@@ -57,17 +60,24 @@ function scheduleSave(){
   if(!state.user) return;
   clearTimeout(saveTimer);
   saveTimer = setTimeout(() => {
-    api('/api/data', { method: 'POST', body: state.data }).catch(() => {});
+    api('/api/data', { method:'POST', body: state.data }).catch(()=>{});
   }, 500);
 }
 
-/* ---------- THEME / FONTS ---------- */
+/* ============================================================
+   ТЕМА / ШРИФТ / НАСТРОЙКИ
+   ============================================================ */
+function computeAutoTheme(){
+  const h = new Date().getHours();
+  return (h >= 7 && h < 21) ? 'light' : 'dark';
+}
 function applyTheme(t){
   const s = state.data.settings;
   s.theme = t;
   let real = t;
   if(t === 'auto'){
-    real = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+    real = s.autoTheme ? computeAutoTheme()
+      : (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
   }
   document.documentElement.setAttribute('data-theme', real);
   $$('.theme-pill[data-theme-pick]').forEach(p => p.classList.toggle('active', p.dataset.themePick === t));
@@ -101,26 +111,40 @@ function applyFontReader(family){
 function applyFont(s){
   s = Math.max(12, Math.min(34, s));
   state.data.settings.fontSize = s;
-  const t = $('#readerText'); if(t) t.style.fontSize = s+'px';
+  const t = $('#readerText'); if(t) t.style.fontSize = s + 'px';
   const fv = $('#fontValue'); if(fv) fv.textContent = s;
-  const lbl = $('#fontSizeLbl'); if(lbl) lbl.textContent = s+' px';
+  const lbl = $('#fontSizeLbl'); if(lbl) lbl.textContent = s + ' px';
   scheduleSave();
 }
-function applyCompact(v){ state.data.settings.compact = v;
+function applyCompact(v){
+  state.data.settings.compact = v;
   document.documentElement.setAttribute('data-compact', v ? 'true' : 'false');
-  const sw = $('#switchCompact'); if(sw) sw.classList.toggle('on', v); scheduleSave(); }
-function applyAnim(v){ state.data.settings.anim = v;
+  const sw = $('#switchCompact'); if(sw) sw.classList.toggle('on', v);
+  scheduleSave();
+}
+function applyAnim(v){
+  state.data.settings.anim = v;
   document.documentElement.setAttribute('data-anim', v ? 'true' : 'false');
-  const sw = $('#switchAnim'); if(sw) sw.classList.toggle('on', v); scheduleSave(); }
-function applyToasts(v){ state.data.settings.toasts = v;
-  const sw = $('#switchToasts'); if(sw) sw.classList.toggle('on', v); scheduleSave(); }
-function applyGlow(v){ state.data.settings.glow = v;
+  const sw = $('#switchAnim'); if(sw) sw.classList.toggle('on', v);
+  scheduleSave();
+}
+function applyToasts(v){
+  state.data.settings.toasts = v;
+  const sw = $('#switchToasts'); if(sw) sw.classList.toggle('on', v);
+  scheduleSave();
+}
+function applyGlow(v){
+  state.data.settings.glow = v;
   document.documentElement.setAttribute('data-glow', v ? 'true' : 'false');
-  const sw = $('#switchGlow'); if(sw) sw.classList.toggle('on', v); scheduleSave(); }
-function applyCols(n){ state.data.settings.cols = n;
+  const sw = $('#switchGlow'); if(sw) sw.classList.toggle('on', v);
+  scheduleSave();
+}
+function applyCols(n){
+  state.data.settings.cols = n;
   document.documentElement.style.setProperty('--book-cols', String(n));
   $$('.theme-pill[data-cols]').forEach(b => b.classList.toggle('active', +b.dataset.cols === n));
-  scheduleSave(); }
+  scheduleSave();
+}
 function applyLogoutConfirm(v){ state.data.settings.logoutConfirm = v;
   const sw = $('#switchLogoutConfirm'); if(sw) sw.classList.toggle('on', v); scheduleSave(); }
 function applyHideRead(v){ state.data.settings.hideRead = v;
@@ -129,7 +153,52 @@ function applyAvatars(v){ state.data.settings.avatars = v;
   const sw = $('#switchAvatars'); if(sw) sw.classList.toggle('on', v); scheduleSave(); }
 function applySaveScroll(v){ state.data.settings.saveScroll = v;
   const sw = $('#switchSaveScroll'); if(sw) sw.classList.toggle('on', v); scheduleSave(); }
-
+function applyAutoTheme(v){
+  state.data.settings.autoTheme = v;
+  const sw = $('#switchAutoTheme'); if(sw) sw.classList.toggle('on', v);
+  if(state.data.settings.theme === 'auto') applyTheme('auto');
+  scheduleSave();
+}
+function applyShowAuthor(v){
+  state.data.settings.showAuthor = v;
+  const sw = $('#switchShowAuthor'); if(sw) sw.classList.toggle('on', v);
+  scheduleSave(); renderBooks();
+}
+function applyShowYear(v){
+  state.data.settings.showYear = v;
+  const sw = $('#switchShowYear'); if(sw) sw.classList.toggle('on', v);
+  scheduleSave(); renderBooks();
+}
+function applyConfirmDelete(v){
+  state.data.settings.confirmDelete = v;
+  const sw = $('#switchConfirmDelete'); if(sw) sw.classList.toggle('on', v);
+  scheduleSave();
+}
+function applyReaderWidth(v){
+  if(!['narrow','normal','wide'].includes(v)) v = 'normal';
+  state.data.settings.readerWidth = v;
+  $$('.theme-pill[data-readerwidth]').forEach(b => b.classList.toggle('active', b.dataset.readerwidth === v));
+  applyReaderLayout();
+  scheduleSave();
+}
+function applyLineHeight(v){
+  if(!['compact','normal','spacious'].includes(v)) v = 'normal';
+  state.data.settings.lineHeight = v;
+  $$('.theme-pill[data-lineheight]').forEach(b => b.classList.toggle('active', b.dataset.lineheight === v));
+  applyReaderLayout();
+  scheduleSave();
+}
+function applyReaderLayout(){
+  const el = $('#readerText'); if(!el) return;
+  const w = state.data.settings.readerWidth;
+  const lh = state.data.settings.lineHeight;
+  const maxW = w === 'narrow' ? '620px' : w === 'wide' ? '1100px' : '820px';
+  const lineH = lh === 'compact' ? '1.55' : lh === 'spacious' ? '2.05' : '1.8';
+  el.style.maxWidth = maxW;
+  el.style.marginLeft = 'auto';
+  el.style.marginRight = 'auto';
+  el.style.lineHeight = lineH;
+}
 function syncAllUISettings(){
   const s = state.data.settings;
   applyTheme(s.theme); applyAccent(s.accent); applyRadius(s.radius);
@@ -137,23 +206,32 @@ function syncAllUISettings(){
   applyCompact(s.compact); applyAnim(s.anim); applyToasts(s.toasts); applyGlow(s.glow);
   applyCols(s.cols); applyLogoutConfirm(s.logoutConfirm); applyHideRead(s.hideRead);
   applyAvatars(s.avatars); applySaveScroll(s.saveScroll);
+  applyAutoTheme(s.autoTheme);
+  applyShowAuthor(s.showAuthor); applyShowYear(s.showYear); applyConfirmDelete(s.confirmDelete);
+  applyReaderWidth(s.readerWidth); applyLineHeight(s.lineHeight);
 }
 
-/* ---------- LOADER / CLOCK ---------- */
+/* ============================================================
+   LOADER / CLOCK
+   ============================================================ */
 function showLoader(ms=1400){
-  const l = $('#loader');
-  l.classList.remove('gone');
-  return new Promise(r => setTimeout(() => { l.classList.add('gone'); r(); }, ms));
+  const l = $('#loader'); l.classList.remove('gone');
+  return new Promise(r => setTimeout(()=>{ l.classList.add('gone'); r(); }, ms));
 }
 function startClock(){
   const t=$('#clockTime'), d=$('#clockDate');
-  const tick=()=>{ const n=new Date();
-    t.textContent=n.toLocaleTimeString('ru-RU',{hour12:false});
-    d.textContent=n.toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long',year:'numeric'}); };
+  if(!t || !d) return;
+  const tick = () => {
+    const n = new Date();
+    t.textContent = n.toLocaleTimeString('ru-RU',{hour12:false});
+    d.textContent = n.toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  };
   tick(); setInterval(tick,1000);
 }
 
-/* ---------- TABS ---------- */
+/* ============================================================
+   TABS
+   ============================================================ */
 const CRUMBS = {home:'Главная',books:'Произведения',history:'История школы',
  users:'Пользователи',tickets:'Заявки',chat:'Чат администраторов',
  add:'Добавить книгу',settings:'Настройки'};
@@ -169,9 +247,12 @@ function setTab(tab){
   if(tab === 'tickets') renderTickets();
   if(tab === 'chat') renderChat();
   if(tab === 'add') updateAddTab();
+  if(tab === 'settings') checkWikiStatus();
 }
 
-/* ---------- AUTH UI ---------- */
+/* ============================================================
+   AUTH
+   ============================================================ */
 function isAdmin(){ return state.role === 'admin'; }
 function showAuthOverlay(){ $('#authOverlay').classList.remove('hidden'); $('#app').classList.add('blurred');
   setTimeout(() => $('#authLogin').focus(), 120); }
@@ -204,11 +285,11 @@ async function submitAuth(e){
     state.role = res.role || 'user';
     localStorage.removeItem('lib73_skipped');
     const dr = await api('/api/data').catch(() => ({ data: defaultData() }));
-    // сохраняем локальные UI-настройки поверх серверных
     const kept = JSON.parse(JSON.stringify(state.data.settings || {}));
     state.data = Object.assign(defaultData(), dr.data || {});
     state.data.settings = Object.assign(state.data.settings, kept);
-    await api('/api/data', { method:'POST', body: state.data }).catch(() => {});
+    await api('/api/data', { method:'POST', body: state.data }).catch(()=>{});
+    await loadUsers();
     renderUserSlot(); updateStats(); renderBooks();
     hideAuthOverlay(); syncAllUISettings(); updateAdminUI();
     toast(state.authMode === 'login' ? 'Добро пожаловать' : 'Аккаунт создан', 'ok');
@@ -223,15 +304,14 @@ async function submitAuth(e){
     btn.textContent = old; btn.disabled = false;
   }
 }
-function skipAuth(){ localStorage.setItem('lib73_skipped', '1'); hideAuthOverlay(); }
+function skipAuth(){ localStorage.setItem('lib73_skipped','1'); hideAuthOverlay(); }
 async function logout(){
   if(state.data.settings.logoutConfirm && !confirm('Выйти из аккаунта?')) return;
   try { await api('/api/logout', { method:'POST' }); } catch(e){}
   location.reload();
 }
-
 function renderUserSlot(){
-  const slot = $('#userSlot');
+  const slot = $('#userSlot'); if(!slot) return;
   if(state.user){
     const av = state.data.profile.avatar;
     const letter = state.user.charAt(0).toUpperCase();
@@ -254,31 +334,54 @@ function renderUserSlot(){
 }
 function updateAdminUI(){
   const isAdm = isAdmin();
-  const navChat = $('#navChat');
-  const mnavChat = $('#mnavChat');
+  const navChat = $('#navChat'), mnavChat = $('#mnavChat');
   if(navChat) navChat.classList.toggle('hidden', !isAdm);
   if(mnavChat) mnavChat.classList.toggle('hidden', !isAdm);
   if(state.tab === 'chat' && !isAdm) setTab('home');
   updateAddTab();
 }
 
-/* ---------- BOOKS ---------- */
+/* ============================================================
+   BOOKS
+   ============================================================ */
 function isFav(id){ return (state.data.favorites || []).includes(id); }
 function renderBooks(){
   const q = state.search.trim().toLowerCase();
-  let list = state.books.filter(b => !q || (b.title+' '+b.author+' '+b.year).toLowerCase().includes(q));
-  if(state.filter === 'local')    list = list.filter(b => b.kind !== 'external' && b.kind !== 'pdf');
-  if(state.filter === 'uploaded') list = list.filter(b => b.uploaded);
-  if(state.filter === 'pdf')      list = list.filter(b => b.kind === 'pdf');
-  if(state.filter === 'external') list = list.filter(b => b.kind === 'external');
-  if(state.filter === 'fav')      list = list.filter(b => isFav(b.id));
-  if(state.data.settings.hideRead && state.user){
-    const rb = state.data.profile.readBooks || [];
-    list = list.filter(b => !rb.includes(b.id));
+  const showA = state.data.settings.showAuthor !== false;
+  const showY = state.data.settings.showYear !== false;
+
+  let list;
+  if(state.filter === 'external' && state.externalResults && state.externalResults.length){
+    list = state.externalResults;
+    if(q) list = list.filter(b => (b.title+' '+b.author).toLowerCase().includes(q));
+  }else{
+    list = state.books.filter(b => !q || (b.title+' '+b.author+' '+b.year).toLowerCase().includes(q));
+    if(state.filter === 'local')    list = list.filter(b => b.kind !== 'external' && b.kind !== 'pdf');
+    if(state.filter === 'uploaded') list = list.filter(b => b.uploaded);
+    if(state.filter === 'pdf')      list = list.filter(b => b.kind === 'pdf');
+    if(state.filter === 'external') list = list.filter(b => b.kind === 'external');
+    if(state.filter === 'fav')      list = list.filter(b => isFav(b.id));
+    if(state.data.settings.hideRead && state.user){
+      const rb = state.data.profile.readBooks || [];
+      list = list.filter(b => !rb.includes(b.id));
+    }
   }
+
   const wrap = $('#booksList'); wrap.innerHTML = '';
   $('#booksCount').textContent = list.length;
   $('#booksEmpty').classList.toggle('hidden', list.length > 0);
+
+  if(state.filter === 'external' && (!state.externalResults || !state.externalResults.length)){
+    wrap.innerHTML = `<div class="empty-state" style="grid-column:1/-1">
+      <div class="empty-mark">🌐</div>
+      <p style="margin-bottom:14px">Введите запрос в поиске сверху — ищем в Викитеке</p>
+      <button class="btn btn-primary btn-small" id="wikiSearchBtn">Найти во внешней библиотеке</button>
+    </div>`;
+    const b = $('#wikiSearchBtn');
+    if(b) b.addEventListener('click', promptExternalSearch);
+    return;
+  }
+
   list.forEach((b,i) => {
     const el = document.createElement('div'); el.className = 'book-card';
     el.style.animationDelay = Math.min(i*18, 300) + 'ms';
@@ -287,11 +390,17 @@ function renderBooks(){
     else if(b.kind === 'pdf') tag = '<span class="book-tag pdf">PDF</span>';
     else if(b.kind === 'external') tag = '<span class="book-tag external">Внешн.</span>';
     const fav = state.user ? isFav(b.id) : false;
+
+    const metaParts = [];
+    if(showA) metaParts.push(`<span><b>${esc(b.author)}</b></span>`);
+    if(showY) metaParts.push(`<span>${esc(String(b.year))}</span>`);
+    if(b.snippet) metaParts.push(`<span style="opacity:.7">${esc(b.snippet)}…</span>`);
+
     el.innerHTML = `
       <div class="book-badges">${tag}</div>
       <button class="book-fav ${fav?'on':''}" style="position:absolute;top:12px;right:12px;z-index:2;${tag?'display:none':''}">${fav?'★':'☆'}</button>
       <div class="book-title">${esc(b.title)}</div>
-      <div class="book-meta"><span><b>${esc(b.author)}</b></span><span>·</span><span>${esc(String(b.year))}</span></div>`;
+      <div class="book-meta">${metaParts.join('<span>·</span>')}</div>`;
     el.addEventListener('click', e => { if(e.target.closest('.book-fav')) return; openBook(b.id); });
     const favBtn = el.querySelector('.book-fav');
     if(favBtn) favBtn.addEventListener('click', e => {
@@ -314,11 +423,56 @@ function toggleFav(id){
 function updateStats(){
   $('#statBooks').textContent = state.books.length;
   $('#statUsers').textContent = state.users.length || 0;
-  const fv = $('#psFav');
-  if(fv) fv.textContent = state.user ? (state.data.favorites || []).length : 0;
+  const fv = $('#psFav'); if(fv) fv.textContent = state.user ? (state.data.favorites || []).length : 0;
 }
 
-/* ---------- USERS ---------- */
+/* ============================================================
+   ВНЕШНЯЯ БИБЛИОТЕКА
+   ============================================================ */
+function promptExternalSearch(){
+  const q = prompt('Поиск в Викитеке:', state.search || '');
+  if(!q) return;
+  doExternalSearch(q);
+}
+async function doExternalSearch(q){
+  toast('Ищем в Викитеке…');
+  try{
+    const r = await api('/api/external_search?q=' + encodeURIComponent(q));
+    if(!r.ok){
+      toast(r.error || 'Внешняя библиотека недоступна', 'err');
+      if(r.fallback_url && confirm('Открыть поиск в браузере?')) window.open(r.fallback_url, '_blank');
+      return;
+    }
+    state.externalResults = r.results || [];
+    if(!state.externalResults.length){
+      toast('Ничего не найдено во внешней библиотеке');
+    }else{
+      toast(`Найдено: ${state.externalResults.length}`, 'ok');
+    }
+    renderBooks();
+  }catch(e){
+    toast(e.message, 'err');
+  }
+}
+async function checkWikiStatus(){
+  const el = $('#wikiStatus'); if(!el) return;
+  el.textContent = 'Проверка…';
+  try{
+    const r = await api('/api/external_status');
+    state.externalAvailable = r.ok;
+    if(r.ok){
+      el.innerHTML = '<span style="color:var(--ok)">Доступна: ' + esc(r.source) + '</span>';
+    }else{
+      el.innerHTML = '<span style="color:var(--err)">Недоступна с сервера</span>';
+    }
+  }catch(e){
+    el.innerHTML = '<span style="color:var(--err)">Ошибка проверки</span>';
+  }
+}
+
+/* ============================================================
+   USERS
+   ============================================================ */
 function fmtTime(ms){
   const h = Math.floor(ms/3600000), m = Math.floor((ms%3600000)/60000);
   if(h > 0) return h + 'ч'; if(m > 0) return m + 'м'; return '—';
@@ -336,8 +490,7 @@ async function loadUsers(){
     state.users = (r.users || []).map(u => ({
       login: u.login, role: u.role, bio: u.bio, readBooks: u.readBooks,
       timeTotal: u.timeTotal, lastOnline: u.lastOnline,
-      banned: u.banned, muted: u.muted, protected: u.protected,
-      password: u.password
+      banned: u.banned, muted: u.muted, protected: u.protected, password: u.password,
     }));
   }catch(e){ state.users = []; }
 }
@@ -401,7 +554,9 @@ function renderUsers(){
       el.querySelectorAll('.ur-action[data-act]:not([data-act="revealPwd"])').forEach(btn => {
         btn.addEventListener('click', async () => {
           const act = btn.dataset.act;
-          if(act === 'delete' && !confirm(`Удалить ${u.login}?`)) return;
+          if(act === 'delete'){
+            if(state.data.settings.confirmDelete && !confirm(`Удалить ${u.login}?`)) return;
+          }
           try{
             await api('/api/user/' + encodeURIComponent(u.login) + '/action',
               { method:'POST', body:{ action: act } });
@@ -415,7 +570,9 @@ function renderUsers(){
   });
 }
 
-/* ---------- TICKETS ---------- */
+/* ============================================================
+   TICKETS
+   ============================================================ */
 async function loadTickets(){
   try{ const r = await api('/api/tickets'); state.tickets = r.tickets || []; }
   catch(e){ state.tickets = []; }
@@ -446,7 +603,9 @@ function renderTickets(){
   });
 }
 
-/* ---------- CHAT ---------- */
+/* ============================================================
+   CHAT
+   ============================================================ */
 async function loadChat(){
   try{ const r = await api('/api/chat'); state.chat = r.chat || []; }
   catch(e){ state.chat = []; }
@@ -506,14 +665,21 @@ async function renderChat(){
     }
     wrap.appendChild(el);
   });
+
   wrap.querySelectorAll('[data-act]').forEach(btn => {
     btn.addEventListener('click', async () => {
       const id = btn.dataset.id, act = btn.dataset.act;
+      if(act === 'delete' && state.data.settings.confirmDelete){
+        if(!confirm('Удалить сообщение?')) return;
+      }
       try{
-        if(act === 'resolve')
+        if(act === 'resolve'){
           await api('/api/chat/resolve', { method:'POST', body:{ id } });
-        else if(act === 'delete')
+        }else if(act === 'delete'){
           await api('/api/chat/delete', { method:'POST', body:{ id } });
+          await loadTickets();
+          renderTickets();
+        }
         await renderChat();
         toast('Готово', 'ok');
       }catch(e){ toast(e.message, 'err'); }
@@ -539,7 +705,9 @@ function renderChatAdmins(){
   });
 }
 
-/* ---------- PROFILE ---------- */
+/* ============================================================
+   PROFILE
+   ============================================================ */
 function openProfileModal(){
   if(!requireAuth('Войдите, чтобы открыть профиль')) return;
   const d = state.data;
@@ -592,9 +760,7 @@ function handleAvatarUpload(file){
       const sx = (img.width - size)/2, sy = (img.height - size)/2;
       ctx.drawImage(img, sx, sy, size, size, 0, 0, 128, 128);
       state.data.profile.avatar = canvas.toDataURL('image/jpeg', 0.85);
-      scheduleSave();
-      openProfileModal();
-      renderUserSlot();
+      scheduleSave(); openProfileModal(); renderUserSlot();
       toast('Аватар обновлён', 'ok');
     };
     img.src = e.target.result;
@@ -603,9 +769,7 @@ function handleAvatarUpload(file){
 }
 async function changePassword(){
   const err = $('#passError'); err.textContent = '';
-  const oldP = $('#oldPass').value;
-  const n1 = $('#newPass').value;
-  const n2 = $('#newPass2').value;
+  const oldP = $('#oldPass').value, n1 = $('#newPass').value, n2 = $('#newPass2').value;
   if(!oldP || !n1 || !n2){ err.textContent = 'Заполните все поля'; return; }
   if(n1.length < 6){ err.textContent = 'Новый пароль не короче 6 символов'; return; }
   if(n1 !== n2){ err.textContent = 'Пароли не совпадают'; return; }
@@ -616,12 +780,11 @@ async function changePassword(){
   }catch(e){ err.textContent = e.message; }
 }
 
-/* ---------- READER ---------- */
+/* ============================================================
+   READER
+   ============================================================ */
 function openBook(id){
-  if(id.startsWith('wiki:')){
-    openExternalBook(id);
-    return;
-  }
+  if(id.startsWith('wiki:')){ openExternalBook(id); return; }
   api('/api/book?id=' + encodeURIComponent(id)).then(r => {
     if(!r.book) return;
     mountReader(r.book);
@@ -629,10 +792,21 @@ function openBook(id){
 }
 async function openExternalBook(id){
   toast('Загрузка из Викитеки…');
+  const title = id.replace(/^wiki:/, '');
+  const url = 'https://ru.wikisource.org/wiki/' + encodeURIComponent(title.replace(/ /g, '_'));
   try{
     const r = await api('/api/book?id=' + encodeURIComponent(id));
+    const txt = (r.book && r.book.text) || '';
+    if(!txt || txt.startsWith('[')){
+      if(confirm('Внешняя библиотека недоступна с сервера. Открыть статью в браузере?')){
+        window.open(url, '_blank');
+      }
+      return;
+    }
     mountReader(r.book);
-  }catch(e){ toast(e.message, 'err'); }
+  }catch(e){
+    if(confirm('Ошибка загрузки. Открыть в браузере?')) window.open(url, '_blank');
+  }
 }
 function mountReader(book){
   state.currentBook = book;
@@ -643,6 +817,7 @@ function mountReader(book){
   $('#readerFav').textContent = on ? '★' : '☆';
   $('#readerFav').classList.toggle('on', on);
   applyFont(state.data.settings.fontSize);
+  applyReaderLayout();
   renderText(); renderNotes(); renderLegend();
   $('#reader').classList.remove('hidden');
   $('#notesPanel').classList.add('collapsed');
@@ -734,6 +909,7 @@ async function renderCommentsInPlace(){
       const db = el.querySelector('[data-act="delete"]');
       if(rb) rb.addEventListener('click', () => openReportModal(c));
       if(db) db.addEventListener('click', async () => {
+        if(state.data.settings.confirmDelete && !confirm('Удалить комментарий?')) return;
         try{
           await api('/api/comments/delete', { method:'POST', body:{ book: bid, id: c.id } });
           renderCommentsInPlace();
@@ -774,7 +950,9 @@ async function submitReport(){
   }catch(e){ $('#reportError').textContent = e.message; }
 }
 
-/* ---------- UPLOAD ---------- */
+/* ============================================================
+   UPLOAD
+   ============================================================ */
 function updateAddTab(){
   const isAdm = isAdmin();
   const panel = $('#adminUploadPanel');
@@ -825,7 +1003,9 @@ function handleFileUpload(files){
   Array.from(files || []).forEach(uploadFile);
 }
 
-/* ---------- EASTER EGG ---------- */
+/* ============================================================
+   EASTER EGG
+   ============================================================ */
 let logoClicks = 0, logoResetTimer = null, easterTimer = null, faceTimer = null;
 const EG_FACES = [':3', '>_<', 'o_o', '^_^', '-_-', ':D', ';3', '>_>', '<_<', 'Ò_Ó', '¬_¬', ':P'];
 function triggerEaster(){
@@ -843,7 +1023,9 @@ function triggerEaster(){
   }, 10000);
 }
 
-/* ---------- EXPORT / RESET ---------- */
+/* ============================================================
+   EXPORT / RESET
+   ============================================================ */
 function exportData(){
   if(!state.user){ toast('Войдите в аккаунт', 'err'); return; }
   const blob = new Blob([JSON.stringify({ exported: new Date().toISOString(), login: state.user, data: state.data }, null, 2)], { type:'application/json' });
@@ -866,6 +1048,7 @@ function importData(file){
       state.data = Object.assign(defaultData(), parsed.data);
       state.data.settings = Object.assign(state.data.settings, keep);
       await api('/api/data', { method:'POST', body: state.data });
+      syncAllUISettings();
       renderBooks(); updateStats();
       toast('Данные импортированы', 'ok');
     }catch(err){ toast('Ошибка чтения файла', 'err'); }
@@ -889,7 +1072,9 @@ async function resetAllData(){
   toast('Данные профиля удалены', 'ok');
 }
 
-/* ---------- INIT ---------- */
+/* ============================================================
+   INIT
+   ============================================================ */
 async function loadBooks(){
   try{ const r = await api('/api/books'); state.books = r.books || []; }
   catch(e){ state.books = []; }
@@ -922,12 +1107,15 @@ async function boot(){
   }
 
   syncAllUISettings();
-  renderUserSlot(); updateStats(); renderBooks();
+  renderUserSlot(); updateStats(); renderBooks(); renderTickets();
   if(isAdmin()) await renderChat(); else updateChatBadge();
 
   window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => {
-    if(state.data.settings.theme === 'auto') applyTheme('auto');
+    if(state.data.settings.theme === 'auto' && !state.data.settings.autoTheme) applyTheme('auto');
   });
+  setInterval(() => {
+    if(state.data.settings.theme === 'auto' && state.data.settings.autoTheme) applyTheme('auto');
+  }, 60 * 60 * 1000);
 
   await loaderP;
   $('#app').classList.remove('hidden');
@@ -963,6 +1151,8 @@ function bindEvents(){
   $$('.accent-swatch').forEach(s => s.addEventListener('click', () => applyAccent(s.dataset.accent)));
   $$('.theme-pill[data-radius]').forEach(b => b.addEventListener('click', () => applyRadius(+b.dataset.radius)));
   $$('.theme-pill[data-cols]').forEach(b => b.addEventListener('click', () => applyCols(+b.dataset.cols)));
+  $$('.theme-pill[data-readerwidth]').forEach(b => b.addEventListener('click', () => applyReaderWidth(b.dataset.readerwidth)));
+  $$('.theme-pill[data-lineheight]').forEach(b => b.addEventListener('click', () => applyLineHeight(b.dataset.lineheight)));
 
   $('#fontFamilySelect').addEventListener('change', e => applyFontFamily(e.target.value));
   $('#fontReaderSelect').addEventListener('change', e => applyFontReader(e.target.value));
@@ -977,17 +1167,24 @@ function bindEvents(){
   $('#switchHideRead').addEventListener('click', () => applyHideRead(!state.data.settings.hideRead));
   $('#switchAvatars').addEventListener('click', () => applyAvatars(!state.data.settings.avatars));
   $('#switchSaveScroll').addEventListener('click', () => applySaveScroll(!state.data.settings.saveScroll));
+  $('#switchAutoTheme').addEventListener('click', () => applyAutoTheme(!state.data.settings.autoTheme));
+  $('#switchShowAuthor').addEventListener('click', () => applyShowAuthor(!state.data.settings.showAuthor));
+  $('#switchShowYear').addEventListener('click', () => applyShowYear(!state.data.settings.showYear));
+  $('#switchConfirmDelete').addEventListener('click', () => applyConfirmDelete(!state.data.settings.confirmDelete));
 
   $('#exportData').addEventListener('click', exportData);
   $('#importDataBtn').addEventListener('click', () => $('#importDataInput').click());
   $('#importDataInput').addEventListener('change', e => { importData(e.target.files[0]); e.target.value = ''; });
   $('#resetUIPrefs').addEventListener('click', resetUIPrefs);
   $('#resetAllData').addEventListener('click', resetAllData);
+  $('#wikiCheck').addEventListener('click', checkWikiStatus);
 
   $$('.filter-chip').forEach(c => c.addEventListener('click', () => {
     $$('.filter-chip').forEach(x => x.classList.remove('active'));
     c.classList.add('active');
-    state.filter = c.dataset.filter; renderBooks();
+    state.filter = c.dataset.filter;
+    if(state.filter !== 'external') state.externalResults = null;
+    renderBooks();
   }));
   $$('.sort-btn').forEach(b => b.addEventListener('click', () => {
     $$('.sort-btn').forEach(x => x.classList.remove('active'));
@@ -995,7 +1192,17 @@ function bindEvents(){
     state.sortBy = b.dataset.sort; renderUsers();
   }));
 
-  $('#searchInput').addEventListener('input', e => { state.search = e.target.value; renderBooks(); });
+  $('#searchInput').addEventListener('input', e => {
+    state.search = e.target.value;
+    if(state.filter === 'external'){
+      clearTimeout(window._wikiTimer);
+      window._wikiTimer = setTimeout(() => {
+        if(state.search.trim().length >= 3) doExternalSearch(state.search.trim());
+      }, 600);
+    }else{
+      renderBooks();
+    }
+  });
 
   $('#readerFontMinus').addEventListener('click', () => applyFont(state.data.settings.fontSize - 1));
   $('#readerFontPlus').addEventListener('click', () => applyFont(state.data.settings.fontSize + 1));
