@@ -1,221 +1,206 @@
 <!DOCTYPE html>
-<html lang="ru" data-theme="dark">
+<html lang="ru" data-theme="dark" data-accent="violet" data-density="normal" data-hotbar="top" data-sidebar="left">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Библиотека №73 — Release v1.0</title>
-    <link rel="stylesheet" href="/static/css/style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0a12">
+<title>{{ app_name }}</title>
+<link rel="icon" type="image/svg+xml" href="/static/icons/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=PT+Serif:wght@400;700&family=Unbounded:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/css/style.css">
 </head>
 <body>
-    <svg style="display:none" xmlns="http://www.w3.org/2000/svg">
-        <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M10 11v6M14 11v6"/></symbol>
-        <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></symbol>
-        <symbol id="i-user" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
-        <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></symbol>
-        <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></symbol>
-        <symbol id="i-message" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
-        <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></symbol>
-        <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></symbol>
-        <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></symbol>
-        <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></symbol>
-        <symbol id="i-cross" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
-        <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></symbol>
-    </svg>
+<div id="app" class="app">
 
-    <div class="app hidden" id="app">
-        <aside class="sidebar">
-            <div class="brand">
-                <div class="brand-logo">Б</div>
-                <div>
-                    <div class="brand-title">Библиотека</div>
-                    <div class="brand-sub">Школа №73</div>
-                </div>
-            </div>
-
-            <nav class="nav">
-                <div class="nav-group">
-                    <div class="nav-section-title">Библиотека</div>
-                    <button class="nav-item active" data-tab="home"><svg class="icon"><use href="#i-home"/></svg>Главная</button>
-                    <button class="nav-item" data-tab="books"><svg class="icon"><use href="#i-book"/></svg>Произведения</button>
-                    <button class="nav-item" data-tab="forum"><svg class="icon"><use href="#i-message"/></svg>Форум</button>
-                    <button class="nav-item" data-tab="history"><svg class="icon"><use href="#i-calendar"/></svg>История школы</button>
-                </div>
-
-                <div class="nav-group">
-                    <div class="nav-section-title">Управление</div>
-                    <button class="nav-item" data-tab="users"><svg class="icon"><use href="#i-user"/></svg>Пользователи</button>
-                    <button class="nav-item" data-tab="tickets"><svg class="icon"><use href="#i-file"/></svg>Заявки<span class="nav-badge" id="ticketsBadge">0</span></button>
-                    <button class="nav-item" data-tab="add"><svg class="icon"><use href="#i-star"/></svg>Добавить книгу</button>
-                </div>
-
-                <div class="nav-group hidden" id="adminNavGroup">
-                    <div class="nav-section-title" style="color:var(--err)">Админ-панель</div>
-                    <button class="nav-item" data-tab="chat"><svg class="icon"><use href="#i-message"/></svg>Чат админов<span class="nav-badge" id="chatBadge">0</span></button>
-                </div>
-
-                <div class="nav-group">
-                    <div class="nav-section-title">Система</div>
-                    <button class="nav-item" data-tab="faq"><svg class="icon"><use href="#i-info"/></svg>FAQ и контакты</button>
-                    <button class="nav-item" data-tab="settings"><svg class="icon"><use href="#i-gear"/></svg>Настройки</button>
-                </div>
-            </nav>
-
-            <div class="sidebar-footer">
-                <div class="user-slot" id="userSlot">
-                    <button class="btn btn-primary btn-small btn-full" id="loginBtn">Войти</button>
-                </div>
-            </div>
-        </aside>
-
-        <main class="main">
-            <header class="topbar">
-                <div class="crumbs">
-                    <span class="crumb-root">Библиотека</span>
-                    <span class="crumb-sep">/</span>
-                    <span class="crumb-cur" id="crumbCurrent">Главная</span>
-                </div>
-            </header>
-
-            <div class="content">
-                <section class="tab-panel active" id="tab-home">
-                    <div class="banner">
-                        <h2>Онлайн-библиотека<br>МБОУ «Школа №73 г.о. Самара»</h2>
-                        <p>Читайте школьную программу прямо в браузере. Рекомендации на основе хештегов, форум с обсуждениями и удобная читалка.</p>
-                    </div>
-                    <div class="home-grid">
-                        <div class="card"><div class="clock-time" id="clockTime">00:00:00</div><div class="clock-date" id="clockDate">—</div></div>
-                        <div class="card"><div class="stat-value" id="statBooks">0</div><div class="stat-label">произведений</div></div>
-                        <div class="card"><div class="stat-value" id="statUsers">0</div><div class="stat-label">читателей</div></div>
-                    </div>
-                </section>
-
-                <section class="tab-panel" id="tab-books">
-                    <div class="books-head">
-                        <h3>Произведения</h3>
-                        <span class="books-count" id="booksCount">0</span>
-                    </div>
-                    <div class="tag-cloud" id="tagCloud"></div>
-                    <div class="books-scroll" id="booksList"></div>
-                </section>
-
-                <section class="tab-panel" id="tab-forum">
-                    <div class="forum-head">
-                        <h3>Форум</h3>
-                        <button class="btn btn-primary btn-small" id="forumCreateBtn">+ Новая тема</button>
-                    </div>
-                    <div id="forumList" class="forum-list"></div>
-                </section>
-
-                <section class="tab-panel" id="tab-faq">
-                    <div class="faq-grid">
-                        <div>
-                            <h3 style="margin-bottom:16px">Частые вопросы</h3>
-                            <div class="faq-list">
-                                <details class="faq-item">
-                                    <summary>Как начать читать книги?</summary>
-                                    <div class="faq-answer">Вы можете читать без регистрации. Перейдите во вкладку «Произведения» и выберите книгу.</div>
-                                </details>
-                                <details class="faq-item">
-                                    <summary>Как добавить книгу?</summary>
-                                    <div class="faq-answer">Загружать книги могут только администраторы. Оставьте заявку во вкладке «Заявки».</div>
-                                </details>
-                            </div>
-                        </div>
-                        <div>
-                            <h3 style="margin-bottom:16px">Контакты</h3>
-                            <div class="contact-cards">
-                                <a href="https://t.me/suzarux" target="_blank" class="contact-card">
-                                    <div class="cc-info">
-                                        <div class="cc-label">Telegram</div>
-                                        <div class="cc-value">@suzarux</div>
-                                    </div>
-                                </a>
-                                <a href="tel:+79277088815" class="contact-card">
-                                    <div class="cc-info">
-                                        <div class="cc-label">Телефон</div>
-                                        <div class="cc-value">+7 (927) 708-88-15</div>
-                                    </div>
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-                </section>
-
-                <section class="tab-panel" id="tab-add">
-                    <div class="card" style="max-width:720px">
-                        <h3 style="margin-bottom:10px">Добавить произведение</h3>
-                        <div id="adminUploadPanel">
-                            <div class="field">
-                                <span>Название</span>
-                                <input type="text" id="upTitle">
-                            </div>
-                            <div class="field">
-                                <span>Автор</span>
-                                <input type="text" id="upAuthor">
-                            </div>
-                            <div class="field">
-                                <span>Текст (или ссылка)</span>
-                                <textarea id="upText" style="min-height:120px"></textarea>
-                            </div>
-                            <button class="btn btn-primary" id="uploadBtn">Сохранить</button>
-                        </div>
-                    </div>
-                </section>
-
-                <section class="tab-panel" id="tab-chat">
-                    <div class="chat-wrap">
-                        <div class="chat-main">
-                            <div class="chat-head">
-                                <h3>Чат админов</h3>
-                            </div>
-                            <div class="chat-messages" id="chatMessages"></div>
-                            <div class="chat-input-row">
-                                <textarea id="chatInput" placeholder="Сообщение..."></textarea>
-                                <button class="btn btn-primary" id="chatSend">→</button>
-                            </div>
-                        </div>
-                    </div>
-                </section>
-
-                <section class="tab-panel" id="tab-users">
-                    <div class="users-head"><h3>Пользователи</h3></div>
-                    <div class="users-list" id="usersList"></div>
-                </section>
-
-                <section class="tab-panel" id="tab-tickets">
-                    <div class="tickets-head"><h3>Заявки</h3></div>
-                    <div class="tickets-list" id="ticketsList"></div>
-                </section>
-
-                <section class="tab-panel" id="tab-settings">
-                    <div class="settings-grid">
-                        <div class="setting-card">
-                            <h4>Оформление</h4>
-                            <div class="setting-row">
-                                <div class="setting-row-label">Тема</div>
-                                <div class="theme-pills">
-                                    <button class="theme-pill" data-theme-pick="light">Светлая</button>
-                                    <button class="theme-pill active" data-theme-pick="dark">Тёмная</button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </section>
-            </div>
-        </main>
+<aside class="sidebar" id="sidebar" aria-label="Навигация">
+  <a class="brand" href="#/home">
+    <div class="brand-logo" data-icon="books"></div>
+    <div class="brand-text">
+      <span class="brand-title">{{ app_name }}</span>
+      <span class="brand-sub">v{{ version }}</span>
     </div>
+  </a>
 
-    <div class="modal-overlay hidden" id="authModal">
-        <div class="modal">
-            <button class="modal-close" id="authClose">×</button>
-            <h3>Вход в систему</h3>
-            <div class="field"><span>Логин</span><input type="text" id="authLogin"></div>
-            <div class="field"><span>Пароль</span><input type="password" id="authPassword"></div>
-            <div class="auth-error" id="authError"></div>
-            <button class="btn btn-primary btn-full" id="doLogin">Войти</button>
-        </div>
+  <nav class="side-nav">
+    <div class="side-nav-group">
+      <div class="side-nav-label" data-i18n="nav.group.menu">Меню</div>
+      <button class="side-nav-item" data-tab="home"><span data-icon="home"></span><span data-i18n="nav.home">Главная</span></button>
+      <button class="side-nav-item" data-tab="books"><span data-icon="books"></span><span data-i18n="nav.books">Каталог</span></button>
+      <button class="side-nav-item" data-tab="forum"><span data-icon="forum"></span><span data-i18n="nav.forum">Форум</span></button>
+      <button class="side-nav-item" data-tab="history"><span data-icon="history"></span><span data-i18n="nav.history">История</span></button>
     </div>
+    <div class="side-nav-group">
+      <div class="side-nav-label" data-i18n="nav.group.community">Сообщество</div>
+      <button class="side-nav-item" data-tab="news"><span data-icon="news"></span><span data-i18n="nav.news">Новости</span><span class="side-nav-badge accent" id="newsBadge">0</span></button>
+      <button class="side-nav-item" data-tab="users"><span data-icon="users"></span><span data-i18n="nav.users">Пользователи</span></button>
+    </div>
+  </nav>
 
-    <script src="/static/js/app.js"></script>
+  <div class="side-footer">
+    <button class="user-chip" id="userBtn" aria-haspopup="true">
+      <div class="user-avatar" id="userAvatar">?</div>
+      <div class="user-info">
+        <div class="user-name" id="userName">Гость</div>
+        <div class="user-role" id="userRole">GUEST</div>
+      </div>
+    </button>
+    <button class="side-footer-item" data-tab="settings"><span data-icon="settings"></span><span data-i18n="nav.settings">Настройки</span></button>
+    <div class="user-dropdown" id="userDropdown">
+      <button class="dropdown-item" id="dropLogin" data-icon="vk" data-icon-size="16"><span data-i18n="auth.vk">Войти через VK</span></button>
+      <button class="dropdown-item danger" id="dropLogout" style="display:none" data-icon="arrowL" data-icon-size="16"><span data-i18n="auth.logout">Выйти</span></button>
+    </div>
+  </div>
+</aside>
+
+<div class="main">
+  <header class="page-header">
+    <button class="mobile-menu-btn" id="menuBtn" aria-label="Меню" data-icon="menu"></button>
+    <div class="page-title" id="pageTitle" data-i18n="nav.home">Главная</div>
+    <div class="page-meta"><span class="clock" id="clock">—</span></div>
+  </header>
+
+  <main class="page-main">
+    <section class="tab active" id="tab-home"></section>
+    <section class="tab" id="tab-books"></section>
+    <section class="tab" id="tab-forum"></section>
+    <section class="tab" id="tab-history"></section>
+    <section class="tab" id="tab-news"></section>
+    <section class="tab" id="tab-users"></section>
+    <section class="tab" id="tab-settings"></section>
+  </main>
+</div>
+
+</div>
+
+<div class="drawer-overlay" id="drawerOverlay"></div>
+
+<div class="auth-overlay" id="authOverlay" role="dialog" aria-modal="true">
+  <div class="auth-card">
+    <div class="auth-logo" data-icon="books"></div>
+    <h1 class="auth-title">Библио<span class="grad">тека</span></h1>
+    <p class="auth-sub">Школа №73 · онлайн</p>
+    <button class="vk-btn" id="vkLoginBtn" type="button">
+      <svg class="vk-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.16 18.16c-6.07 0-9.53-4.16-9.67-11.08h3.04c.1 5.08 2.34 7.23 4.11 7.67V7.08h2.86v4.4c1.76-.19 3.6-2.18 4.22-4.4h2.86c-.47 2.74-2.47 4.73-3.89 5.56 1.42.68 3.7 2.41 4.57 5.52h-3.14c-.68-2.12-2.34-3.76-4.62-3.99v4h-.34z"/></svg>
+      <span data-i18n="auth.vk">Войти через VK</span>
+    </button>
+    <button class="auth-skip" id="authSkip" type="button" data-i18n="auth.guest">Продолжить без входа →</button>
+    <div class="auth-hint"><span data-i18n="auth.hint">Никнейм подтянется из VK</span><br><span data-i18n="auth.hint2">Админ-доступ</span>: <code>suzarux</code></div>
+  </div>
+</div>
+
+<div class="vk-modal" id="vkModal" role="dialog" aria-modal="true">
+  <div class="vk-modal-card">
+    <div class="vk-modal-head">VK ID</div>
+    <div class="vk-modal-sub">Выберите аккаунт</div>
+    <button class="vk-account" data-vk-login="suzarux" data-vk-name="suzarux"><div class="vk-avatar alt3">S</div><div><div class="vk-name">suzarux <span class="vk-admin-badge">ADMIN</span></div><div class="vk-handle">@suzarux</div></div></button>
+    <button class="vk-account" data-vk-login="anna.k" data-vk-name="Анна Кузнецова"><div class="vk-avatar">А</div><div><div class="vk-name">Анна Кузнецова</div><div class="vk-handle">@anna.k</div></div></button>
+    <button class="vk-account" data-vk-login="dmitry.s" data-vk-name="Дмитрий Соколов"><div class="vk-avatar alt1">Д</div><div><div class="vk-name">Дмитрий Соколов</div><div class="vk-handle">@dmitry.s</div></div></button>
+    <button class="vk-account" data-vk-login="maria" data-vk-name="Мария Лебедева"><div class="vk-avatar alt2">М</div><div><div class="vk-name">Мария Лебедева</div><div class="vk-handle">@maria</div></div></button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="uploadModal" role="dialog" aria-modal="true">
+  <div class="modal">
+    <button class="modal-close" data-close="uploadModal">×</button>
+    <h3 data-i18n="books.add">Добавить книгу</h3>
+    <form id="uploadForm" class="form-grid">
+      <label class="field"><span class="field-label" data-i18n="books.new.title">Название</span><input class="field-input" id="upTitle" maxlength="120" required></label>
+      <label class="field"><span class="field-label" data-i18n="books.new.author">Автор</span><input class="field-input" id="upAuthor" maxlength="80" required></label>
+      <div class="field-row">
+        <label class="field"><span class="field-label" data-i18n="books.new.year">Год</span><input class="field-input" id="upYear" maxlength="4"></label>
+        <label class="field"><span class="field-label" data-i18n="books.new.tag">Тег</span>
+          <select class="field-input" id="upTag"><option>Роман</option><option>Повесть</option><option>Рассказ</option><option>Поэма</option><option>Эпопея</option><option>Пьеса</option><option>Стихи</option></select>
+        </label>
+      </div>
+      <label class="field"><span class="field-label" data-i18n="books.new.file">Файл книги</span><input class="field-input" id="upFile" type="file" accept=".txt,.md,.docx,.pdf,.fb2,.epub" required></label>
+      <label class="field"><span class="field-label" data-i18n="books.cover">Обложка</span><input class="field-input" id="upCover" type="file" accept="image/jpeg,image/png,image/webp"></label>
+      <div class="form-actions">
+        <button type="button" class="btn btn-ghost" data-close="uploadModal" data-i18n="common.cancel">Отмена</button>
+        <button type="submit" class="btn btn-primary" data-i18n="books.new.submit">Добавить</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="modal-overlay" id="newsModal" role="dialog" aria-modal="true">
+  <div class="modal">
+    <button class="modal-close" data-close="newsModal">×</button>
+    <h3 id="newsModalTitle" data-i18n="news.write">Новость</h3>
+    <label class="field"><span class="field-label" data-i18n="news.field.title">Заголовок</span><input class="field-input" id="newsTitle" maxlength="160"></label>
+    <label class="field"><span class="field-label" data-i18n="news.field.body">Текст</span><textarea class="field-input" id="newsBody" maxlength="5000"></textarea></label>
+    <label class="field" id="newsPinField" style="display:none"><span class="field-label"><input type="checkbox" id="newsPin"> <span data-i18n="news.pin">Закрепить</span></span></label>
+    <div class="form-actions">
+      <button type="button" class="btn btn-ghost" data-close="newsModal" data-i18n="common.cancel">Отмена</button>
+      <button type="button" class="btn btn-primary" id="newsSubmit" data-i18n="news.publish">Опубликовать</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="threadModal" role="dialog" aria-modal="true">
+  <div class="modal">
+    <button class="modal-close" data-close="threadModal">×</button>
+    <h3 data-i18n="forum.new">Новая тема</h3>
+    <label class="field"><span class="field-label" data-i18n="forum.new.cat">Категория</span><select class="field-input" id="threadCat"></select></label>
+    <label class="field"><span class="field-label" data-i18n="forum.new.title">Заголовок</span><input class="field-input" id="threadTitle" maxlength="160"></label>
+    <label class="field"><span class="field-label" data-i18n="forum.new.msg">Сообщение</span><textarea class="field-input" id="threadText" maxlength="5000"></textarea></label>
+    <div class="form-actions">
+      <button type="button" class="btn btn-ghost" data-close="threadModal" data-i18n="common.cancel">Отмена</button>
+      <button type="button" class="btn btn-primary" id="threadSubmit" data-i18n="forum.new.create">Создать</button>
+    </div>
+  </div>
+</div>
+
+<div class="reader" id="reader" aria-hidden="true">
+  <div class="reader-top">
+    <button class="btn btn-ghost btn-icon" id="readerClose" data-icon="arrowL" aria-label="Закрыть"></button>
+    <div class="reader-head">
+      <div class="reader-title" id="readerTitle">—</div>
+      <div class="reader-sub" id="readerSub">—</div>
+    </div>
+    <div class="reader-actions">
+      <button class="reader-btn" id="readerNotes" data-icon="file" aria-label="Заметки"></button>
+      <button class="reader-btn" id="readerFav" data-icon="star" aria-label="В избранное"></button>
+      <button class="reader-btn" id="readerPlus" aria-label="Больше">A+</button>
+      <button class="reader-btn" id="readerMinus" aria-label="Меньше">A−</button>
+    </div>
+  </div>
+  <div class="reader-body" id="readerBody">
+    <div class="reader-text" id="readerText"></div>
+  </div>
+  <div class="reader-progress"><div class="reader-progress-fill" id="readerProgress"></div></div>
+</div>
+
+<div class="notes-float" id="notesFloat" style="display:none">
+  <div class="notes-float-header" id="notesHeader">
+    <span class="notes-float-title">Заметки</span>
+    <div class="notes-float-controls">
+      <button class="notes-float-btn" id="notesMin" aria-label="Свернуть">−</button>
+      <button class="notes-float-btn close" id="notesClose" aria-label="Закрыть">×</button>
+    </div>
+  </div>
+  <div class="notes-float-body">
+    <textarea class="notes-textarea" id="notesInput" placeholder="Новая заметка…" maxlength="5000"></textarea>
+    <button class="btn btn-primary btn-sm" id="notesAdd">Добавить</button>
+    <div class="notes-list" id="notesList"></div>
+  </div>
+</div>
+
+<div class="hl-toolbar" id="hlToolbar" role="toolbar">
+  <button class="hl-color" data-color="yellow" aria-label="Жёлтый"></button>
+  <button class="hl-color" data-color="green" aria-label="Зелёный"></button>
+  <button class="hl-color" data-color="blue" aria-label="Синий"></button>
+  <button class="hl-color" data-color="pink" aria-label="Розовый"></button>
+  <button class="hl-color" data-color="violet" aria-label="Фиолетовый"></button>
+</div>
+
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script src="/static/js/core.js"></script>
+<script src="/static/js/annotations.js"></script>
+<script src="/static/js/books.js"></script>
+<script src="/static/js/community.js"></script>
+<script src="/static/js/app.js"></script>
 </body>
 </html>
