@@ -1,0 +1,6 @@
+{
+  "secret_key": "change-me",
+  "port": 5000,
+  "host": "0.0.0.0",
+  "admin_ip": "127.0.0.1"
+}\n
