@@ -1,0 +1,14 @@
+{
+  "name": "school73-samara-prototype",
+  "version": "1.0.0",
+  "description": "School 73 Samara - Official Site Prototype with Admin UI and Accessibility",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {},
+  "engines": {
+    "node": ">=14.0.0"
+  }
+}
