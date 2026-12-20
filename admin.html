@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Редактор новостей — МБОУ «Школа №73»</title>
+    <link rel="stylesheet" href="assets/fonts/fonts.css">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        body { padding: 2rem 1rem 4rem; }
+        .admin-wrap { max-width: 980px; margin: 0 auto; display: flex; flex-direction: column; gap: 1.4rem; }
+        .admin-card { background: var(--surface); border: 1px solid var(--card-border); border-radius: var(--radius); padding: 1.4rem; backdrop-filter: blur(14px); box-shadow: var(--shadow-sm); }
+        .admin-card h2 { margin: 0 0 .8rem; font-family: 'Unbounded', sans-serif; font-size: 1.1rem; }
+        .admin-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+        @media (max-width: 700px) { .admin-grid { grid-template-columns: 1fr; } }
+        label { display: flex; flex-direction: column; gap: .35rem; font-size: .82rem; color: var(--muted); font-weight: 600; }
+        input, textarea { font: inherit; font-size: .92rem; padding: .6rem .8rem; border-radius: var(--radius-sm); border: 1px solid var(--card-border); background: var(--surface-strong); color: var(--text); }
+        textarea { min-height: 90px; resize: vertical; }
+        .admin-actions { display: flex; gap: .7rem; align-items: center; flex-wrap: wrap; margin-top: 1rem; }
+        .admin-item { border: 1px solid var(--line); border-radius: var(--radius-sm); padding: .9rem 1rem; display: flex; justify-content: space-between; gap: 1rem; align-items: flex-start; }
+        .admin-item + .admin-item { margin-top: .6rem; }
+        .admin-item small { color: var(--muted); }
+        .admin-item h3 { margin: 0 0 .2rem; font-size: .98rem; }
+        .admin-item p { margin: .3rem 0 0; font-size: .86rem; color: var(--text-soft); }
+        .admin-msg { font-size: .85rem; }
+        .admin-msg.ok { color: #2f7a52; }
+        .admin-msg.bad { color: #b0413e; }
+        .off-item { border-bottom: 1px solid var(--line); padding: .7rem 0; display: flex; justify-content: space-between; gap: 1rem; align-items: center; }
+        .off-item small { color: var(--muted); }
+    </style>
+</head>
+<body>
+    <div class="admin-wrap">
+        <div class="admin-card">
+            <h2>Редактор новостей школы</h2>
+            <p class="section-subtitle" style="margin-bottom:.6rem">Новости публикуются через сервер (<code>server.js</code>) и сразу появляются на главной странице сайта.</p>
+            <label>Токен администратора (ADMIN_TOKEN)
+                <input id="token" type="password" placeholder="school73-admin" autocomplete="off">
+            </label>
+            <div class="admin-actions">
+                <button class="btn" id="saveToken" type="button">Сохранить токен</button>
+                <span class="admin-msg" id="msg"></span>
+            </div>
+        </div>
+
+        <div class="admin-card">
+            <h2>Новая новость</h2>
+            <form id="newsForm">
+                <div class="admin-grid">
+                    <label>Заголовок
+                        <input name="title" required maxlength="200" placeholder="Например: Школьный этап олимпиады">
+                    </label>
+                    <label>Дата
+                        <input name="date" type="date">
+                    </label>
+                </div>
+                <label style="margin-top:.8rem">Текст новости
+                    <textarea name="excerpt" maxlength="2000" placeholder="Краткое описание события"></textarea>
+                </label>
+                <div class="admin-grid" style="margin-top:.8rem">
+                    <label>Ссылка на источник (необязательно)
+                        <input name="url" placeholder="https://...">
+                    </label>
+                    <label>Картинка (URL, необязательно)
+                        <input name="image" placeholder="https://...">
+                    </label>
+                </div>
+                <div class="admin-actions">
+                    <button class="btn" type="submit">Опубликовать</button>
+                    <button class="btn" type="reset" style="background:var(--muted)">Очистить</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="admin-card">
+            <h2>Опубликованные новости</h2>
+            <div id="newsList">Загрузка…</div>
+        </div>
+
+        <div class="admin-card">
+            <h2>Свежие новости с официального сайта</h2>
+            <div id="officialList">Загрузка…</div>
+        </div>
+    </div>
+
+    <script>
+    (function () {
+      var $ = function (s, c) { return (c || document).querySelector(s); };
+      var tokenInput = $('#token');
+      var msg = $('#msg');
+      tokenInput.value = localStorage.getItem('school73-admin-token') || '';
+
+      function say(text, ok) {
+        msg.textContent = text;
+        msg.className = 'admin-msg ' + (ok ? 'ok' : 'bad');
+        setTimeout(function () { if (msg.textContent === text) msg.textContent = ''; }, 4000);
+      }
+      $('#saveToken').addEventListener('click', function () {
+        localStorage.setItem('school73-admin-token', tokenInput.value.trim());
+        say('Токен сохранён в этом браузере', true);
+      });
+      function api(method, url, body) {
+        return fetch(url, {
+          method: method,
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + (tokenInput.value || localStorage.getItem('school73-admin-token') || '') },
+          body: body ? JSON.stringify(body) : undefined
+        }).then(function (r) { return r.json().then(function (d) { if (!r.ok) throw new Error(d.error || ('HTTP ' + r.status)); return d; }); });
+      }
+      function esc(s) { var d = document.createElement('div'); d.textContent = s || ''; return d.innerHTML; }
+
+      function loadNews() {
+        fetch('/api/news').then(function (r) { return r.json(); }).then(function (d) {
+          var box = $('#newsList');
+          if (!d.items || !d.items.length) { box.textContent = 'Пока нет опубликованных новостей.'; return; }
+          box.innerHTML = d.items.map(function (n) {
+            return '<div class="admin-item"><div><h3>' + esc(n.title) + '</h3><small>' + esc(n.date) + '</small><p>' + esc(n.excerpt) + '</p></div>' +
+              '<button class="btn" data-del="' + n.id + '" style="background:#b0413e">Удалить</button></div>';
+          }).join('');
+        }).catch(function (e) { $('#newsList').textContent = 'Ошибка загрузки: ' + e.message; });
+      }
+      function loadOfficial() {
+        fetch('/api/official-news').then(function (r) { return r.json(); }).then(function (d) {
+          var box = $('#officialList');
+          if (!d.items || !d.items.length) { box.textContent = d.error ? ('Не удалось получить новости: ' + d.error) : 'Новостей нет.'; return; }
+          box.innerHTML = d.items.map(function (n) {
+            return '<div class="off-item"><div><a href="' + esc(n.url) + '" target="_blank" rel="noopener"><b>' + esc(n.title) + '</b></a><br><small>' + esc(n.date) + ' — ' + esc((n.excerpt || '').slice(0, 120)) + '</small></div>' +
+              '<button class="btn" data-import="' + esc(n.title) + '" data-date="' + esc(n.date) + '" data-excerpt="' + esc(n.excerpt) + '" data-url="' + esc(n.url) + '" data-image="' + esc(n.image) + '">В редактор</button></div>';
+          }).join('');
+        }).catch(function (e) { $('#officialList').textContent = 'Ошибка загрузки: ' + e.message; });
+      }
+
+      $('#newsForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var f = e.target;
+        var body = { title: f.title.value, date: f.date.value, excerpt: f.excerpt.value, url: f.url.value, image: f.image.value };
+        api('POST', '/api/news', body).then(function () {
+          say('Новость опубликована', true);
+          f.reset();
+          loadNews();
+        }).catch(function (err) { say(err.message, false); });
+      });
+      document.addEventListener('click', function (e) {
+        var del = e.target.closest && e.target.closest('[data-del]');
+        if (del) {
+          if (!confirm('Удалить новость?')) return;
+          api('DELETE', '/api/news/' + del.getAttribute('data-del')).then(function () { say('Удалено', true); loadNews(); })
+            .catch(function (err) { say(err.message, false); });
+          return;
+        }
+        var imp = e.target.closest && e.target.closest('[data-import]');
+        if (imp) {
+          var f = $('#newsForm');
+          f.title.value = imp.getAttribute('data-import');
+          f.date.value = imp.getAttribute('data-date');
+          f.excerpt.value = imp.getAttribute('data-excerpt');
+          f.url.value = imp.getAttribute('data-url');
+          f.image.value = imp.getAttribute('data-image');
+          f.scrollIntoView({ behavior: 'smooth' });
+          say('Данные перенесены в форму', true);
+        }
+      });
+      var today = new Date().toISOString().slice(0, 10);
+      $('#newsForm').date.value = today;
+      loadNews();
+      loadOfficial();
+    })();
+    </script>
+</body>
+</html>

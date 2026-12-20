@@ -1,544 +1,629 @@
-// ============================================================================
-// MAIN.JS — School 73 Samara: Data-driven, Admin UI, Accessibility, Animations
-// ============================================================================
+/* МБОУ «Школа №73» — скрипты объединённого сайта.
+   Одна страница (index.html) с маршрутами #/...: каждая «страница» — блок
+   .page[data-page]. Реальный Liquid Glass (backdrop-filter + SVG-рефракция по карте смещений),
+   появление элементов через Motion, тема, сворачиваемая навигация, аккордеоны. */
+(function () {
+    'use strict';
 
-// ----- GLOBAL STATE -----
-let siteData = {};           // из config/site-data.json
-let isAdmin = false;         // true, если IP совпал
-let a11yContrast = false;    // высокий контраст
-let a11yLargeText = false;   // крупный шрифт
+    var reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    var M = window.Motion || null;
+    var LG = window.LiquidGlassEngine || null;
 
-// ----- UTILITIES -----
-const $ = (sel, ctx = document) => ctx.querySelector(sel);
-const $$ = (sel, ctx = document) => [...ctx.querySelectorAll(sel)];
-const fmtDate = (iso) => {
-    const d = new Date(iso);
-    return d.toLocaleDateString('ru-RU', { day: '2-digit', month: 'short', year: 'numeric' }).replace('.', ' ');
-};
+    function $(sel, ctx) { return (ctx || document).querySelector(sel); }
+    function $$(sel, ctx) { return Array.prototype.slice.call((ctx || document).querySelectorAll(sel)); }
 
-// ----- ACCESSIBILITY MODE -----
-function applyA11y() {
-    const body = document.body;
-    if (a11yContrast) body.classList.add('high-contrast'); else body.classList.remove('high-contrast');
-    if (a11yLargeText) body.classList.add('large-text'); else body.classList.remove('large-text');
-    // Save to localStorage
-    localStorage.setItem('a11y-contrast', a11yContrast);
-    localStorage.setItem('a11y-large', a11yLargeText);
-}
-function initA11y() {
-    // Restore from localStorage
-    a11yContrast = localStorage.getItem('a11y-contrast') === 'true';
-    a11yLargeText = localStorage.getItem('a11y-large') === 'true';
-    applyA11y();
-    // Toggle buttons
-    $('#a11y-contrast').addEventListener('click', () => { a11yContrast = !a11yContrast; applyA11y(); });
-    $('#a11y-font').addEventListener('click', () => { a11yLargeText = !a11yLargeText; applyA11y(); });
-    // Keyboard shortcut: Ctrl+Shift+S
-    document.addEventListener('keydown', (e) => {
-        if (e.ctrlKey && e.shiftKey && e.key === 'S') {
-            e.preventDefault();
-            a11yContrast = !a11yContrast; a11yLargeText = !a11yLargeText; applyA11y();
-        }
-    });
-}
+    /* ============================================================
+       Тема
+       ============================================================ */
+    var STORAGE_KEY = 'school73-theme';
 
-// ----- LOAD SITE DATA FROM JSON -----
-async function loadSiteData() {
-    try {
-        const res = await fetch('config/site-data.json');
-        siteData = await res.json();
-        renderAll();
-        // Admin check after data loaded
-        checkAdminIP();
-    } catch (e) {
-        console.error('Failed to load site-data.json:', e);
-        // Fallback: use inline data if fetch fails (not expected)
+    function isDarkTheme() {
+        return document.documentElement.getAttribute('data-theme') === 'dark';
     }
-}
 
-// ----- ADMIN IP CHECK (via local Node server endpoint) -----
-async function checkAdminIP() {
-    try {
-        const res = await fetch('/api/check-admin');
-        const data = await res.json();
-        isAdmin = data.isAdmin;
-        const adminIpEl = $('#admin-ip');
-        if (adminIpEl) adminIpEl.textContent = data.clientIp || 'unknown';
-        // Show/hide admin UI button
-        document.body.setAttribute('data-admin-visible', isAdmin ? 'true' : 'false');
-        if (isAdmin) initAdminPanel();
-    } catch (e) {
-        console.warn('Admin check failed (server not running?):', e);
-        document.body.setAttribute('data-admin-visible', 'false');
+    function applyTheme(theme) {
+        var root = document.documentElement;
+        if (theme === 'dark') root.setAttribute('data-theme', 'dark');
+        else root.removeAttribute('data-theme');
+        updateGlassForTheme(theme);
+        var btn = document.getElementById('themeToggle');
+        if (btn) {
+            btn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
+            btn.title = theme === 'dark' ? 'Включить светлую тему' : 'Включить тёмную тему';
+        }
+        syncBgVideos();
     }
-}
 
-// ----- RENDER FUNCTIONS -----
-function renderAll() {
-    renderHero();
-    renderQuickFeatures();
-    renderHistory();
-    renderFacilities();
-    renderNews();
-    renderAnnouncements();
-    renderUsefulLinks();
-    renderGallery();
-    // Footer links already static in HTML
-}
+    function initTheme() {
+        var saved = null;
+        try { saved = window.localStorage.getItem(STORAGE_KEY); } catch (e) {}
+        var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        applyTheme(saved || (prefersDark ? 'dark' : 'light'));
 
-function renderHero() {
-    const m = siteData.meta;
-    $('#hero-image').src = m.heroImage || 'https://school73.minobr63.ru/wp-content/uploads/2024/01/izobrazhenie_viber_2022-10-27_13-22-11-831.jpg';
-    // Title/subtitle from data (if present)
-    if (m.heroTitle) $('.hero-content h1').textContent = m.heroTitle;
-    if (m.heroSubtitle) $('.hero-content p').textContent = m.heroSubtitle;
-}
-
-function renderQuickFeatures() {
-    const grid = $('#qf-grid');
-    if (!grid || !siteData.quickFeatures) return;
-    grid.innerHTML = siteData.quickFeatures.map(f => `
-        <div class="qf-item">
-            <div class="qf-icon"><span class="material-symbols-outlined">${f.icon}</span></div>
-            <h4>${f.title}</h4>
-            <p>${f.subtitle}${f.extra ? '<br>' + f.extra : ''}</p>
-        </div>
-    `).join('');
-}
-
-function renderHistory() {
-    const ul = $('#history-timeline');
-    if (!ul || !siteData.history) return;
-    ul.innerHTML = siteData.history.map((h, i) => `
-        <li class="ant-timeline-item">
-            <div class="ant-timeline-item-tail"></div>
-            <div class="ant-timeline-item-head"${i === siteData.history.length - 1 ? ' style="background-color: var(--color-gold); box-shadow: 0 0 0 2px var(--color-gold);"' : ''}></div>
-            <div class="ant-timeline-item-content">
-                <span class="timeline-date"${i === siteData.history.length - 1 ? ' style="color: var(--color-gold);"' : ''}>${h.date}</span>
-                <p class="timeline-text">${h.text}</p>
-            </div>
-        </li>
-    `).join('');
-}
-
-function renderFacilities() {
-    const grid = $('#facilities-grid');
-    if (!grid || !siteData.facilities) return;
-    grid.innerHTML = siteData.facilities.map(f => `
-        <div class="facility-card gsap-fade-up">
-            <div class="facility-img"><img src="${f.image}" alt="${f.title}"></div>
-            <div class="facility-content">
-                <h4>${f.title}</h4>
-                <p>${f.description}</p>
-                <div class="facility-tags">${f.tags.map(t => `<span class="facility-tag">${t}</span>`).join('')}</div>
-                <a href="#" class="facility-link">Подробнее <span class="material-symbols-outlined" style="font-size: 16px;">arrow_forward</span></a>
-            </div>
-        </div>
-    `).join('');
-}
-
-function renderNews() {
-    const grid = $('#news-grid');
-    if (!grid || !siteData.news) return;
-    grid.innerHTML = siteData.news.slice(0, 6).map(n => `
-        <article class="news-card">
-            <div class="news-img">
-                <img src="${n.image}" alt="${n.title}">
-                <div class="news-date">${fmtDate(n.date)}</div>
-            </div>
-            <div class="news-content">
-                <span class="news-category">${n.category}</span>
-                <h4 class="news-title">${n.title}</h4>
-                <p class="news-excerpt">${n.excerpt}</p>
-                <a href="${n.link}" class="news-link" target="_blank">Читать далее <span class="material-symbols-outlined" style="font-size: 16px;">arrow_forward</span></a>
-            </div>
-        </article>
-    `).join('');
-}
-
-function renderAnnouncements() {
-    const grid = $('#announcements-grid');
-    if (!grid || !siteData.announcements) return;
-    grid.innerHTML = siteData.announcements.map(a => `
-        <article class="news-card">
-            <div class="news-img">
-                <img src="${a.image}" alt="${a.title}">
-            </div>
-            <div class="news-content">
-                <span class="news-category">Объявление</span>
-                <h4 class="news-title">${a.title}</h4>
-                <p class="news-excerpt">${a.description}</p>
-                <a href="${a.link}" class="news-link" target="_blank">Подробнее <span class="material-symbols-outlined" style="font-size: 16px;">arrow_forward</span></a>
-            </div>
-        </article>
-    `).join('');
-}
-
-function renderUsefulLinks() {
-    const grid = $('#useful-links-grid');
-    if (!grid || !siteData.usefulLinks) return;
-    grid.innerHTML = siteData.usefulLinks.map(l => `
-        <a href="${l.url}" class="link-item" target="_blank" rel="noopener">
-            <img src="${l.src}" alt="${l.alt}">
-        </a>
-    `).join('');
-}
-
-function renderGallery() {
-    const grid = $('#gallery-grid');
-    if (!grid || !siteData.gallery) return;
-    grid.innerHTML = siteData.gallery.map(g => `
-        <div class="gallery-item">
-            <img src="${g.src}" alt="${g.alt}">
-            <div class="gallery-overlay"><span class="material-symbols-outlined">add</span></div>
-        </div>
-    `).join('');
-}
-
-// ----- ADMIN PANEL -----
-function initAdminPanel() {
-    const toggle = $('#adminToggle');
-    const panel = $('#admin-panel');
-    const close = $('#adminClose');
-    const refresh = $('#admin-refresh');
-    
-    if (!toggle || !panel) return;
-    
-    toggle.addEventListener('click', () => {
-        panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
-        if (panel.style.display === 'block') populateAdminForms();
-    });
-    close.addEventListener('click', () => { panel.style.display = 'none'; });
-    refresh.addEventListener('click', async () => {
-        await loadSiteData();
-        populateAdminForms();
-    });
-    
-    // Load existing data into admin forms
-    function populateAdminForms() {
-        // Hero
-        $('#hero-title').value = siteData.meta.heroTitle || 'Знания, которые строят будущее';
-        $('#hero-subtitle').value = siteData.meta.heroSubtitle || 'Добро пожаловать на официальный сайт Муниципального бюджетного общеобразовательного учреждения «Школа №73» городского округа Самара.';
-        $('#hero-image-input').value = siteData.meta.heroImage || '';
-        
-        // Quick Features
-        const qfList = $('#qf-admin-list');
-        qfList.innerHTML = (siteData.quickFeatures || []).map((f, i) => `
-            <div class="qf-admin-item">
-                <input type="text" data-idx="${i}" data-field="icon" value="${f.icon}" placeholder="icon (material-symbols)">
-                <input type="text" data-idx="${i}" data-field="title" value="${f.title}" placeholder="Заголовок">
-                <input type="text" data-idx="${i}" data-field="subtitle" value="${f.subtitle}" placeholder="Подзаголовок">
-                <input type="text" data-idx="${i}" data-field="extra" value="${f.extra || ''}" placeholder="Доп. текст">
-            </div>
-        `).join('');
-        
-        // History
-        const histList = $('#history-admin-list');
-        histList.innerHTML = (siteData.history || []).map((h, i) => `
-            <div class="history-admin-item">
-                <input type="text" data-idx="${i}" data-field="date" value="${h.date}" placeholder="Дата/заголовок периода">
-                <textarea data-idx="${i}" data-field="text" placeholder="Текст">${h.text}</textarea>
-            </div>
-        `).join('');
-        
-        // Facilities
-        const facList = $('#facilities-admin-list');
-        facList.innerHTML = (siteData.facilities || []).map((f, i) => `
-            <div class="facility-admin-item">
-                <input type="text" data-idx="${i}" data-field="title" value="${f.title}" placeholder="Заголовок">
-                <textarea data-idx="${i}" data-field="description" placeholder="Описание">${f.description}</textarea>
-                <input type="text" data-idx="${i}" data-field="tags" value="${f.tags.join(', ')}" placeholder="Теги через запятую">
-                <input type="text" data-idx="${i}" data-field="image" value="${f.image}" placeholder="URL изображения">
-            </div>
-        `).join('');
-        
-        // News
-        const newsList = $('#news-admin-list');
-        newsList.innerHTML = (siteData.news || []).map((n, i) => `
-            <div class="news-admin-item" data-id="${n.id}">
-                <input type="text" data-idx="${i}" data-field="title" value="${n.title}" placeholder="Заголовок">
-                <input type="text" data-idx="${i}" data-field="category" value="${n.category}" placeholder="Категория">
-                <input type="date" data-idx="${i}" data-field="date" value="${n.date}">
-                <textarea data-idx="${i}" data-field="excerpt" placeholder="Краткое описание">${n.excerpt}</textarea>
-                <input type="text" data-idx="${i}" data-field="image" value="${n.image}" placeholder="URL изображения">
-                <input type="text" data-idx="${i}" data-field="link" value="${n.link}" placeholder="Ссылка">
-                <button class="btn-save" onclick="deleteNews(${i})" style="background:#c00; color:#fff; margin-top:8px;">Удалить</button>
-            </div>
-        `).join('');
-        
-        // Gallery
-        const galList = $('#gallery-admin-list');
-        galList.innerHTML = (siteData.gallery || []).map((g, i) => `
-            <div class="gallery-admin-item">
-                <input type="text" data-idx="${i}" data-field="src" value="${g.src}" placeholder="URL изображения">
-                <input type="text" data-idx="${i}" data-field="alt" value="${g.alt}" placeholder="Alt-текст">
-                <button class="btn-save" onclick="deleteGallery(${i})" style="background:#c00; color:#fff; margin-top:8px;">Удалить</button>
-            </div>
-        `).join('');
-        
-        // Announcements
-        const annList = $('#announcements-admin-list');
-        annList.innerHTML = (siteData.announcements || []).map((a, i) => `
-            <div class="announcement-admin-item">
-                <input type="text" data-idx="${i}" data-field="title" value="${a.title}" placeholder="Заголовок">
-                <textarea data-idx="${i}" data-field="description" placeholder="Описание">${a.description}</textarea>
-                <input type="text" data-idx="${i}" data-field="image" value="${a.image}" placeholder="URL изображения">
-                <input type="text" data-idx="${i}" data-field="link" value="${a.link}" placeholder="Ссылка">
-                <button class="btn-save" onclick="deleteAnnouncement(${i})" style="background:#c00; color:#fff; margin-top:8px;">Удалить</button>
-            </div>
-        `).join('');
-        
-        // Useful Links
-        const ulList = $('#useful-links-admin-list');
-        ulList.innerHTML = (siteData.usefulLinks || []).map((l, i) => `
-            <div class="useful-link-admin-item">
-                <input type="text" data-idx="${i}" data-field="src" value="${l.src}" placeholder="URL иконки">
-                <input type="text" data-idx="${i}" data-field="alt" value="${l.alt}" placeholder="Alt">
-                <input type="text" data-idx="${i}" data-field="url" value="${l.url}" placeholder="Ссылка">
-            </div>
-        `).join('');
-    }
-    
-    // Make functions global for inline onclick
-    window.saveHero = () => {
-        siteData.meta.heroTitle = $('#hero-title').value;
-        siteData.meta.heroSubtitle = $('#hero-subtitle').value;
-        siteData.meta.heroImage = $('#hero-image-input').value;
-        saveData();
-        renderHero();
-        alert('Герой сохранён!');
-    };
-    window.saveQuickFeatures = () => {
-        const items = $$('#qf-admin-list .qf-admin-item');
-        siteData.quickFeatures = items.map(item => ({
-            icon: item.querySelector('[data-field="icon"]').value,
-            title: item.querySelector('[data-field="title"]').value,
-            subtitle: item.querySelector('[data-field="subtitle"]').value,
-            extra: item.querySelector('[data-field="extra"]').value
-        }));
-        saveData();
-        renderQuickFeatures();
-        alert('Фичи сохранены!');
-    };
-    window.saveHistory = () => {
-        const items = $$('#history-admin-list .history-admin-item');
-        siteData.history = items.map(item => ({
-            date: item.querySelector('[data-field="date"]').value,
-            text: item.querySelector('[data-field="text"]').value
-        }));
-        saveData();
-        renderHistory();
-        alert('История сохранена!');
-    };
-    window.saveFacilities = () => {
-        const items = $$('#facilities-admin-list .facility-admin-item');
-        siteData.facilities = items.map(item => ({
-            title: item.querySelector('[data-field="title"]').value,
-            description: item.querySelector('[data-field="description"]').value,
-            tags: item.querySelector('[data-field="tags"]').value.split(',').map(s => s.trim()).filter(Boolean),
-            image: item.querySelector('[data-field="image"]').value
-        }));
-        saveData();
-        renderFacilities();
-        alert('Инфраструктура сохранена!');
-    };
-    window.addNews = () => {
-        const newId = (siteData.news || []).reduce((max, n) => Math.max(max, n.id), 0) + 1;
-        const news = {
-            id: newId,
-            date: $('#new-news-date').value,
-            category: $('#new-news-category').value,
-            title: $('#new-news-title').value,
-            excerpt: $('#new-news-excerpt').value,
-            image: $('#new-news-image').value,
-            link: $('#new-news-link').value || '#'
-        };
-        siteData.news = siteData.news || [];
-        siteData.news.unshift(news); // newest first
-        saveData();
-        renderNews();
-        populateAdminForms();
-        // Clear form
-        $('#new-news-title').value = '';
-        $('#new-news-category').value = '';
-        $('#new-news-date').value = '';
-        $('#new-news-excerpt').value = '';
-        $('#new-news-image').value = '';
-        $('#new-news-link').value = '';
-        alert('Новость добавлена!');
-    };
-    window.deleteNews = (idx) => {
-        if (confirm('Удалить эту новость?')) {
-            siteData.news.splice(idx, 1);
-            saveData();
-            renderNews();
-            populateAdminForms();
-        }
-    };
-    window.addGallery = () => {
-        const img = {
-            src: $('#new-gallery-image').value,
-            alt: $('#new-gallery-alt').value
-        };
-        siteData.gallery = siteData.gallery || [];
-        siteData.gallery.unshift(img);
-        saveData();
-        renderGallery();
-        populateAdminForms();
-        $('#new-gallery-image').value = '';
-        $('#new-gallery-alt').value = '';
-        alert('Фото добавлено!');
-    };
-    window.deleteGallery = (idx) => {
-        if (confirm('Удалить это фото?')) {
-            siteData.gallery.splice(idx, 1);
-            saveData();
-            renderGallery();
-            populateAdminForms();
-        }
-    };
-    window.addAnnouncement = () => {
-        const ann = {
-            title: $('#new-ann-title').value,
-            description: $('#new-ann-desc').value,
-            image: $('#new-ann-image').value,
-            link: $('#new-ann-link').value || '#'
-        };
-        siteData.announcements = siteData.announcements || [];
-        siteData.announcements.unshift(ann);
-        saveData();
-        renderAnnouncements();
-        populateAdminForms();
-        $('#new-ann-title').value = '';
-        $('#new-ann-desc').value = '';
-        $('#new-ann-image').value = '';
-        $('#new-ann-link').value = '';
-        alert('Объявление добавлено!');
-    };
-    window.deleteAnnouncement = (idx) => {
-        if (confirm('Удалить это объявление?')) {
-            siteData.announcements.splice(idx, 1);
-            saveData();
-            renderAnnouncements();
-            populateAdminForms();
-        }
-    };
-    window.saveUsefulLinks = () => {
-        const items = $$('#useful-links-admin-list .useful-link-admin-item');
-        siteData.usefulLinks = items.map(item => ({
-            src: item.querySelector('[data-field="src"]').value,
-            alt: item.querySelector('[data-field="alt"]').value,
-            url: item.querySelector('[data-field="url"]').value
-        }));
-        saveData();
-        renderUsefulLinks();
-        alert('Полезные ссылки сохранены!');
-    };
-    
-    // Save to JSON via API
-    async function saveData() {
-        try {
-            await fetch('/api/save-data', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(siteData)
-            });
-        } catch (e) {
-            console.error('Save failed:', e);
-            alert('Ошибка сохранения. Запущен ли сервер?');
-        }
-    }
-}
-
-// ----- SEARCH -----
-function initSearch() {
-    const btn = $('#searchBtn');
-    const wrapper = $('#searchWrapper');
-    const input = wrapper.querySelector('input');
-    
-    btn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        wrapper.classList.toggle('active');
-        if (wrapper.classList.contains('active')) input.focus();
-    });
-    document.addEventListener('click', (e) => {
-        if (!wrapper.contains(e.target) && e.target !== btn) wrapper.classList.remove('active');
-    });
-    input.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') {
-            const q = input.value.trim().toLowerCase();
-            if (q) {
-                // Simple search: find in page text
-                const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-                let found = false;
-                while (walker.nextNode()) {
-                    if (walker.currentNode.textContent.toLowerCase().includes(q)) {
-                        walker.currentNode.parentElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                        walker.currentNode.parentElement.style.background = 'rgba(197,160,89,0.3)';
-                        setTimeout(() => walker.currentNode.parentElement.style.background = '', 2000);
-                        found = true;
-                        break;
-                    }
+        var btn = document.getElementById('themeToggle');
+        if (btn) {
+            btn.addEventListener('click', function () {
+                var next = isDarkTheme() ? 'light' : 'dark';
+                try { window.localStorage.setItem(STORAGE_KEY, next); } catch (e) {}
+                applyTheme(next);
+                if (M && !reduce) {
+                    btn.classList.remove('is-spinning');
+                    void btn.offsetWidth;
+                    btn.classList.add('is-spinning');
+                    window.setTimeout(function () { btn.classList.remove('is-spinning'); }, 750);
                 }
-                if (!found) alert('Ничего не найдено');
+            });
+        }
+    }
+
+    /* ============================================================
+       Фоновые видео: ребёнок + абстракция, свои варианты под тему
+       ============================================================ */
+    var BG_SRC = {
+        'child-light': {
+            light: 'assets/video/children-dusk.mp4',
+            dark: 'assets/video/children-dusk.mp4'
+        },
+        'light-circles.mp4': {
+            light: '',
+            dark: ''
+        }
+    };
+
+    function syncBgVideos() {
+        var videos = $$('.bg-video');
+        var dark = isDarkTheme();
+        videos.forEach(function (v) {
+            v.muted = true;
+            v.setAttribute('muted', '');
+            v.loop = true;
+            v.setAttribute('loop', '');
+            v.setAttribute('playsinline', '');
+            var key = v.dataset.bg || '';
+            var map = BG_SRC[key] || { light: key, dark: key };
+            var src = dark ? map.dark : map.light;
+            var alt = dark ? map.light : map.dark;
+            if (!src) { v.removeAttribute('src'); v.style.display = 'none'; return; }
+            /* Фоновое видео (с filter: blur(...) transform: scale) в Chromium даёт
+               чёрные полосы на страницах с длинным контентом. Под градиентным
+               фоном .bg-stack вид остаётся чистым. */
+            v.removeAttribute('src');
+            v.style.display = 'none';
+        });
+    }
+
+    function initBgVideos() {
+        var videos = $$('.bg-video');
+        if (!videos.length) return;
+        syncBgVideos();
+        videos.forEach(function (v) {
+            v.addEventListener('canplay', function () { v.classList.add('is-ready'); });
+        });
+    }
+
+    /* ============================================================
+       Liquid Glass: линза на весь элемент стекла.
+
+       Слой .lg-refract лежит под содержимым, получает
+       backdrop-filter (фон размывается и растушёвывается контуром
+       стекла), а SVG-фильтр (filter) применяется ПОСЛЕ него и
+       преломляет уже размытый фон по карте смещений: у краёв
+       смещение сильное (линза), в центре — нулевое, плюс
+       хроматическая кайма и блик.
+       ============================================================ */
+    var glassReady = true;
+    var glassSE = (typeof CSS !== 'undefined' && CSS.supports) ? CSS.supports('filter', 'url(#x)') : false;
+
+    /* геометрия краёв: 0 — в центре элемента, 1 — на краю */
+    /* фон под стеклом подбирается под тему: тёмный/светлый + прозрачность */
+    var GLASS_THEME = {
+        dark: { fill: 'rgba(22,26,38,0.42)', blur: 11, sat: 1.35, rim: 'rgba(255,255,255,0.16)', edge: 'rgba(255,255,255,0.26)', edgeDark: 'rgba(0,0,0,0.35)' },
+        light: { fill: 'rgba(255,255,255,0.10)', blur: 9, sat: 1.35, rim: 'rgba(255,255,255,0.26)', edge: 'rgba(255,255,255,0.75)', edgeDark: 'rgba(40,50,70,0.14)' }
+    };
+
+    function updateGlassForTheme(themeName) {
+        var t = GLASS_THEME[themeName === 'dark' ? 'dark' : 'light'];
+        var nav = document.querySelector('#siteNav .nav-container');
+        if (nav) {
+            nav.style.background = t.fill;
+            nav.style.webkitBackdropFilter = 'blur(' + t.blur + 'px) saturate(' + t.sat + ')';
+            nav.style.backdropFilter = 'blur(' + t.blur + 'px) saturate(' + t.sat + ')';
+        }
+    }
+
+    function edgeField(dx, dy, halfW, halfH, depth, radius) {
+        var ix = Math.max(0, halfW - depth);
+        var iy = Math.max(0, halfH - depth);
+        var rr = Math.max(0, Math.min(radius, ix, iy));
+        var ax = Math.max(Math.abs(dx) - ix, 0);
+        var ay = Math.max(Math.abs(dy) - iy, 0);
+        var d = Math.sqrt(ax * ax + ay * ay) + Math.max(Math.abs(dx) - halfW, Math.abs(dy) - halfH);
+        var x = d - rr;
+        return x > 0 ? 1 : Math.sqrt(x * x) / depth;
+    }
+
+    /* карта смещений: R — сдвиг по X, G — сдвиг по Y, B — маска края (для блика) */
+    function buildDispMap(w, h, depth, radius) {
+        var q = 256;
+        var c = document.createElement('canvas');
+        c.width = q; c.height = q;
+        var ctx = c.getContext('2d');
+        var img = ctx.createImageData(q, q);
+        var data = img.data;
+        var halfW = w / 2, halfH = h / 2;
+        var clampR = Math.min(radius, halfW, halfH);
+        for (var y = 0; y < q; y++) {
+            var dy = ((y + 0.5) / q * 2 - 1) * halfH;
+            for (var x = 0; x < q; x++) {
+                var dx = ((x + 0.5) / q * 2 - 1) * halfW;
+                var f = edgeField(dx, dy, halfW, halfH, depth, clampR);
+                var i = (y * q + x) * 4;
+                /* вне скруглённого контура — нейтральный серый */
+                var ax = Math.max(Math.abs(dx) - (halfW - clampR), 0);
+                var ay = Math.max(Math.abs(dy) - (halfH - clampR), 0);
+                var inside = (ax * ax + ay * ay) < clampR * clampR || Math.abs(dx) <= halfW && Math.abs(dy) <= halfH && (ax === 0 || ay === 0) && (ax * ax + ay * ay) <= clampR * clampR * 1.001;
+                var nx = dx / halfW, ny = dy / halfH;
+                var mag = Math.sqrt(nx * nx + ny * ny) || 1;
+                var s = f * 0.5;
+                var ox = (inside ? nx / mag : 0) * s;
+                var oy = (inside ? ny / mag : 0) * s;
+                data[i] = Math.round((0.5 + ox) * 255);
+                data[i + 1] = Math.round((0.5 + oy) * 255);
+                data[i + 2] = Math.round((inside ? Math.min(1, f * 1.15) : 0) * 255);
+                data[i + 3] = 255;
             }
-            wrapper.classList.remove('active');
         }
-    });
-}
+        ctx.putImageData(img, 0, 0);
+        return c.toDataURL('image/png');
+    }
 
-// ----- GSAP / LENIS / ANIMATIONS -----
-function initAnimations() {
-    gsap.registerPlugin(ScrollTrigger);
-    
-    // Lenis smooth scroll
-    const lenis = new Lenis({
-        duration: 1.2,
-        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-        smooth: true,
-        smoothTouch: false,
-    });
-    function raf(time) { lenis.raf(time); requestAnimationFrame(raf); }
-    requestAnimationFrame(raf);
-    
-    // Hero
-    gsap.from(".hero-content .gsap-fade-up", { y: 30, opacity: 0, duration: 1, stagger: 0.15, ease: "power3.out" });
-    gsap.from(".hero-image", { y: 30, opacity: 0, duration: 1, delay: 0.2, ease: "power3.out" });
-    
-    // Timeline items
-    gsap.utils.toArray('.ant-timeline-item').forEach((item) => {
-        gsap.from(item, {
-            x: 20, opacity: 0, duration: 0.6, ease: "power2.out",
-            scrollTrigger: { trigger: item, start: "top 90%", toggleActions: "play none none none" }
-        });
-    });
-    
-    // Other sections
-    const sections = document.querySelectorAll('.gsap-fade-up:not(.hero-content .gsap-fade-up)');
-    sections.forEach((section) => {
-        gsap.from(section, {
-            y: 40, opacity: 0, duration: 0.8, ease: "power3.out",
-            scrollTrigger: { trigger: section, start: "top 85%", toggleActions: "play none none none" }
-        });
-    });
-}
+    function buildGlassFilter(id, w, h, mapUrl, pad) {
+        w += pad * 2; h += pad * 2;
+        var ns = 'http://www.w3.org/2000/svg';
+        var svg = document.createElementNS(ns, 'svg');
+        svg.setAttribute('width', '0');
+        svg.setAttribute('height', '0');
+        svg.setAttribute('aria-hidden', 'true');
+        svg.style.position = 'absolute';
+        svg.style.width = '0';
+        svg.style.height = '0';
+        svg.style.overflow = 'hidden';
+        svg.style.pointerEvents = 'none';
+        var defs = document.createElementNS(ns, 'defs');
+        var f = document.createElementNS(ns, 'filter');
+        f.setAttribute('id', id);
+        f.setAttribute('filterUnits', 'userSpaceOnUse');
+        f.setAttribute('primitiveUnits', 'userSpaceOnUse');
+        f.setAttribute('color-interpolation-filters', 'sRGB');
+        f.setAttribute('x', String(pad));
+        f.setAttribute('y', String(pad));
+        f.setAttribute('width', String(w));
+        f.setAttribute('height', String(h));
 
-// ----- PRELOADER & INIT -----
-document.addEventListener("DOMContentLoaded", async () => {
-    const preloaderTl = gsap.timeline();
-    preloaderTl.to(".preloader-logo", { opacity: 1, duration: 0.8, ease: "power2.out" })
-    .to("#preloader-line", { width: "100%", duration: 1.2, ease: "power2.inOut" })
-    .to("#preloader", {
-        y: "-100%", duration: 0.8, ease: "power3.inOut", delay: 0.2,
-        onComplete: () => {
-            document.getElementById('preloader').style.display = 'none';
-            // Initialize everything
-            initA11y();
-            initSearch();
-            await loadSiteData();
-            initAnimations();
+        var feImg = document.createElementNS(ns, 'feImage');
+        feImg.setAttribute('href', mapUrl);
+        feImg.setAttribute('preserveAspectRatio', 'none');
+        feImg.setAttribute('x', String(pad));
+        feImg.setAttribute('y', String(pad));
+        feImg.setAttribute('width', String(w));
+        feImg.setAttribute('height', String(h));
+        feImg.setAttribute('result', 'map');
+        f.appendChild(feImg);
+
+        var disp = document.createElementNS(ns, 'feDisplacementMap');
+        disp.setAttribute('in', 'SourceGraphic');
+        disp.setAttribute('in2', 'map');
+        disp.setAttribute('scale', String(Math.min(w, h) * 0.6));
+        disp.setAttribute('xChannelSelector', 'R');
+        disp.setAttribute('yChannelSelector', 'G');
+        disp.setAttribute('result', 'disp');
+        f.appendChild(disp);
+
+        var ccm = document.createElementNS(ns, 'feColorMatrix');
+        ccm.setAttribute('in', 'map');
+        ccm.setAttribute('type', 'matrix');
+        ccm.setAttribute('values', '0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 1 0 -0.97');
+        ccm.setAttribute('result', 'mask');
+        f.appendChild(ccm);
+
+        var spec = document.createElementNS(ns, 'feComponentTransfer');
+        spec.setAttribute('in', 'mask');
+        spec.setAttribute('result', 'spec');
+        var g = document.createElementNS(ns, 'feFuncA');
+        g.setAttribute('type', 'linear');
+        g.setAttribute('slope', '1.6');
+        g.setAttribute('intercept', '-0.5');
+        spec.appendChild(g);
+        f.appendChild(spec);
+
+        var comp = document.createElementNS(ns, 'feComposite');
+        comp.setAttribute('in', 'spec');
+        comp.setAttribute('in2', 'disp');
+        comp.setAttribute('operator', 'arithmetic');
+        comp.setAttribute('k1', '0');
+        comp.setAttribute('k2', '0.15');
+        comp.setAttribute('k3', '1');
+        comp.setAttribute('k4', '0');
+        comp.setAttribute('result', 'out');
+        f.appendChild(comp);
+
+        defs.appendChild(f);
+        svg.appendChild(defs);
+        return svg;
+    }
+
+    var glassCount = 0;
+    var glassMapCache = {};
+
+    function applyGlass(el) {
+        if (!glassSE || reduce || el._glassDone) return;
+        /* SVG-��������� (feImage + feDisplacementMap) � Chromium ������ ������ ������ ��� ������ �� ��������� � ������� ���������, ������� ��������� ������ CSS backdrop-filter �� ���������. */
+        if (!el.classList.contains('nav-container')) return;
+        el._glassDone = true;
+    }
+
+    function applyGlassAll() {
+        var nav = document.querySelector('#siteNav .nav-container');
+        if (nav) applyGlass(nav);
+        var nodes = $$('.lg-panel, .lg-card, .quick-link, .tile, .news-item, .info-cell');
+        for (var i = 0; i < nodes.length; i++) {
+            if (nodes[i] !== nav) applyGlass(nodes[i]);
         }
-    });
-});
+    }
 
-console.log('School 73 Samara — loaded. by suzarux_dev');
+    function refreshGlassFor(page) {
+        if (!glassSE) return;
+        if (!page) return;
+        var nodes = $$('.lg-panel, .lg-card, .quick-link, .tile, .news-item, .info-cell', page);
+        for (var i = 0; i < nodes.length; i++) applyGlass(nodes[i]);
+    }
+
+    function initGlass() { applyGlassAll(); }
+
+    /* Линза стоит по центру: следования за курсором нет (убрано по просьбе) */
+    function initGlassPointer() {}
+
+    /* ============================================================
+       Появление элементов (Motion.animate с переходом opacity/transform,
+       если Motion недоступен — плавный CSS-transition)
+       ============================================================ */
+    var revealKinds = {
+        'fade-up': { y: 26, x: 0 },
+        'fade-down': { y: -22, x: 0 },
+        'fade-left': { x: 26, y: 0 },
+        'fade-right': { x: -26, y: 0 },
+        'zoom-in': { scale: 1.06, y: 0 },
+        'fade': { x: 0, y: 0 }
+    };
+
+    function revealFinish(el) {
+        el.dataset.revealed = '1';
+        el.classList.remove('is-revealing');
+        el.style.opacity = '';
+        el.style.transform = '';
+        el.style.transition = '';
+        el.style.willChange = '';
+    }
+
+    function revealShow(el, delay) {
+        /* data-revealed: 0 — ждёт показа, 1 — уже показан/показывается */
+        if (!el || el.dataset.revealed === '1' || el.dataset.revealed === '2') return;
+        el.dataset.revealed = '1';
+
+        if (reduce) { revealFinish(el); return; }
+
+        var kind = revealKinds[el.getAttribute('data-reveal')] || revealKinds['fade-up'];
+        var d = (delay != null ? delay : parseInt(el.getAttribute('data-reveal-delay') || '0', 10)) || 0;
+
+        el.classList.add('is-revealing');
+        el.style.opacity = '0';
+        el.style.transform = 'translate3d(' + (kind.x || 0) + 'px,' + (kind.y || 0) + 'px,0)' + (kind.scale ? ' scale(' + kind.scale + ')' : '');
+        el.style.transition = 'none';
+        void el.offsetWidth; /* зафиксировать стартовый кадр */
+
+        var duration = 700;
+        /* включить transition только после фиксации стартового кадра */
+        el.style.transition = 'opacity ' + duration + 'ms cubic-bezier(0.22, 1, 0.36, 1) ' + d + 'ms, transform ' + duration + 'ms cubic-bezier(0.22, 1, 0.36, 1) ' + d + 'ms';
+        el.style.opacity = '1';
+        el.style.transform = 'translate3d(0,0,0) scale(1)';
+        window.setTimeout(function () { revealFinish(el); }, duration + d + 120);
+    }
+
+    function initReveal(root) {
+        var els = $$('[data-reveal]', root || document);
+        els.forEach(function (el) {
+            if (el.dataset.revealed === undefined) el.dataset.revealed = '0';
+        });
+        var pending = els.filter(function (el) { return el.dataset.revealed === '0'; });
+        if (!pending.length) return;
+
+        if (reduce) { pending.forEach(revealFinish); return; }
+
+        /* страховка: всё, что не показано за 4 с, показываем принудительно */
+        window.setTimeout(function () {
+            pending.forEach(function (el) {
+                if (el.dataset.revealed === '0') { el.dataset.revealed = '1'; revealFinish(el); }
+            });
+        }, 4000);
+
+        var vh = window.innerHeight || 900;
+        var offscreen = [];
+        var firstIdx = 0;
+        pending.forEach(function (el) {
+            var r = el.getBoundingClientRect();
+            if (r.top < vh * 1.05 && r.bottom > -40) {
+                revealShow(el, Math.min(firstIdx * 70, 500));
+                firstIdx++;
+            } else {
+                offscreen.push(el);
+            }
+        });
+
+        if (offscreen.length && typeof IntersectionObserver === 'function') {
+            var io = new IntersectionObserver(function (entries) {
+                entries.forEach(function (entry) {
+                    if (entry.isIntersecting) {
+                        io.unobserve(entry.target);
+                        revealShow(entry.target, 0);
+                    }
+                });
+            }, { rootMargin: '0px 0px -10% 0px', threshold: 0.05 });
+            offscreen.forEach(function (el) { io.observe(el); });
+        } else if (offscreen.length) {
+            offscreen.forEach(function (el) { revealShow(el, 0); });
+        }
+    }
+
+    /* ============================================================
+       Роутер: #/slug — показ нужной .page, активный пункт меню
+       ============================================================ */
+    var PAGES = {};
+    var TITLES = {};
+
+    function collectPages() {
+        $$('.page').forEach(function (p) {
+            var slug = p.getAttribute('data-page');
+            if (!slug) return;
+            PAGES[slug] = p;
+            TITLES[slug] = p.getAttribute('data-title') || '';
+        });
+    }
+
+    function currentSlug() {
+        var h = window.location.hash || '';
+        var m = h.match(/^#\/([a-z-]+)/);
+        if (m && PAGES[m[1]]) return m[1];
+        if (m && m[1] === 'suzarux') return 'forum';
+        return 'home';
+    }
+
+    function setActiveNav(slug) {
+        var navSlug = slug;
+        if (slug === 'suzarux') navSlug = 'forum';
+        $$('.nav-links a').forEach(function (a) {
+            var is = (a.getAttribute('href') === '#/' + navSlug);
+            a.classList.toggle('active', is);
+            if (is) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+        });
+        $$('.nav-shortcut').forEach(function (a) {
+            a.classList.toggle('active', a.getAttribute('href') === '#/' + slug);
+        });
+    }
+
+    function scrollToTarget(el, offset) {
+        if (!el) return;
+        var y = el.getBoundingClientRect().top + window.pageYOffset - (offset || 96);
+        window.scrollTo({ top: Math.max(0, y), behavior: reduce ? 'auto' : 'smooth' });
+    }
+
+    function handleRoute(scrollTo) {
+        var slug = currentSlug();
+        var page = PAGES[slug];
+        if (!page) return;
+        Object.keys(PAGES).forEach(function (k) {
+            PAGES[k].hidden = (k !== slug);
+        });
+        var cs = document.querySelector('.contacts-section');
+        if (cs) cs.hidden = (slug !== 'home');
+        document.title = 'МБОУ «Школа №73» г.о. Самара — ' + (TITLES[slug] || 'Школьный сайт');
+        setActiveNav(slug);
+
+        /* закрыть мобильное меню при переходе */
+        var navLinks = $('.nav-links');
+        var mToggle = document.getElementById('mobileToggle');
+        if (navLinks && navLinks.classList.contains('show')) {
+            navLinks.classList.remove('show');
+            if (mToggle) { mToggle.setAttribute('aria-expanded', 'false'); mToggle.textContent = '☰'; }
+        }
+
+        if (scrollTo) {
+            var target = null;
+            if (scrollTo === true) {
+                window.scrollTo({ top: 0, behavior: 'auto' });
+            } else {
+                target = document.getElementById(scrollTo);
+                if (!target) {
+                    var slugPrefix = slug + '-' + scrollTo;
+                    target = document.getElementById(slugPrefix);
+                }
+                if (target) scrollToTarget(target);
+                else window.scrollTo({ top: 0, behavior: 'auto' });
+            }
+        }
+
+        /* пересоздать стекло для элементов новой страницы */
+        refreshGlassFor(page);
+        initReveal(page);
+    }
+
+    function initRouter() {
+        collectPages();
+        handleRoute(true);
+
+        window.addEventListener('hashchange', function () {
+            var h = window.location.hash || '';
+            /* маршрутные ссылки вида #/slug; якоря внутри страницы (#main-info) НЕ меняют страницу */
+            if (!/^#\/[a-z-]+/.test(h)) return;
+            handleRoute(true);
+        });
+
+        /* клики по ссылкам с data-scroll — переход на страницу и прокрутка к секции */
+        document.addEventListener('click', function (e) {
+            var brow = e.target.closest ? e.target.closest('button[data-scroll], a[data-scroll]') : null;
+            if (brow) {
+                var scroll = brow.getAttribute('data-scroll');
+                var hrefB = brow.getAttribute('href');
+                var tEl = document.getElementById(scroll);
+                if (tEl) { e.preventDefault(); scrollToTarget(tEl, 110); return; }
+                if (hrefB) { e.preventDefault(); window.location.hash = hrefB; return; }
+            }
+            var a = e.target.closest ? e.target.closest('a[data-scroll]') : null;
+            if (a) {
+                e.preventDefault();
+                var href = a.getAttribute('href') || '#/home';
+                var scroll = a.getAttribute('data-scroll');
+                var slug = href.replace(/^#\//, '');
+                window.location.hash = '#/' + slug;
+                if (!PAGES[slug]) return;
+                window.setTimeout(function () {
+                    var t = document.getElementById(scroll) || document.getElementById(slug + '-' + scroll);
+                    if (t) scrollToTarget(t, 110);
+                }, 80);
+                return;
+            }
+            /* внутренние якоря внутри страницы: #docs-N, #main-info ... */
+            var h = a && a.getAttribute ? a.getAttribute('href') : null;
+            if (h && h.charAt(0) === '#' && h.length > 1 && h.charAt(1) !== '/') {
+                var t = document.getElementById(h.slice(1));
+                if (t) {
+                    e.preventDefault();
+                    scrollToTarget(t, 110);
+                    try { history.replaceState(null, '', h); } catch (err) {}
+                }
+            }
+        });
+    }
+
+    /* ============================================================
+       Сворачиваемая навигация: прячется вниз экрана при прокрутке вниз
+       ============================================================ */
+    function initNavAutoHide() {
+        var nav = document.getElementById('siteNav');
+        if (!nav) return;
+        var lastY = window.pageYOffset || 0;
+        var hidden = false;
+
+        function update() {
+            var y = window.pageYOffset || 0;
+            if (Math.abs(y - lastY) < 1) return;
+            var delta = y - lastY;
+            var next;
+            if (y < 80) next = false;
+            else if (delta > 6) next = true;
+            else if (delta < -4) next = false;
+            else next = hidden;
+            if (next !== hidden) {
+                hidden = next;
+                nav.classList.toggle('nav-hidden', hidden);
+                var shortcuts = document.getElementById('navShortcuts');
+                if (shortcuts) shortcuts.classList.toggle('nav-hidden', hidden);
+            }
+            lastY = y;
+        }
+
+        window.addEventListener('scroll', update, { passive: true });
+        window.addEventListener('resize', update, { passive: true });
+        /* Позиция опрашивается из общего тикера (js/main.js ниже):
+           обработчик скрытия и синхронизация стекла в одном кадре. */
+        window.__dshOnScrollTick = update;
+        window.addEventListener('load', function () { setTimeout(update, 60); });
+        window.addEventListener('scroll', function () { update(); update(); }, { passive: true });
+    }
+
+    /* ============================================================
+       Мобильное меню
+       ============================================================ */
+    function initMobile() {
+        var toggle = document.getElementById('mobileToggle');
+        var navLinks = $('.nav-links');
+        if (toggle && navLinks) {
+            toggle.addEventListener('click', function () {
+                var open = navLinks.classList.toggle('show');
+                toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+                toggle.textContent = open ? '✕' : '☰';
+                /* Плавное появление меню только через CSS-анимацию,
+                   чтобы не зависеть от Motion и не блокировать клики. */
+            });
+        }
+    }
+
+    /* ============================================================
+       Аккордеоны (без пружинных дёрганий)
+       ============================================================ */
+    function initAccordions() {
+        $$('.accordion-header').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                var item = btn.parentElement;
+                var content = btn.nextElementSibling;
+                if (!content) return;
+                var isOpen = content.classList.contains('open');
+                var targetH = isOpen ? '0px' : content.scrollHeight + 'px';
+                content.classList.toggle('open', !isOpen);
+                if (item) item.classList.toggle('open', !isOpen);
+                btn.setAttribute('aria-expanded', !isOpen ? 'true' : 'false');
+                content.style.maxHeight = targetH;
+                if (!isOpen) {
+                    content.addEventListener('transitionend', function onEnd(ev) {
+                        if (ev.propertyName === 'max-height') {
+                            content.style.maxHeight = 'none';
+                            content.removeEventListener('transitionend', onEnd);
+                        }
+                    });
+                }
+            });
+        });
+    }
+
+    /* ============================================================
+       Форма обратной связи (mailto)
+       ============================================================ */
+    function initForm() {
+        var form = $('.contact-form');
+        if (!form) return;
+        form.addEventListener('submit', function (e) {
+            e.preventDefault();
+            var name = (form.querySelector('[name="name"]') || {}).value || '';
+            var pet = (form.querySelector('[name="pet"]') || {}).value || '';
+            var email = (form.querySelector('[name="email"]') || {}).value || '';
+            var msg = (form.querySelector('[name="message"]') || {}).value || '';
+            var body = 'Имя: ' + name + '\n' + (pet ? 'Ребёнок: ' + pet + '\n' : '') + 'E-mail: ' + email + '\n\n' + msg;
+            window.location.href = 'mailto:school73-samara@mail.ru?subject=' + encodeURIComponent('Обращение с сайта школы №73') + '&body=' + encodeURIComponent(body);
+        });
+    }
+
+    /* ============================================================
+       Старт
+       ============================================================ */
+    document.addEventListener('DOMContentLoaded', function () {
+        initTheme();
+        initBgVideos();
+        initRouter();
+        initGlass();
+        glassReady = true;
+        refreshGlassFor(PAGES[currentSlug()] || document);
+        initGlassPointer();
+        initNavAutoHide();
+        if (!window.__dshScrollTicker) {
+            window.__dshScrollTicker = setInterval(function () {
+                if (window.__dshOnScrollTick) window.__dshOnScrollTick();
+            }, 40);
+            (function loop() {
+                if (window.__dshOnScrollTick) window.__dshOnScrollTick();
+                window.requestAnimationFrame(loop);
+            })();
+        }
+        initMobile();
+        initAccordions();
+        initForm();
+    });
+})();

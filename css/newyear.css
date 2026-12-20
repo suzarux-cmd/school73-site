@@ -1,0 +1,241 @@
+/* ============================================================
+   НОВОГОДНЯЯ АТМОСФЕРА — отдельный дополнительный CSS
+   Подключается/отключается ПОДКЛЮЧЕНИЕМ этого файла в index.html:
+     <link rel="stylesheet" href="css/newyear.css">
+   Ничего в style.css менять не нужно — обычный стиль остаётся как есть.
+   ============================================================ */
+
+/* ---------- палитра: снежно-синие и золотые оттенки ---------- */
+html:not([data-theme="dark"]) {
+  --bg: #f1f5fb;
+  --bg-accent-1: #dfe8fa;
+  --bg-accent-2: #e3f0f6;
+  --bg-accent-3: #f6ecdf;
+  --surface: rgba(255, 255, 255, 0.76);
+  --surface-strong: rgba(255, 255, 255, 0.92);
+  --surface-solid: #ffffff;
+  --accent: #6f97c9;
+  --accent-dark: #3f6ea8;
+  --accent-soft: #e4edfa;
+  --accent-ink: #2c5484;
+  --card-border: rgba(111, 151, 201, 0.55);
+  --card-border-hover: rgba(63, 110, 168, 0.9);
+  --border-strong: rgba(111, 151, 201, 0.35);
+}
+
+html[data-theme="dark"] {
+  --bg: #0f1426;
+  --bg-accent-1: #1b2448;
+  --bg-accent-2: #102a3a;
+  --bg-accent-3: #2b1f2e;
+  --surface: rgba(24, 30, 52, 0.84);
+  --surface-strong: rgba(28, 35, 60, 0.94);
+  --surface-solid: #181e34;
+  --accent: #8fb4e6;
+  --accent-dark: #a9c8f2;
+  --accent-soft: rgba(143, 180, 230, 0.16);
+  --accent-ink: #c9ddf8;
+  --card-border: rgba(143, 180, 230, 0.45);
+  --card-border-hover: rgba(169, 200, 242, 0.85);
+}
+
+/* ---------- фон: морозное свечение и звёзды ---------- */
+html:not([data-theme="dark"]) body {
+  background:
+    radial-gradient(1100px 700px at 12% -8%, rgba(180, 210, 255, 0.55), transparent 60%),
+    radial-gradient(900px 600px at 88% 8%, rgba(255, 228, 170, 0.35), transparent 60%),
+    radial-gradient(800px 600px at 50% 110%, rgba(180, 220, 240, 0.45), transparent 60%),
+    linear-gradient(180deg, #eef3fb 0%, #e7eef9 45%, #eaf3f8 100%);
+  background-attachment: fixed;
+}
+html[data-theme="dark"] body {
+  background:
+    radial-gradient(1100px 700px at 15% -10%, rgba(60, 90, 170, 0.5), transparent 60%),
+    radial-gradient(900px 600px at 85% 10%, rgba(120, 90, 40, 0.28), transparent 60%),
+    radial-gradient(800px 600px at 50% 110%, rgba(40, 90, 130, 0.4), transparent 60%),
+    linear-gradient(180deg, #0c1122 0%, #101631 50%, #0d1726 100%);
+  background-attachment: fixed;
+}
+
+/* бледный снежный слой поверх фона (создаётся скриптом newyear.js) */
+#newyearFx {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+/* ---------- снежинки / звёзды ---------- */
+.ny-snow {
+  position: absolute;
+  top: -8vh;
+  border-radius: 50%;
+  background: #ffffff;
+  opacity: 0.85;
+  box-shadow: 0 0 6px rgba(180, 215, 255, 0.9), 0 0 14px rgba(180, 215, 255, 0.5);
+  animation-name: nyFall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform;
+  pointer-events: none;
+}
+.ny-flake {
+  position: absolute;
+  top: -10vh;
+  color: #ffffff;
+  text-shadow: 0 0 8px rgba(180, 215, 255, 0.85);
+  opacity: 0.8;
+  animation-name: nyFall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform;
+  pointer-events: none;
+  user-select: none;
+}
+.ny-star {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--accent-back, #9fb8e8);
+  animation: nyTwinkle 3.5s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes nyFall {
+  0% { transform: translate3d(0, -12vh, 0) rotate(0deg); }
+  100% { transform: translate3d(var(--drift, 30px), 112vh, 0) rotate(var(--spin, 180deg)); }
+}
+@keyframes nyTwinkle {
+  0%, 100% { opacity: 0.25; transform: scale(0.8); }
+  50% { opacity: 0.95; transform: scale(1.25); }
+}
+@keyframes nyBulb {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 1; }
+}
+
+/* ---------- украшения: гирлянда под шапкой ---------- */
+.ny-garland {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 54px;
+  z-index: 900;
+  pointer-events: none;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  overflow: hidden;
+  animation: nyFadeIn 1s ease both;
+}
+.ny-garland svg {
+  width: 100%;
+  height: 54px;
+  max-width: 1600px;
+}
+
+/* гирлянда в подвале — сплошная линия огней */
+footer::before {
+  background: linear-gradient(90deg, transparent, var(--accent), #e9c46a, var(--accent), transparent);
+}
+
+/* ---------- ёлочные/снежные акценты ---------- */
+.card, .tile, .glass, .info-cell, .person {
+  border-color: var(--card-border);
+  box-shadow: var(--shadow-sm), inset 0 1px 0 rgba(255, 255, 255, 0.6), inset 0 -1px 0 rgba(111, 151, 201, 0.18);
+}
+.card:hover, .tile:hover, .glass:hover, .info-cell:hover, .person:hover {
+  box-shadow: 0 14px 34px rgba(63, 110, 168, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+
+.section-title::after {
+  background: linear-gradient(90deg, var(--accent), #e9c46a);
+}
+
+/* новогодние «шапочки» у карточек-ссылок */
+.tile::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 6px;
+  border-radius: var(--radius) var(--radius) 0 0;
+  background: linear-gradient(90deg, rgba(111, 151, 201, 0.85), rgba(233, 196, 106, 0.85), rgba(111, 151, 201, 0.85));
+  opacity: 0.55;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+.tile:hover::after {
+  opacity: 1;
+}
+
+/* снежинка-бейдж в уголке секций */
+.section .glass.lg-panel {
+  border-color: var(--card-border);
+}
+
+/* ---------- кнопки и активные элементы ---------- */
+.btn, .vk-btn {
+  background-image: linear-gradient(135deg, var(--accent), var(--accent-dark));
+}
+.pill, .brow-pill, .lib-chip.is-active, .tag {
+  background: linear-gradient(135deg, var(--accent-soft), rgba(233, 196, 106, 0.25));
+  color: var(--accent-ink);
+  border-color: var(--card-border);
+}
+
+/* ---------- ёлка в углу ---------- */
+.ny-tree {
+  position: fixed;
+  right: 14px;
+  bottom: 96px;
+  width: 54px;
+  height: 78px;
+  z-index: 900;
+  pointer-events: none;
+  opacity: 0.95;
+  animation: nyFadeIn 1.2s ease both;
+}
+.ny-tree svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  filter: drop-shadow(0 6px 12px rgba(30, 60, 110, 0.25));
+}
+.ny-tree .star {
+  transform-origin: 27px 11px;
+  animation: nyStarSpin 4s ease-in-out infinite;
+}
+@keyframes nyStarSpin {
+  0%, 100% { transform: scale(1) rotate(0deg); }
+  50% { transform: scale(1.15) rotate(12deg); }
+}
+@keyframes nyFadeIn {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ---------- снег на логотипе и подвале ---------- */
+.footer-brand strong::after {
+  content: ' ❄';
+  color: var(--accent);
+}
+
+/* ---------- уважение к reduce motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .ny-snow, .ny-flake, .ny-star, .ny-tree .star, .ny-garland {
+    animation: none !important;
+  }
+  .ny-snow, .ny-flake { display: none; }
+  .ny-garland .bulb { filter: brightness(1); }
+}
+
+@media (max-width: 760px) {
+  .ny-garland { height: 40px; }
+  .ny-garland svg { height: 40px; }
+  .ny-tree { width: 40px; height: 58px; right: 8px; bottom: 84px; }
+}

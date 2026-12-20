@@ -1,0 +1,10 @@
+{
+  "topics": [],
+  "posts": [],
+  "categories": [
+    { "id": "general", "title": "Общее" },
+    { "id": "study", "title": "Учёба" },
+    { "id": "news", "title": "Новости и события" },
+    { "id": "help", "title": "Вопросы и помощь" }
+  ]
+}

@@ -1,0 +1,344 @@
+[
+  {
+    "createdAt": "2026-12-20T06:44:08.920Z",
+    "id": "st-math-5",
+    "title": "Математика. 5 класс",
+    "author": "Онлайн-библиотека школы №73",
+    "subject": "Математика",
+    "grade": "5 класс",
+    "category": "textbook",
+    "tags": [
+      "математика",
+      "учебник",
+      "5 класс"
+    ],
+    "source": "school",
+    "sourceLabel": "Загруженные",
+    "pages": 2,
+    "chars": 3442,
+    "description": "Учебный конспект по математике для 5 класса: натуральные числа, дроби, уравнения, геометрия.",
+    "order": 20
+  },
+  {
+    "createdAt": "2026-12-20T06:44:08.924Z",
+    "id": "st-rus-5",
+    "title": "Русский язык. 5 класс",
+    "author": "Онлайн-библиотека школы №73",
+    "subject": "Русский язык",
+    "grade": "5 класс",
+    "category": "textbook",
+    "tags": [
+      "русский язык",
+      "учебник",
+      "5 класс"
+    ],
+    "source": "school",
+    "sourceLabel": "Загруженные",
+    "pages": 2,
+    "chars": 3457,
+    "description": "Учебный конспект по русскому языку для 5 класса: орфография, морфемика, части речи.",
+    "order": 20
+  },
+  {
+    "createdAt": "2026-12-20T06:44:08.924Z",
+    "id": "st-lit-5",
+    "title": "Литературное чтение. 5 класс",
+    "author": "Онлайн-библиотека школы №73",
+    "subject": "Литература",
+    "grade": "5 класс",
+    "category": "textbook",
+    "tags": [
+      "литература",
+      "учебник",
+      "5 класс"
+    ],
+    "source": "school",
+    "sourceLabel": "Загруженные",
+    "pages": 2,
+    "chars": 2598,
+    "description": "Учебный конспект для уроков литературы в 5 классе: фольклор, сказки, басни, рассказы.",
+    "order": 20
+  },
+  {
+    "createdAt": "2026-12-20T06:44:08.924Z",
+    "id": "st-hist-5",
+    "title": "История Древнего мира. 5 класс",
+    "author": "Онлайн-библиотека школы №73",
+    "subject": "История",
+    "grade": "5 класс",
+    "category": "textbook",
+    "tags": [
+      "история",
+      "учебник",
+      "5 класс"
+    ],
+    "source": "school",
+    "sourceLabel": "Загруженные",
+    "pages": 2,
+    "chars": 3153,
+    "description": "Учебный конспект по истории Древнего мира: первобытные люди, Древний Египет, Греция, Рим.",
+    "order": 20
+  },
+  {
+    "createdAt": "2026-12-20T06:44:08.924Z",
+    "id": "st-eng-5",
+    "title": "Английский язык. 5 класс",
+    "author": "Онлайн-библиотека школы №73",
+    "subject": "Английский язык",
+    "grade": "5 класс",
+    "category": "textbook",
+    "tags": [
+      "английский язык",
+      "учебник",
+      "5 класс"
+    ],
+    "source": "school",
+    "sourceLabel": "Загруженные",
+    "pages": 2,
+    "chars": 2346,
+    "description": "Учебный конспект по английскому языку: алфавит, Present Simple, времена, лексика.",
+    "order": 20
+  },
+  {
+    "createdAt": "2026-12-20T06:44:08.924Z",
+    "id": "st-phys-7",
+    "title": "Физика. 7 класс",
+    "author": "Онлайн-библиотека школы №73",
+    "subject": "Физика",
+    "grade": "7 класс",
+    "category": "textbook",
+    "tags": [
+      "физика",
+      "учебник",
+      "7 класс"
+    ],
+    "source": "school",
+    "sourceLabel": "Загруженные",
+    "pages": 2,
+    "chars": 3116,
+    "description": "Учебный конспект по физике 7 класса: измерения, скорость, плотность, сила, энергия.",
+    "order": 20
+  },
+  {
+    "createdAt": "2026-12-20T06:44:08.924Z",
+    "id": "st-chem-8",
+    "title": "Химия. 8 класс",
+    "author": "Онлайн-библиотека школы №73",
+    "subject": "Химия",
+    "grade": "8 класс",
+    "category": "textbook",
+    "tags": [
+      "химия",
+      "учебник",
+      "8 класс"
+    ],
+    "source": "school",
+    "sourceLabel": "Загруженные",
+    "pages": 2,
+    "chars": 3166,
+    "description": "Учебный конспект по химии 8 класса: атомы, формулы, реакции, растворы.",
+    "order": 20
+  },
+  {
+    "createdAt": "2026-12-20T06:44:08.924Z",
+    "id": "st-bio-6",
+    "title": "Биология. 6 класс",
+    "author": "Онлайн-библиотека школы №73",
+    "subject": "Биология",
+    "grade": "6 класс",
+    "category": "textbook",
+    "tags": [
+      "биология",
+      "учебник",
+      "6 класс"
+    ],
+    "source": "school",
+    "sourceLabel": "Загруженные",
+    "pages": 2,
+    "chars": 2543,
+    "description": "Учебный конспект по биологии 6 класса: строение растений, фотосинтез, размножение.",
+    "order": 20
+  },
+  {
+    "createdAt": "2026-12-20T06:44:08.924Z",
+    "id": "lit-gusev-karabin",
+    "title": "Рассказы школьной программы: обзор произведений",
+    "author": "Онлайн-библиотека школы №73",
+    "category": "school",
+    "grade": "5–6 класс",
+    "subject": "Литература",
+    "tags": [
+      "школьная литература",
+      "обзор"
+    ],
+    "source": "school",
+    "sourceLabel": "Загруженные",
+    "pages": 2,
+    "chars": 1859,
+    "description": "Краткие обзоры рассказов школьной программы для 5–6 классов с вопросами для обсуждения.",
+    "order": 10
+  },
+  {
+    "id": "il100",
+    "title": "Идиллия — увы и ах!",
+    "author": "А. П. Чехов",
+    "category": "school",
+    "grade": "5–9 класс",
+    "subject": "Литература",
+    "tags": [
+      "школьная литература",
+      "классика"
+    ],
+    "source": "school",
+    "sourceLabel": "Загруженные",
+    "externalUrl": "https://ilibrary.ru/text/100/",
+    "pages": 3,
+    "chars": 4310,
+    "description": "Рассказ А. П. Чехова. Полный текст загружен в библиотеку.",
+    "createdAt": "2026-12-20T06:44:20.145Z",
+    "order": 5
+  },
+  {
+    "pages": 0,
+    "chars": 0,
+    "createdAt": "2026-12-20T06:44:20.146Z",
+    "id": "ext-ilibrary",
+    "title": "Иллюстрированная библиотека классики",
+    "author": "ilibrary.ru",
+    "source": "external",
+    "sourceLabel": "Внешние источники",
+    "category": "external",
+    "externalUrl": "https://ilibrary.ru/",
+    "description": "Классика русской и мировой литературы: тексты произведений школьной программы, критические статьи.",
+    "tags": [
+      "классика",
+      "литература"
+    ],
+    "order": 50
+  },
+  {
+    "pages": 0,
+    "chars": 0,
+    "createdAt": "2026-12-20T06:44:20.146Z",
+    "id": "ext-nel",
+    "title": "Национальная электронная библиотека (НЭБ)",
+    "author": "rusneb.ru",
+    "source": "external",
+    "sourceLabel": "Внешние источники",
+    "category": "external",
+    "externalUrl": "https://rusneb.ru/",
+    "description": "Электронные копии книг, журналов и газет из фондов российских библиотек.",
+    "tags": [
+      "библиотека",
+      "фонды"
+    ],
+    "order": 51
+  },
+  {
+    "pages": 0,
+    "chars": 0,
+    "createdAt": "2026-12-20T06:44:20.146Z",
+    "id": "ext-resh",
+    "title": "Российская электронная школа",
+    "author": "resh.edu.ru",
+    "source": "external",
+    "sourceLabel": "Внешние источники",
+    "category": "external",
+    "externalUrl": "https://resh.edu.ru/",
+    "description": "Интерактивные уроки и материалы по всем предметам школьной программы.",
+    "tags": [
+      "уроки",
+      "школа"
+    ],
+    "order": 52
+  },
+  {
+    "pages": 0,
+    "chars": 0,
+    "createdAt": "2026-12-20T06:44:20.146Z",
+    "id": "ext-wikisource",
+    "title": "Викитека — свободная библиотека",
+    "author": "ru.wikisource.org",
+    "source": "external",
+    "sourceLabel": "Внешние источники",
+    "category": "external",
+    "externalUrl": "https://ru.wikisource.org/",
+    "description": "Общедоступные тексты произведений, документов и справочных материалов.",
+    "tags": [
+      "тексты",
+      "энциклопедия"
+    ],
+    "order": 53
+  },
+  {
+    "pages": 0,
+    "chars": 0,
+    "createdAt": "2026-12-20T06:44:20.146Z",
+    "id": "ext-gutenberg",
+    "title": "Project Gutenberg",
+    "author": "gutenberg.org",
+    "source": "external",
+    "sourceLabel": "Внешние источники",
+    "category": "external",
+    "externalUrl": "https://www.gutenberg.org/",
+    "description": "Библиотека свободных книг на английском и других языках.",
+    "tags": [
+      "english",
+      "классика"
+    ],
+    "order": 54
+  },
+  {
+    "pages": 0,
+    "chars": 0,
+    "createdAt": "2026-12-20T06:44:20.146Z",
+    "id": "ext-ostrovok",
+    "title": "Литература в открытом доступе — «Хрестоматия»",
+    "author": "хрестоматия по литературе",
+    "source": "external",
+    "sourceLabel": "Внешние источники",
+    "category": "external",
+    "externalUrl": "https://www.litera.ru/",
+    "description": "Тексты для уроков литературы: от древнерусской литературы до XX века.",
+    "tags": [
+      "хрестоматия",
+      "литература"
+    ],
+    "order": 55
+  },
+  {
+    "pages": 0,
+    "chars": 0,
+    "createdAt": "2026-12-20T06:44:20.146Z",
+    "id": "ext-mesh",
+    "title": "МЭШ — Московская электронная школа",
+    "author": "uchebnik.mos.ru",
+    "source": "external",
+    "sourceLabel": "Внешние источники",
+    "category": "external",
+    "externalUrl": "https://uchebnik.mos.ru/",
+    "description": "Цифровые учебники и сценарии уроков.",
+    "tags": [
+      "учебники",
+      "уроки"
+    ],
+    "order": 56
+  },
+  {
+    "pages": 0,
+    "chars": 0,
+    "createdAt": "2026-12-20T06:44:20.146Z",
+    "id": "ext-navigator",
+    "title": "Российский учебник — навигатор",
+    "author": "rosuchebnik.ru",
+    "source": "external",
+    "sourceLabel": "Внешние источники",
+    "category": "external",
+    "externalUrl": "https://rosuchebnik.ru/",
+    "description": "Каталог учебных изданий и электронных материалов.",
+    "tags": [
+      "учебники"
+    ],
+    "order": 57
+  }
+]
