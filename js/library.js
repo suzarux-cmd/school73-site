@@ -1,10 +1,8 @@
 /* ============================================================
-   Онлайн-библиотека школы №73 (#/library)
-   - каталог: «Загруженные» (внутренние: литература и учебники)
-     и «Внешние источники»;
-   - вход через ВК (SiteAuth);
-   - читалка: шрифт, размер, тема, межстрочный интервал —
-     персонально для аккаунта;
+   Онлайн-библиотека школы №73 — отдельная страница library.html
+   - каталог: «Загруженные» (литература и учебники) и «Внешние источники»;
+   - внутренний аккаунт сайта (SiteAuth, без ВК);
+   - читалка: шрифт, размер, тема, межстрочный интервал — персонально;
    - заметки и выделения текста, сохраняются за аккаунтом;
    - форма «Предложить книгу» → письмо на suzarux@gmail.com.
    ============================================================ */
@@ -19,7 +17,8 @@
   var state = {
     books: [], filter: 'all', query: '',
     reader: { bookId: null, text: '', from: 0, total: 0, hasMore: false, loading: false,
-      notes: [], highlights: [], settings: null, sel: null, sideTab: 'notes', hlColor: '#f6e58d' },
+      notes: [], highlights: [], settings: null, sel: null, sideTab: 'notes', hlColor: '#f6e58d',
+      view: 'text', book: null, fileUrl: '' },
     inited: false, settingsMemory: null
   };
 
@@ -44,29 +43,62 @@
     var t = (n % 6) + 1; return t === 1 ? '' : ' tone-' + t;
   }
 
+  var IMAGE_FORMATS = ['png', 'jpg', 'jpeg', 'webp', 'gif'];
+
+  function fileUrlOf(book) {
+    var ext = book.format || '';
+    if (!ext) {
+      var m = String(book.file || '').match(/\.([a-z0-9]+)$/i);
+      ext = m ? m[1].toLowerCase() : 'bin';
+    }
+    return '/api/library/files/' + book.id + '.' + ext;
+  }
+
+  function hasInlineText(book) {
+    return book.source !== 'external' && book.hasText !== false;
+  }
+
   function bookCard(book) {
     var letter = (book.title || '?').trim()[0] || '?';
     var actions;
+    var isImage = IMAGE_FORMATS.indexOf(String(book.format || '').toLowerCase()) !== -1;
     if (book.source === 'external') {
-      actions = '<a class="btn vk-btn ghost" href="' + esc(book.externalUrl) + '" target="_blank" rel="noopener">Открыть источник</a>';
-    } else if (book.hasText === false) {
-      actions = '<a class="btn vk-btn ghost" href="/api/library/files/' + esc(book.id + '.' + (book.format || 'pdf')) + '" target="_blank" rel="noopener">Скачать файл</a>';
+      actions = book.externalUrl
+        ? '<a class="btn lib-btn" href="' + esc(book.externalUrl) + '" target="_blank" rel="noopener">Открыть источник</a>'
+        : '';
+    } else if (book.hasText === false && !isImage) {
+      actions = '<a class="btn lib-btn" href="' + esc(fileUrlOf(book)) + '" target="_blank" rel="noopener">' +
+        (String(book.format || '').toLowerCase() === 'pdf' ? 'Открыть PDF' : 'Открыть файл') + '</a>' +
+        '<a class="btn lib-btn ghost" href="' + esc(fileUrlOf(book)) + '" target="_blank" rel="noopener" download>Скачать</a>';
+    } else if (isImage) {
+      actions = '<button class="btn lib-btn" type="button" data-open-book="' + esc(book.id) + '">Открыть изображение</button>';
     } else {
-      actions = '<button class="btn vk-btn" type="button" data-open-book="' + esc(book.id) + '">Читать</button>';
+      actions = '<button class="btn lib-btn" type="button" data-open-book="' + esc(book.id) + '">Читать</button>';
+      if (book.format && book.format !== 'txt') {
+        actions += '<a class="btn lib-btn ghost" href="' + esc(fileUrlOf(book)) + '" target="_blank" rel="noopener" download>Скачать</a>';
+      }
     }
     var sub = [];
     if (book.grade) sub.push(book.grade);
     if (book.subject) sub.push(book.subject);
     if (book.category === 'school' || book.category === 'custom') sub.push(book.hasText === false ? 'файл' : 'текст в библиотеке');
+    if (book.pages) sub.push(book.pages + ' стр.');
+    if (book.format && book.source !== 'external') sub.push(String(book.format).toUpperCase());
     if (book.source === 'external') sub.push('откроется в новой вкладке');
-    return '<article class="lib-card">' +
+    var noteHtml = book.note ? '<p class="lib-note">' + esc(book.note) + '</p>' : '';
+    var cu = A.user();
+    var adminBtns = (cu && (cu.isAdmin || cu.isMod))
+      ? '<button class="btn lib-btn ghost" type="button" data-book-delete="' + esc(book.id) + '" title="Удалить книгу из библиотеки">Удалить</button>'
+      : '';
+    return '<article class="lib-card" data-book-card="' + esc(book.id) + '">' +
       '<div class="lib-cover' + toneOf(book) + '">' + esc(letter) + '</div>' +
       '<div class="lib-meta">' + badgeFor(book) + '</div>' +
       '<h4 class="lib-title">' + esc(book.title) + '</h4>' +
       '<p class="lib-author">' + esc(book.author || '') + '</p>' +
       '<p class="lib-desc">' + esc(book.description || book.excerpt || '') + '</p>' +
+      noteHtml +
       '<div class="lib-meta"><small style="color:var(--muted);font-size:.72rem">' + esc(sub.join(' · ')) + '</small></div>' +
-      '<div class="lib-card-actions">' + actions + '</div>' +
+      '<div class="lib-card-actions">' + actions + adminBtns + '</div>' +
       '</article>';
   }
 
@@ -92,47 +124,90 @@
     var html = '';
     var hideInternal = state.filter === 'external' || state.filter === 'textbook' || state.filter === 'literature';
     if (!hideInternal || internal.length) {
-      html += '<h3 class="lib-section-title">Загруженные <small style="font-weight:400;color:var(--muted);font-family:var(--font-body);font-size:.75rem">— школьная литература и учебники библиотеки школы №73</small></h3>';
+      html += '<h3 class="lib-section-title">Загруженные <small style="font-weight:400;color:var(--muted);font-family:var(--font-body);font-size:.75rem">школьная литература и учебники библиотеки школы №73</small></h3>';
       html += internal.length ? '<div class="lib-grid">' + internal.map(bookCard).join('') + '</div>' : '<p class="lib-empty">Книг не найдено.</p>';
     }
     if (state.filter !== 'school' && state.filter !== 'textbook' && state.filter !== 'literature') {
-      html += '<h3 class="lib-section-title" style="margin-top:1rem">Внешние источники <small style="font-weight:400;color:var(--muted);font-family:var(--font-body);font-size:.75rem">— откроются на сторонних сайтах</small></h3>';
+      html += '<h3 class="lib-section-title" style="margin-top:1rem">Внешние источники <small style="font-weight:400;color:var(--muted);font-family:var(--font-body);font-size:.75rem">откроются на сторонних сайтах</small></h3>';
       html += external.length ? '<div class="lib-grid">' + external.map(bookCard).join('') + '</div>' : '<p class="lib-empty">Книг не найдено.</p>';
     }
-    if (!list.length) html = '<p class="lib-empty">Ничего не найдено. Попробуйте изменить запрос или <button type="button" class="btn vk-btn ghost" data-suggest-scroll>предложить книгу</button>.</p>';
+    if (!list.length) html = '<p class="lib-empty">Ничего не найдено. Попробуйте изменить запрос или <button type="button" class="btn lib-btn ghost" data-suggest-scroll>предложить книгу</button>.</p>';
     holder.innerHTML = html;
   }
 
   /* ---------------- аккаунт ---------------- */
   function renderAuth() {
+    var upWrap = document.getElementById('libUpload');
+    if (upWrap) { var cu = A.user(); upWrap.style.display = (cu && (cu.isAdmin || cu.isMod)) ? '' : 'none'; }
     var box = $('#libAuth');
     if (!box) return;
     var u = A.user();
     if (!u) {
-      box.innerHTML = '<div class="lib-authbox"><p>Чтобы читать, сохранять заметки и настройки читалки, войдите через ВК.</p>' +
-        '<button class="vk-btn" type="button" data-vk-login>Войти через ВК</button></div>';
+      box.innerHTML = '<div class="lib-authbox"><p>Чтобы читать, сохранять заметки и настройки читалки, войдите в свой аккаунт сайта.</p>' +
+        '<button class="lib-btn" type="button" data-login>Войти</button>' +
+        '<button class="lib-btn ghost" type="button" data-register>Регистрация</button></div>';
       return;
     }
     box.innerHTML = '<div class="lib-auth">' + A.avatarHtml(u) +
-      '<span class="who"><b>' + esc(u.name) + '</b><small>' + (u.demo ? 'демо-аккаунт' : 'аккаунт ВК') + '</small></span>' +
-      '<button class="btn vk-btn ghost" type="button" data-vk-logout style="padding:.42rem .8rem;font-size:.78rem">Выйти</button></div>';
+      '<span class="who"><b>' + esc(u.name) + '</b><small>' + esc(u.login) + (u.isAdmin ? ' · администратор' : '') + '</small></span>' +
+      '<button class="btn lib-btn ghost" type="button" data-logout style="padding:.42rem .8rem;font-size:.78rem">Выйти</button></div>';
   }
 
   /* ---------------- читалка ---------------- */
-  function openReaderUi(book, text, notesData) {
+  function setReaderView(mode) {
+    var reader = $('#libReader');
+    if (!reader) return;
+    var textEl = $('#readerText');
+    var embed = $('#readerEmbed');
+    var side = reader.querySelector('.reader-side');
+    if (mode === 'text') {
+      if (textEl) textEl.style.display = '';
+      if (embed) { embed.style.display = 'none'; embed.innerHTML = ''; }
+      if (side) side.style.display = '';
+      return;
+    }
+    if (textEl) textEl.style.display = 'none';
+    if (embed) embed.style.display = '';
+    if (side) side.style.display = 'none';
+    var url = state.reader.fileUrl;
+    var fmt = String((state.reader.book && state.reader.book.format) || 'pdf').toLowerCase();
+    if (!embed) return;
+    if (IMAGE_FORMATS.indexOf(fmt) !== -1) {
+      embed.innerHTML = '<img src="' + esc(url) + '" alt="' + esc((state.reader.book && state.reader.book.title) || '') + '" style="max-width:100%;max-height:100%;display:block;margin:auto">';
+    } else if (fmt === 'pdf') {
+      embed.innerHTML = '<iframe src="' + esc(url) + '" title="PDF"></iframe>' +
+        '<p class="lib-note" style="padding:.5rem 1rem">Если PDF не отображается, <a href="' + esc(url) + '" target="_blank" rel="noopener">откройте его в новой вкладке</a> или <a href="' + esc(url) + '" download>скачайте файл</a>.</p>';
+    } else {
+      embed.innerHTML = '<iframe src="' + esc(url) + '" title="Файл"></iframe>' +
+        '<p class="lib-note" style="padding:.5rem 1rem">Файл: <a href="' + esc(url) + '" target="_blank" rel="noopener">открыть</a> · <a href="' + esc(url) + '" download>скачать</a>.</p>';
+    }
+  }
+
+  function openReaderUi(book, text, notesData, opts) {
+    opts = opts || {};
     state.reader.bookId = book.id;
-    state.reader.text = text;
-    state.reader.from = text.length;
+    state.reader.book = book;
+    state.reader.text = text || '';
+    state.reader.from = (text || '').length;
     state.reader.notes = notesData ? notesData.notes || [] : [];
     state.reader.highlights = notesData ? notesData.highlights || [] : [];
+    state.reader.view = opts.view || 'text';
+    state.reader.fileUrl = opts.fileUrl || fileUrlOf(book);
     var reader = $('#libReader');
     if (!reader) return;
     $('#readerTitle').textContent = book.title + (book.author ? ' — ' + book.author : '');
+    var metaParts = [];
+    if (book.author) metaParts.push(book.author);
+    if (book.format) metaParts.push(String(book.format).toUpperCase());
+    if (book.pages) metaParts.push(book.pages + ' стр.');
+    if (book.chars) metaParts.push(book.chars + ' симв.');
+    if (book.source === 'external') metaParts.push('источник: ' + (book.sourceLabel || 'внешний'));
+    var metaEl = $('#readerMeta');
+    if (metaEl) metaEl.textContent = metaParts.join(' · ');
     var textEl = $('#readerText');
-    textEl.textContent = text;
-    applySettings();
-    renderHighlights();
-    renderSide();
+    if (textEl) textEl.textContent = state.reader.text;
+    setReaderView(state.reader.view);
+    if (state.reader.view === 'text') { applySettings(); renderHighlights(); renderSide(); }
     reader.classList.add('is-open');
     reader.setAttribute('aria-hidden', 'false');
     document.body.classList.add('modal-open');
@@ -144,24 +219,38 @@
     reader.classList.remove('is-open');
     reader.setAttribute('aria-hidden', 'true');
     document.body.classList.remove('modal-open');
+    var embed = $('#readerEmbed');
+    if (embed) embed.innerHTML = '';
     state.reader.bookId = null;
+    state.reader.book = null;
+  }
+
+  function fillCard(bookId, html) {
+    var card = document.querySelector('[data-book-card="' + bookId + '"]');
+    if (card) card.innerHTML = html;
   }
 
   function readBook(id) {
     var book = state.books.filter(function (b) { return b.id === id; })[0];
     if (!book) return;
-    if (book.hasText === false) {
-      window.open('/api/library/files/' + book.id + '.' + (book.format || 'pdf'), '_blank');
+    var fmt = String(book.format || '').toLowerCase();
+    var isImage = IMAGE_FORMATS.indexOf(fmt) !== -1;
+    // Внешний источник открывается на стороннем сайте
+    if (book.source === 'external') {
+      if (book.externalUrl) window.open(book.externalUrl, '_blank', 'noopener');
       return;
     }
-    if (book.source === 'external') { window.open(book.externalUrl, '_blank'); return; }
+    // Изображение — показываем в читалке
+    if (isImage) { openReaderUi(book, '', null, { view: 'embed' }); return; }
+    // Файл без извлечённого текста (PDF/DOCX и т.п.) — встроенный просмотр + скачивание
+    if (book.hasText === false) { openReaderUi(book, '', null, { view: 'embed' }); return; }
     A.api('/api/library/book/' + id + '?from=0&len=40000').then(function (d) {
       var text = d.chunk || '';
       return A.ready().then(function () {
-        if (!A.user()) { openReaderUi(d.book, text, null); return; }
+        if (!A.user()) { openReaderUi(d.book || book, text, null); return; }
         return A.api('/api/library/notes/' + id).then(function (nd) {
-          openReaderUi(d.book, text, nd);
-        }).catch(function () { openReaderUi(d.book, text, null); });
+          openReaderUi(d.book || book, text, nd);
+        }).catch(function () { openReaderUi(d.book || book, text, null); });
       });
     }).catch(function (e) { alert(e.message || 'Не удалось открыть книгу'); });
   }
@@ -213,7 +302,6 @@
     var textEl = $('#readerText');
     if (!textEl) return;
     var text = (state.reader && state.reader.text) || textEl.textContent || '';
-    // все вычисления по смещениям в исходном тексте (до 40000 символов)
     var hs = (state.reader.highlights || []).slice().sort(function (a, b) { return a.start - b.start; });
     if (!hs.length) { textEl.textContent = text; return; }
     var out = '';
@@ -222,7 +310,7 @@
       var h = hs[i];
       var s = Math.max(0, Math.min(text.length, h.start));
       var e = Math.max(s, Math.min(text.length, h.end));
-      if (s < pos) continue; // пересечение пропускаем
+      if (s < pos) continue;
       out += esc(text.slice(pos, s));
       out += '<mark class="hl" style="background:' + esc(h.color || '#f6e58d') + '" data-hl="' + esc(h.id) + '">' + esc(text.slice(s, e)) + '</mark>';
       pos = e;
@@ -249,7 +337,6 @@
   function currentOffsets() {
     var textEl = $('#readerText');
     if (!textEl) return 0;
-    // текущая прокрутка читалки → ближайшее смещение для новой заметки
     var pre = textEl.textContent || '';
     var total = pre.length || 1;
     var ratio = textEl.scrollTop / Math.max(1, textEl.scrollHeight - textEl.clientHeight);
@@ -258,7 +345,7 @@
 
   function addHighlight(color) {
     if (!state.reader.bookId) return;
-    if (!A.user()) { alert('Войдите через ВК, чтобы сохранять выделения.'); return; }
+    if (!A.user()) { alert('Войдите в аккаунт, чтобы сохранять выделения.'); return; }
     var sel = selectionOffsets();
     if (!sel) { alert('Сначала выделите фрагмент текста.'); return; }
     state.reader.hlColor = color || state.reader.hlColor;
@@ -274,7 +361,7 @@
 
   function addNote(text) {
     if (!state.reader.bookId) return;
-    if (!A.user()) { alert('Войдите через ВК, чтобы сохранять заметки.'); return; }
+    if (!A.user()) { alert('Войдите в аккаунт, чтобы сохранять заметки.'); return; }
     var t = String(text || '').trim();
     if (!t) return;
     var sel = selectionOffsets();
@@ -306,9 +393,9 @@
     var logged = !!A.user();
     if (state.reader.sideTab === 'notes') {
       var list = state.reader.notes.slice().sort(function (a, b) { return a.start - b.start; });
-      body.innerHTML = (logged ? '' : '<p class="lib-empty" style="padding:.5rem">Войдите через ВК, чтобы сохранять заметки и выделения.</p>') +
+      body.innerHTML = (logged ? '' : '<p class="lib-empty" style="padding:.5rem">Войдите в аккаунт, чтобы сохранять заметки и выделения.</p>') +
         '<div class="note-new"><textarea id="noteInput" placeholder="Новая заметка к этому месту книги…"></textarea>' +
-        '<button class="btn vk-btn" type="button" id="noteAdd" style="padding:.42rem .8rem;font-size:.78rem">Сохранить заметку</button></div>' +
+        '<button class="btn lib-btn" type="button" id="noteAdd" style="padding:.42rem .8rem;font-size:.78rem">Сохранить заметку</button></div>' +
         (list.length ? list.map(function (n) {
           return '<div class="note-item"><button class="note-del" type="button" data-note-del="' + esc(n.id) + '" title="Удалить">✕</button>' +
             (n.quote ? '<q>' + esc(n.quote.slice(0, 120)) + '</q>' : '') +
@@ -316,10 +403,10 @@
         }).join('') : '<p class="lib-empty" style="padding:.5rem">Заметок пока нет.</p>');
     } else if (state.reader.sideTab === 'highlights') {
       var hs = state.reader.highlights.slice().sort(function (a, b) { return a.start - b.start; });
-      body.innerHTML = (logged ? '' : '<p class="lib-empty" style="padding:.5rem">Войдите через ВК, чтобы сохранять выделения.</p>') +
+      body.innerHTML = (logged ? '' : '<p class="lib-empty" style="padding:.5rem">Войдите в аккаунт, чтобы сохранять выделения.</p>') +
         '<div class="hl-swatches">' + ['#f6e58d', '#c9e4ff', '#d7f5cf', '#ffd6d6', '#e6d6ff'].map(function (c) {
           return '<button type="button" class="hl-swatch' + (c === state.reader.hlColor ? ' is-active' : '') + '" data-hl-color="' + c + '" style="background:' + c + '" title="Цвет выделения"></button>';
-        }).join('') + '<button class="btn vk-btn ghost" type="button" id="hlApply" style="padding:.3rem .6rem;font-size:.72rem;margin-left:.3rem">Выделить</button></div>' +
+        }).join('') + '<button class="btn lib-btn ghost" type="button" id="hlApply" style="padding:.3rem .6rem;font-size:.72rem;margin-left:.3rem">Выделить</button></div>' +
         '<div class="hl-list">' + (hs.length ? hs.map(function (h) {
           return '<div class="hl-item" data-hl-goto="' + h.start + '"><span class="swatch" style="background:' + esc(h.color || '#f6e58d') + '"></span>' +
             '<div style="flex:1"><q>' + esc((h.quote || '').slice(0, 140)) + '</q></div>' +
@@ -335,13 +422,62 @@
         '<div class="pref-row"><label>Цвет выделения по умолчанию</label><div class="hl-swatches">' + ['#f6e58d', '#c9e4ff', '#d7f5cf', '#ffd6d6', '#e6d6ff'].map(function (c) {
           return '<button type="button" class="hl-swatch' + (c === (s.highlight || '#f6e58d') ? ' is-active' : '') + '" data-pref-hl="' + c + '" style="background:' + c + '"></button>';
         }).join('') + '</div></div>' +
-        (logged ? '<p style="font-size:.72rem;color:var(--muted);margin:.4rem 0 0">Настройки сохраняются в вашем аккаунте.</p>' : '<p style="font-size:.72rem;color:var(--muted);margin:.4rem 0 0">Войдите через ВК — настройки сохранятся в аккаунте.</p>') +
+        (logged ? '<p style="font-size:.72rem;color:var(--muted);margin:.4rem 0 0">Настройки сохраняются в вашем аккаунте.</p>' : '<p style="font-size:.72rem;color:var(--muted);margin:.4rem 0 0">Войдите в аккаунт — настройки сохранятся в аккаунте.</p>') +
         '</div>';
       applySettings();
     }
   }
 
   /* ---------------- загрузка книги ---------------- */
+  var MAX_UPLOAD = 64 * 1024 * 1024;
+
+  function uploadFile(file, fields, out) {
+    if (!file || !file.size) { if (out) out.textContent = 'Выберите файл книги.'; return; }
+    if (file.size > MAX_UPLOAD) { if (out) out.textContent = 'Файл слишком большой (максимум 64 МБ).'; return; }
+    if (!A.user()) { if (out) out.textContent = 'Войдите в аккаунт, чтобы загрузить книгу.'; return; }
+    var curUser = A.user();
+    if (!curUser || !(curUser.isAdmin || curUser.isMod)) {
+      if (out) out.textContent = 'Загружать книги могут только администраторы и модераторы.';
+      return;
+    }
+    if (out) out.textContent = 'Загружаем и обрабатываем файл…';
+    var canMultipart = typeof FormData !== 'undefined' && typeof fetch === 'function';
+    if (canMultipart) {
+      var fd = new FormData();
+      fd.append('file', file, file.name);
+      fd.append('name', file.name);
+      fd.append('title', fields.title || '');
+      fd.append('author', fields.author || '');
+      fd.append('description', fields.description || '');
+      return fetch('/api/library/upload', { method: 'POST', body: fd, credentials: 'same-origin' })
+        .then(function (r) { return r.json().then(function (d) { if (!r.ok) throw new Error((d && d.error) || 'Ошибка загрузки'); return d; }); })
+        .then(function (d) {
+          if (out) out.textContent = 'Книга добавлена в раздел «Загруженные»: ' + ((d.book && d.book.title) || '') + (d.note ? ' — ' + d.note : '');
+          var form = document.getElementById('libUploadForm'); if (form) form.reset();
+          loadBooks();
+        }).catch(function (err) { if (out) out.textContent = err.message || 'Не удалось загрузить книгу'; });
+    }
+    // fallback: base64 JSON
+    return new Promise(function (resolve, reject) {
+      var reader = new FileReader();
+      reader.onload = function () {
+        var dataUrl = String(reader.result || '');
+        var b64 = dataUrl.indexOf(',') >= 0 ? dataUrl.slice(dataUrl.indexOf(',') + 1) : dataUrl;
+        resolve(b64);
+      };
+      reader.onerror = function () { reject(new Error('Не удалось прочитать файл')); };
+      reader.readAsDataURL(file);
+    }).then(function (b64) {
+      return A.api('/api/library/upload', { method: 'POST', body: {
+        name: file.name, dataBase64: b64, title: fields.title || '', author: fields.author || '', description: fields.description || ''
+      } });
+    }).then(function (d) {
+      if (out) out.textContent = 'Книга добавлена в раздел «Загруженные»: ' + ((d.book && d.book.title) || '') + (d.note ? ' — ' + d.note : '');
+      var form = document.getElementById('libUploadForm'); if (form) form.reset();
+      loadBooks();
+    }).catch(function (err) { if (out) out.textContent = err.message || 'Не удалось загрузить книгу'; });
+  }
+
   function initUpload() {
     var form = document.getElementById('libUploadForm');
     if (!form) return;
@@ -350,24 +486,19 @@
       var fd = new FormData(form);
       var file = fd.get('file');
       var out = document.getElementById('libUploadResult');
-      if (!file || !file.size) { if (out) out.textContent = 'Выберите файл книги.'; return; }
-      if (file.size > 10 * 1024 * 1024) { if (out) out.textContent = 'Файл слишком большой (максимум 10 МБ).'; return; }
-      if (!A.user()) { if (out) out.textContent = 'Войдите через ВК, чтобы загрузить книгу.'; return; }
-      var reader = new FileReader();
-      reader.onload = function () {
-        var dataUrl = String(reader.result || '');
-        var b64 = dataUrl.indexOf(',') >= 0 ? dataUrl.slice(dataUrl.indexOf(',') + 1) : dataUrl;
-        if (out) out.textContent = 'Загружаем…';
-        A.api('/api/library/upload', { method: 'POST', body: {
-          name: file.name, dataBase64: b64, title: fd.get('title') || '', author: fd.get('author') || '', description: fd.get('description') || ''
-        } }).then(function (d) {
-          if (out) out.textContent = 'Книга добавлена в раздел «Загруженные»: ' + ((d.book && d.book.title) || '');
-          form.reset();
-          loadBooks();
-        }).catch(function (err) { if (out) out.textContent = err.message || 'Не удалось загрузить книгу'; });
-      };
-      reader.readAsDataURL(file);
+      uploadFile(file, { title: fd.get('title') || '', author: fd.get('author') || '', description: fd.get('description') || '' }, out);
     });
+    var drop = document.getElementById('libDropZone');
+    if (drop) {
+      ['dragenter', 'dragover'].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add('is-over'); }); });
+      ['dragleave', 'drop'].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.remove('is-over'); }); });
+      drop.addEventListener('drop', function (e) {
+        var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        if (!f) return;
+        var out = document.getElementById('libUploadResult');
+        uploadFile(f, { title: '', author: '', description: '' }, out);
+      });
+    }
   }
 
   /* ---------------- форма «Предложить книгу» ---------------- */
@@ -403,8 +534,9 @@
 
     page.addEventListener('click', function (e) {
       var t = e.target;
-      if (t.closest('[data-vk-login]')) { A.loginVk(); return; }
-      if (t.closest('[data-vk-logout]')) { A.logout().then(function () { renderAuth(); }); return; }
+      if (t.closest('[data-login]')) { A.openAuthModal({ mode: 'login' }); return; }
+      if (t.closest('[data-register]')) { A.openAuthModal({ mode: 'register' }); return; }
+      if (t.closest('[data-logout]')) { A.logout().then(function () { renderAuth(); }); return; }
       var chip = t.closest('.lib-chips [data-filter]');
       if (chip) {
         state.filter = chip.getAttribute('data-filter');
@@ -413,17 +545,43 @@
       }
       var openBtn = t.closest('[data-open-book]');
       if (openBtn) { readBook(openBtn.getAttribute('data-open-book')); return; }
+      var delBtn = t.closest('[data-book-delete]');
+      if (delBtn) {
+        var delId = delBtn.getAttribute('data-book-delete');
+        var cu = A.user();
+        if (!cu || !(cu.isAdmin || cu.isMod)) return;
+        if (!window.confirm('Удалить книгу из библиотеки?')) return;
+        delBtn.disabled = true; delBtn.textContent = 'Удаляем…';
+        A.api('/api/library/delete', { method: 'POST', body: { id: delId } }).then(function () {
+          state.books = state.books.filter(function (b) { return b.id !== delId; });
+          renderCatalog();
+        }).catch(function (er) {
+          delBtn.disabled = false; delBtn.textContent = 'Удалить';
+          window.alert((er && er.message) || 'Не удалось удалить книгу');
+        });
+        return;
+      }
+      var scrollBtn = t.closest('[data-scroll]');
+      if (scrollBtn) {
+        var el = document.getElementById(scrollBtn.getAttribute('data-scroll'));
+        if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.pageYOffset - 110, behavior: 'smooth' });
+        return;
+      }
       if (t.closest('[data-suggest-scroll]')) { var f = $('#libSuggest'); if (f) f.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
     });
 
     var search = $('#libSearch');
     if (search) search.addEventListener('input', function () { state.query = search.value || ''; renderCatalog(); });
 
-    // читалка: закрытие и вкладки
     var reader = $('#libReader');
     if (reader) {
       reader.addEventListener('click', function (e) {
         if (e.target === reader || e.target.closest('[data-reader-close]')) { closeReader(); return; }
+        if (e.target.closest('[data-reader-file]')) {
+          var book = state.reader.book;
+          if (book) window.open(state.reader.fileUrl, '_blank');
+          return;
+        }
         var tab = e.target.closest('[data-tab]');
         if (tab) { state.reader.sideTab = tab.getAttribute('data-tab'); renderSide(); return; }
         if (e.target.closest('#noteAdd')) { var ta = $('#noteInput'); addNote(ta ? ta.value : ''); return; }
@@ -436,14 +594,11 @@
         if (ph) { var c = ph.getAttribute('data-pref-hl'); saveSettings({ highlight: c }); state.reader.hlColor = c; renderSide(); return; }
         var goto = e.target.closest('[data-hl-goto]');
         if (goto) {
-          // прокрутка к выделению: пропорционально смещению
           var textEl = $('#readerText');
           if (textEl) {
             var total = Math.max(1, (textEl.textContent || '').length);
             var ratio = Number(goto.getAttribute('data-hl-goto')) / total;
             textEl.scrollTop = ratio * (textEl.scrollHeight - textEl.clientHeight);
-            var mark = textEl.querySelector('[data-hl]');
-            // подсветить все с тем же смещением не обязательно — просто прокрутка
           }
         }
       });
@@ -468,6 +623,7 @@
 
     A.onChange(function () {
       renderAuth();
+      if (state.books.length) renderCatalog();
       if (A.user()) loadSettingsForUser(); else { state.reader.settings = null; }
       if (reader && reader.classList.contains('is-open') && state.reader.bookId) renderSide();
     });
@@ -485,14 +641,8 @@
     });
   }
 
-  // аккаунт уже загружен — подхватить настройки при первом открытии страницы
+  window.LibraryApp = { state: state, refresh: loadBooks };
 
-  // Роутер сайта показывает страницы по hash — при каждом входе на #/library обновляем данные
-  window.addEventListener('hashchange', function () {
-    if (location.hash === '#/library') init();
-  });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
-
-  window.LibraryApp = { state: state, refresh: loadBooks };
 })();

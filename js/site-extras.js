@@ -5,8 +5,7 @@
      • «подтягивание» карточек и кнопок за курсором;
      • всплывающие окна с данными официального сайта (#infoModal);
      • калькулятор баллов ЕГЭ/ОГЭ (#examCalc);
-     • лента опубликованных новостей ([data-news-feed]);
-     • виртуальный помощник «Помощник.txt» (#assistant).
+     • лента опубликованных новостей ([data-news-feed]).
    ============================================================ */
 (function () {
   'use strict';
@@ -18,7 +17,7 @@
     var el = $('#preloader');
     if (!el) { document.documentElement.classList.remove('is-loading'); return; }
     var start = Date.now();
-    var MIN_SHOW = 450;
+    var MIN_SHOW = 1100;
     var done = false;
     function finish() {
       if (done) return;
@@ -32,7 +31,36 @@
     }
     if (document.readyState === 'complete') finish();
     else window.addEventListener('load', finish);
-    setTimeout(finish, 3500);
+    setTimeout(finish, 5000);
+  }
+
+  /* ---------------- 1b. Меню «Библиотека и форум» ---------------- */
+  function initToolsMenu() {
+    var btn = document.getElementById('toolsToggle');
+    var menu = document.getElementById('toolsMenu');
+    if (!btn || !menu) return;
+    function close() {
+      menu.classList.remove('is-open');
+      btn.setAttribute('aria-expanded', 'false');
+      setTimeout(function () { if (!menu.classList.contains('is-open')) menu.hidden = true; }, 180);
+    }
+    function open() {
+      menu.hidden = false;
+      requestAnimationFrame(function () { menu.classList.add('is-open'); });
+      btn.setAttribute('aria-expanded', 'true');
+    }
+    btn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (menu.classList.contains('is-open')) close(); else open();
+    });
+    document.addEventListener('click', function (e) {
+      if (menu.classList.contains('is-open') && !menu.contains(e.target) && e.target !== btn && !btn.contains(e.target)) close();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && menu.classList.contains('is-open')) { close(); btn.focus(); }
+    });
+    window.addEventListener('hashchange', close);
+    $$('.tool-link', menu).forEach(function (a) { a.addEventListener('click', close); });
   }
 
   /* ---------------- 2. Сворачивающаяся «бровь» ---------------- */
@@ -40,6 +68,7 @@
     $$('.page-brow').forEach(function (brow) {
       var pill = $('.brow-pill', brow);
       if (!pill) return;
+      $$('.brow-list .pill', brow).forEach(function (p, i) { p.style.setProperty('--i', i); });
       var closeTimer = null;
       function open() {
         clearTimeout(closeTimer);
@@ -92,7 +121,8 @@
 
   /* ---------------- 3. «Подтягивание» за курсором ---------------- */
   function initAttract() {
-    var SEL = '.card, .tile, .info-cell, .person, .btn, .news-item, .accordion-item, .doc-chip, .doc-link, .tag, .quick-link, .calc-result, .calc-tab, .nav-links a, .theme-toggle, .mobile-toggle, .pill, .brow-pill';
+    /* «Подробнее» (Brow-плашки) исключены из подтягивания за курсором */
+    var SEL = '.card, .tile, .info-cell, .person, .btn, .news-item, .accordion-item, .doc-chip, .doc-link, .tag, .quick-link, .calc-result, .calc-tab, .nav-links a, .theme-toggle, .mobile-toggle, .pill';
     var MAX = 8;
     var items = $$(SEL);
     if (!items.length) return;
@@ -437,25 +467,88 @@
           box.innerHTML = data.items.map(function (n) {
             var title = esc(n.title);
             if (n.url) title = '<a href="' + esc(n.url) + '" target="_blank" rel="noopener">' + title + '</a>';
-            return '<div class="news-item lg-card" data-reveal="fade-up"><div class="news-row"><span class="news-date">' +
-              fmtDate(n.date) + '</span><span class="news-title">' + title + '</span></div><p class="news-text">' + esc(n.excerpt || '') + '</p></div>';
+            var img = n.image || (n.images && n.images[0]) || '';
+            if (img && /^https?:/i.test(img)) {
+              img = '/api/vknews/img?u=' + encodeURIComponent(img);
+            }
+            var media = '';
+            if (img) {
+              var link = n.url ? '<a class="news-media" href="' + esc(n.url) + '" target="_blank" rel="noopener"><img src="' + esc(img) + '" alt="' + esc(n.title || 'Фото новости') + '" loading="lazy"></a>' : '<span class="news-media"><img src="' + esc(img) + '" alt="' + esc(n.title || 'Фото новости') + '" loading="lazy"></span>';
+              media = '<div class="news-image">' + link + '</div>';
+            }
+            return '<div class="news-item lg-card"><div class="news-row"><span class="news-date">' +
+              fmtDate(n.date) + '</span><span class="news-title">' + title + '</span></div>' + media +
+              '<p class="news-text">' + esc(n.excerpt || '') + '</p></div>';
           }).join('');
         });
       })
       .catch(function () {});
   }
 
-  /* ---------------- 7. Помощник.txt (3D-версия: js/assistant3d.js) ---------------- */
-  // Старый помощник отключён: молчит до клика и использует 3D-круг с эмоциями.
+  /* ---------------- 7. Историческая сводка о директорах ---------------- */
+  function initDirectors() {
+    var modal = $('#directorModal');
+    if (!modal) return;
+    var titleEl = $('#directorModalTitle', modal);
+    var yearsEl = $('#directorModalYears', modal);
+    var roleEl = $('#directorModalRole', modal);
+    var bodyEl = $('#directorModalBody', modal);
+    var lastFocus = null;
+
+    function openDirector(card) {
+      var raw = card.getAttribute('data-director');
+      if (!raw) return;
+      var data;
+      try { data = JSON.parse(raw.replace(/&quot;/g, '"')); } catch (e) { return; }
+      lastFocus = card;
+      titleEl.textContent = data.title || '';
+      yearsEl.textContent = data.years || '';
+      yearsEl.style.display = data.years ? '' : 'none';
+      roleEl.textContent = data.role || '';
+      roleEl.style.display = data.role ? '' : 'none';
+      bodyEl.innerHTML = '';
+      (data.text || []).forEach(function (p) {
+        var el = document.createElement('p');
+        el.textContent = p;
+        bodyEl.appendChild(el);
+      });
+      modal.classList.add('is-open');
+      modal.setAttribute('aria-hidden', 'false');
+      document.body.classList.add('modal-open');
+      var closeBtn = $('.info-modal-close', modal);
+      if (closeBtn) closeBtn.focus();
+    }
+    function closeDirector() {
+      if (!modal.classList.contains('is-open')) return;
+      modal.classList.remove('is-open');
+      modal.setAttribute('aria-hidden', 'true');
+      document.body.classList.remove('modal-open');
+      if (lastFocus && lastFocus.focus) lastFocus.focus();
+    }
+    document.addEventListener('click', function (e) {
+      var card = e.target.closest('.director-card');
+      if (card) { openDirector(card); return; }
+      if (e.target.closest('[data-director-close]') || e.target === modal) closeDirector();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') {
+        var card = document.activeElement && document.activeElement.closest && document.activeElement.closest('.director-card');
+        if (card) { e.preventDefault(); openDirector(card); }
+      }
+      if (e.key === 'Escape') closeDirector();
+    });
+  }
 
   /* ---------------- Запуск ---------------- */
   function initAll() {
     initPreloader();
+    initToolsMenu();
     initBrow();
     initAttract();
     initModal();
     initCalc();
     initFeed();
+    initDirectors();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initAll);
   else initAll();

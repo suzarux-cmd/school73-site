@@ -1,10 +1,10 @@
 /* ============================================================
-   Школьный онлайн-форум (#/forum)
-   - вход через ВК (SiteAuth);
+   Школьный онлайн-форум — отдельная страница forum.html
+   - внутренний аккаунт сайта (SiteAuth, без ВК);
    - темы, ответы, оценки;
-   - страница с припиской «/suzarux» (#/suzarux) даёт полные
-     права администратора: назначение модераторов, баны и муты
-     на время или навсегда.
+   - жалобы на сообщения, скрытие сообщений модератором;
+   - панель модерации: жалобы, бан-лист, журнал действий;
+   - панель администратора: роли, баны и муты.
    ============================================================ */
 (function () {
   'use strict';
@@ -16,7 +16,8 @@
 
   var state = {
     topics: [], categories: [], topic: null, posts: [], me: null, ext: null, isAdmin: false, isMod: false,
-    adminUsers: [], sort: 'last', cat: '', query: '', adminOpen: false, inited: false, claiming: false
+    adminUsers: [], sort: 'last', cat: '', query: '', inited: false,
+    reports: [], reportFilter: 'open', modBans: [], modLog: [], modTab: 'reports'
   };
 
   function fmt(iso) {
@@ -38,6 +39,22 @@
     if (u.avatar) return '<span class="fp-avatar"><img src="' + esc(u.avatar) + '" alt=""></span>';
     return '<span class="fp-avatar" style="background:' + esc(u.color || 'var(--accent)') + '">' + esc(A.initials(u.name)) + '</span>';
   }
+  function canTopicDelete(t) {
+    var me = state.me;
+    if (!me || !t) return false;
+    if (state.isMod || state.isAdmin) return true;
+    var authorId = (t.author && t.author.id) || t.authorId || '';
+    return !!authorId && authorId === me.id;
+  }
+  function profileHref(u) {
+    return u && u.id ? '#/profile/' + encodeURIComponent(u.id) : '#/profile';
+  }
+  function authorLink(u, fallbackName) {
+    var name = u ? (u.name || 'Гость') : (fallbackName || 'Гость');
+    var html = '<b>' + esc(name) + '</b>';
+    if (u && u.id && window.SiteProfile) return '<a class="forum-author-link" href="#" data-profile-open="' + esc(u.id) + '" title="Открыть профиль">' + html + '</a>';
+    return html;
+  }
 
   /* ---------------- загрузка ---------------- */
   function loadTopics() {
@@ -53,12 +70,18 @@
     return A.ready().then(function () {
       var u = A.user();
       state.me = u;
-      if (!u) { state.ext = null; state.isAdmin = false; state.isMod = false; renderAuth(); renderAdmin(); renderNewTopic(); return; }
+      if (!u) {
+        state.ext = null; state.isAdmin = false; state.isMod = false;
+        renderAuth(); renderAdmin(); renderNewTopic(); renderTopicView(); renderTopics();
+        return;
+      }
       return A.api('/api/forum/me').then(function (d) {
         state.me = d.user || u; state.ext = d.forum || null; state.isAdmin = !!d.isAdmin; state.isMod = !!d.isMod;
-        renderAuth(); renderAdmin(); renderNewTopic();
+        renderAuth(); renderAdmin(); renderNewTopic(); renderTopics();
+        if (state.topic) openTopic(state.topic.id);
         if (state.isAdmin) loadAdminUsers();
-      }).catch(function () { renderAuth(); });
+        if (state.isMod) loadModData();
+      }).catch(function () { renderAuth(); renderNewTopic(); renderAdmin(); renderTopics(); });
     });
   }
 
@@ -73,33 +96,15 @@
     }).catch(function () {});
   }
 
-  function claimAdmin() {
-    if (state.claiming) return;
-    state.claiming = true;
-    A.ready().then(function () {
-      if (!A.user()) {
-        state.claiming = false;
-        // нужен вход, чтобы получить права: уводим в ВК (или демо-вход)
-        A.loginVk('/#/suzarux').then(function () {
-          if (A.user()) claimAdmin();
-        }, function () {});
-        return;
-      }
-      return A.api('/api/forum/admin/claim', { method: 'POST', body: { secret: 'suzarux' } }).then(function (d) {
-        state.claiming = false;
-        if (d.ok) { loadUser().then(function () { loadAdminUsers(); }); }
-      }).catch(function (e) { state.claiming = false; alert(e.message || 'Не удалось получить права'); });
-    });
-  }
-
   /* ---------------- отрисовка ---------------- */
   function renderAuth() {
     var box = $('#forumAuth');
     if (!box) return;
     var u = state.me;
     if (!u) {
-      box.innerHTML = '<div class="lib-authbox"><p>Войдите через ВК, чтобы создавать темы и отвечать.</p>' +
-        '<button class="vk-btn" type="button" data-vk-login>Войти через ВК</button></div>';
+      box.innerHTML = '<div class="lib-authbox"><p>Войдите в аккаунт, чтобы создавать темы и отвечать.</p>' +
+        '<button class="lib-btn" type="button" data-login>Войти</button>' +
+        '<button class="lib-btn ghost" type="button" data-register>Регистрация</button></div>';
       return;
     }
     var badges = [];
@@ -108,9 +113,9 @@
     if (state.ext && state.ext.ban) badges.push('<span class="forum-badge banned">забанен</span>');
     if (state.ext && state.ext.mute) badges.push('<span class="forum-badge muted">мут</span>');
     box.innerHTML = '<div class="lib-auth">' + A.avatarHtml(u) +
-      '<span class="who"><b>' + esc(u.name) + '</b><small>' + (u.demo ? 'демо-аккаунт' : 'аккаунт ВК') + '</small></span>' +
+      '<span class="who"><b>' + esc(u.name) + '</b><small>' + esc(u.login) + '</small></span>' +
       badges.join(' ') +
-      '<button class="btn vk-btn ghost" type="button" data-vk-logout style="padding:.42rem .8rem;font-size:.78rem">Выйти</button></div>';
+      '<button class="btn lib-btn ghost" type="button" data-logout style="padding:.42rem .8rem;font-size:.78rem">Выйти</button></div>';
   }
 
   function renderTopics() {
@@ -122,7 +127,8 @@
       var tags = '';
       if (t.pinned) tags += '<span class="forum-tag pin">закреплено</span>';
       if (t.locked) tags += '<span class="forum-tag lock">закрыто</span>';
-      return '<button type="button" class="forum-topic" data-topic="' + esc(t.id) + '">' +
+      return '<div class="forum-topic-row">' +
+        '<button type="button" class="forum-topic" data-topic="' + esc(t.id) + '">' +
         avatarOf(t.author) +
         '<span class="ft-main"><span class="ft-title">' + esc(t.title) + '</span>' +
         '<span class="ft-meta">' + tags +
@@ -130,7 +136,9 @@
         '<span>' + esc(t.author ? t.author.name : 'Гость') + '</span>' + roleBadges(t.roles) +
         '<span>' + fmt(t.lastActivity) + '</span></span></span>' +
         '<span class="ft-stats">' + t.replies + ' отв.<br>' + (t.views || 0) + ' прочм.</span>' +
-        '</button>';
+        '</button>' +
+        (canTopicDelete(t) ? '<button type="button" class="ft-del" data-topic-list-del="' + esc(t.id) + '" title="Удалить публикацию" aria-label="Удалить публикацию">✕</button>' : '') +
+        '</div>';
     }).join('');
   }
 
@@ -143,13 +151,13 @@
       if (state.me) {
         box.innerHTML = '<p class="lib-empty">Сейчас вы не можете создавать темы (бан или мут).</p>';
       } else {
-        box.innerHTML = '<div class="lib-authbox"><p>Войдите через ВК, чтобы создавать темы и отвечать.</p>' +
-          '<button class="vk-btn" type="button" data-vk-login>Войти через ВК</button></div>';
+        box.innerHTML = '<div class="lib-authbox"><p>Войдите в аккаунт, чтобы создавать темы и отвечать.</p>' +
+          '<button class="lib-btn" type="button" data-login>Войти</button></div>';
       }
       return;
     }
     if (box.getAttribute('data-open') !== '1') {
-      box.innerHTML = '<button class="btn vk-btn" type="button" id="forumNewToggle" style="padding:.45rem .9rem;font-size:.8rem">+ Новая тема</button>' +
+      box.innerHTML = '<button class="btn lib-btn" type="button" id="forumNewToggle" style="padding:.45rem .9rem;font-size:.8rem">+ Новая тема</button>' +
         '<div class="glass" id="forumNewWrap" style="display:none;padding:1rem"><h3 class="lib-section-title">Новая тема</h3>' +
         '<form class="forum-new" id="forumNewForm">' + newTopicFields() + '</form></div>';
       return;
@@ -162,8 +170,8 @@
     return '<input name="title" placeholder="Заголовок темы" maxlength="160" required>' +
       '<select name="category">' + cats.map(function (c) { return '<option value="' + esc(c.id) + '">' + esc(c.title) + '</option>'; }).join('') + '</select>' +
       '<textarea name="text" placeholder="Текст темы…" required></textarea>' +
-      '<div style="display:flex;gap:.4rem"><button class="btn vk-btn" type="submit" style="padding:.45rem .9rem;font-size:.8rem">Опубликовать</button>' +
-      '<button class="btn vk-btn ghost" type="button" id="forumNewCancel" style="padding:.45rem .9rem;font-size:.8rem">Отмена</button></div>' +
+      '<div style="display:flex;gap:.4rem"><button class="btn lib-btn" type="submit" style="padding:.45rem .9rem;font-size:.8rem">Опубликовать</button>' +
+      '<button class="btn lib-btn ghost" type="button" id="forumNewCancel" style="padding:.45rem .9rem;font-size:.8rem">Отмена</button></div>' +
       '<p id="forumNewErr" style="color:#b0413e;font-size:.78rem;margin:0"></p>';
   }
 
@@ -175,53 +183,117 @@
     view.hidden = false;
     var canReply = !!state.me && !t.locked && !(state.ext && (state.ext.ban || state.ext.mute));
     var postsHtml = (state.posts || []).map(function (p, i) {
-      var canManage = state.isMod || (state.me && p.author && p.author.id === state.me.id);
-      return '<div class="forum-post" data-post="' + esc(p.id) + '">' + avatarOf(p.author) +
-        '<div class="fp-main"><div class="fp-head"><b>' + esc(p.author ? p.author.name : 'Гость') + '</b>' + roleBadges(p.roles) +
+      var isOwn = !!(state.me && p.author && p.author.id === state.me.id);
+      var canManage = state.isMod || isOwn;
+      var canReport = !!state.me && !isOwn && !p.hidden;
+      return '<div class="forum-post' + (p.hidden ? ' is-hidden' : '') + '" data-post="' + esc(p.id) + '">' + avatarOf(p.author) +
+        '<div class="fp-main"><div class="fp-head">' + authorLink(p.author) + roleBadges(p.roles) +
         (i === 0 ? '<span class="forum-badge">автор темы</span>' : '') +
+        (p.hidden ? '<span class="forum-badge hidden-badge">скрыто</span>' : '') +
         '<span>' + fmt(p.createdAt) + '</span></div>' +
         '<div class="fp-body">' + esc(p.body) + '</div>' +
-        '<div class="fp-actions"><button type="button" data-vote="' + esc(p.id) + '" data-dir="up">👍 <span>' + (p.likes || 0) + '</span></button>' +
-        '<button type="button" data-vote="' + esc(p.id) + '" data-dir="down">👎</button>' +
+        '<div class="fp-actions"><button type="button" class="' + (p.userVote > 0 ? 'is-voted ' : '') + '" data-vote="' + esc(p.id) + '" data-dir="up" aria-pressed="' + (p.userVote > 0 ? 'true' : 'false') + '">👍 <span>' + (p.likes || 0) + '</span></button>' +
+        '<button type="button" class="' + (p.userVote < 0 ? 'is-voted ' : '') + '" data-vote="' + esc(p.id) + '" data-dir="down" aria-pressed="' + (p.userVote < 0 ? 'true' : 'false') + '">👎</button>' +
+        (canReport ? '<button type="button" data-report="' + esc(p.id) + '">Жалоба</button>' : '') +
+        (state.isMod ? '<button type="button" data-hide="' + esc(p.id) + '" data-hidden="' + (p.hidden ? '1' : '0') + '">' + (p.hidden ? 'Показать' : 'Скрыть') + '</button>' : '') +
         (canManage ? '<button type="button" data-post-del="' + esc(p.id) + '">Удалить</button>' : '') +
         '</div></div></div>';
     }).join('');
+    var canTopicDel = !!state.me && (state.isMod || (t.author && t.author.id === state.me.id));
     view.innerHTML = '<div class="glass" style="padding:1rem;display:flex;flex-direction:column;gap:.7rem">' +
-      '<div style="display:flex;gap:.5rem;align-items:center;flex-wrap:wrap"><button class="btn vk-btn ghost" type="button" id="forumBack" style="padding:.35rem .7rem;font-size:.78rem">← К списку тем</button>' +
+      '<div style="display:flex;gap:.5rem;align-items:center;flex-wrap:wrap"><button class="btn lib-btn ghost" type="button" id="forumBack" style="padding:.35rem .7rem;font-size:.78rem">← К списку тем</button>' +
       '<h3 style="margin:0;font-size:1.1rem;flex:1 1 220px">' + esc(t.title) + '</h3>' +
-      (state.isMod ? '<button class="btn vk-btn ghost" type="button" data-topic-pin style="padding:.35rem .7rem;font-size:.75rem">' + (t.pinned ? 'Открепить' : 'Закрепить') + '</button>' +
-        '<button class="btn vk-btn ghost" type="button" data-topic-lock style="padding:.35rem .7rem;font-size:.75rem">' + (t.locked ? 'Открыть' : 'Закрыть') + '</button>' : '') +
+      (state.isMod ? '<button class="btn lib-btn ghost" type="button" data-topic-pin style="padding:.35rem .7rem;font-size:.75rem">' + (t.pinned ? 'Открепить' : 'Закрепить') + '</button>' +
+        '<button class="btn lib-btn ghost" type="button" data-topic-lock style="padding:.35rem .7rem;font-size:.75rem">' + (t.locked ? 'Открыть' : 'Закрыть') + '</button>' : '') +
+      (canTopicDel ? '<button class="btn lib-btn ghost" type="button" data-topic-del style="padding:.35rem .7rem;font-size:.75rem;color:#b0413e">Удалить публикацию</button>' : '') +
       '</div>' +
       '<div style="display:flex;flex-direction:column;gap:.5rem">' + postsHtml + '</div>' +
       (canReply ? '<form class="forum-reply" id="forumReplyForm"><textarea name="body" placeholder="Ваш ответ…" required></textarea>' +
-        '<div style="display:flex;gap:.4rem;margin-top:.4rem"><button class="btn vk-btn" type="submit" style="padding:.42rem .8rem;font-size:.78rem">Ответить</button></div>' +
+        '<div style="display:flex;gap:.4rem;margin-top:.4rem"><button class="btn lib-btn" type="submit" style="padding:.42rem .8rem;font-size:.78rem">Ответить</button></div>' +
         '<p id="forumReplyErr" style="color:#b0413e;font-size:.78rem;margin:.3rem 0 0"></p></form>' :
-        (t.locked ? '<p style="font-size:.8rem;color:var(--muted)">Тема закрыта для ответов.</p>' : '<p style="font-size:.8rem;color:var(--muted)">Войдите через ВК' + (state.ext && state.ext.mute ? ' (сейчас у вас мут)' : '') + ', чтобы ответить.</p>')) +
+        (t.locked ? '<p style="font-size:.8rem;color:var(--muted)">Тема закрыта для ответов.</p>' : '<p style="font-size:.8rem;color:var(--muted)">Войдите в аккаунт' + (state.ext && state.ext.mute ? ' (сейчас у вас мут)' : '') + ', чтобы ответить.</p>')) +
       '</div>';
   }
 
-  /* ---------------- админ-панель ---------------- */
+  /* ---------------- панель модерации / администратора ---------------- */
   function renderAdmin() {
     var box = $('#forumAdmin');
     if (!box) return;
-    var show = state.isAdmin || state.adminOpen;
-    if (!show) { box.innerHTML = ''; box.hidden = true; return; }
+    if (!state.isMod && !state.isAdmin) { box.innerHTML = ''; box.hidden = true; return; }
     box.hidden = false;
-    if (!state.isAdmin) {
-      box.innerHTML = '<div class="glass" style="padding:1rem"><h3 class="lib-section-title">Права администратора</h3>' +
-        '<p style="font-size:.82rem;color:var(--text-soft)">Откройте страницу с припиской <b>«/suzarux»</b> в конце адреса, чтобы получить полные права администратора: назначение модераторов, баны и муты.</p>' +
-        (state.me ? '<button class="btn vk-btn" type="button" id="forumClaimBtn" style="padding:.42rem .8rem;font-size:.78rem">Получить права администратора</button>'
-          : '<p style="font-size:.82rem;color:var(--text-soft)">Для получения прав нужно войти через ВК.</p>' +
-            '<button class="btn vk-btn" type="button" id="forumClaimBtn" style="padding:.42rem .8rem;font-size:.78rem">Войти через ВК и стать администратором</button>') +
-        '</div>';
-      return;
+    var tabs = '<div class="mod-tabs" role="tablist">' +
+      '<button type="button" class="mod-tab' + (state.modTab === 'reports' ? ' is-active' : '') + '" data-mod-tab="reports">Жалобы</button>' +
+      '<button type="button" class="mod-tab' + (state.modTab === 'bans' ? ' is-active' : '') + '" data-mod-tab="bans">Бан-лист</button>' +
+      '<button type="button" class="mod-tab' + (state.modTab === 'log' ? ' is-active' : '') + '" data-mod-tab="log">Журнал</button>' +
+      '</div>';
+    var body = '';
+    if (state.modTab === 'reports') body = renderReports();
+    else if (state.modTab === 'bans') body = renderModBans();
+    else body = renderModLog();
+    var adminBlock = '';
+    if (state.isAdmin) {
+      adminBlock = '<div class="mod-section" id="forumAdminUsers">' + '<div style="display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;margin:.9rem 0 .5rem">' +
+        '<h4 class="mod-subtitle">Пользователи и роли</h4>' +
+        '<button class="btn lib-btn ghost" type="button" id="forumAdminRefresh" style="padding:.3rem .6rem;font-size:.72rem;margin-left:auto">Обновить</button></div>' +
+        '<p style="font-size:.78rem;color:var(--muted);margin:0 0 .6rem">Назначайте модераторов, выдавайте баны и муты (на время или навсегда).</p>' +
+        '<div class="forum-admin-list" id="forumAdminList">' + renderAdminList() + '</div></div>';
     }
-    box.innerHTML = '<div class="glass" style="padding:1rem"><div style="display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;margin-bottom:.6rem">' +
-      '<h3 class="lib-section-title" style="margin:0">Панель администратора</h3>' +
-      '<span class="forum-badge admin">/suzarux</span>' +
-      '<button class="btn vk-btn ghost" type="button" id="forumAdminRefresh" style="padding:.3rem .6rem;font-size:.72rem;margin-left:auto">Обновить</button></div>' +
-      '<p style="font-size:.78rem;color:var(--muted);margin:0 0 .6rem">Назначайте модераторов, выдавайте баны и муты (на время или навсегда).</p>' +
-      '<div class="forum-admin-list" id="forumAdminList">' + renderAdminList() + '</div></div>';
+    box.innerHTML = '<div class="glass" style="padding:1rem">' +
+      '<div style="display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;margin-bottom:.5rem">' +
+      '<h3 class="lib-section-title" style="margin:0">' + (state.isAdmin ? 'Панель администратора' : 'Панель модератора') + '</h3>' +
+      (state.isAdmin ? '<span class="forum-badge admin">администратор</span>' : '<span class="forum-badge mod">модератор</span>') +
+      '<button class="btn lib-btn ghost" type="button" id="forumModRefresh" style="padding:.3rem .6rem;font-size:.72rem;margin-left:auto">Обновить</button></div>' +
+      tabs + '<div class="mod-body">' + body + '</div>' + adminBlock + '</div>';
+  }
+
+  function renderReports() {
+    var items = state.reports || [];
+    var filters = '<div class="mod-filters">' +
+      ['open', 'all', 'hidden', 'dismissed'].map(function (f) {
+        var label = { open: 'Открытые', all: 'Все', hidden: 'Скрытые', dismissed: 'Отклонённые' }[f];
+        return '<button type="button" class="mod-filter' + (state.reportFilter === f ? ' is-active' : '') + '" data-report-filter="' + f + '">' + label + '</button>';
+      }).join('') + '</div>';
+    if (!items.length) return filters + '<p class="lib-empty" style="padding:.5rem">Жалоб нет — всё чисто.</p>';
+    return filters + '<div class="mod-list">' + items.map(function (it) {
+      var r = it.report || {}, p = it.post || {}, t = it.topic || {};
+      var status = r.status || 'open';
+      return '<div class="mod-item" data-report-item="' + esc(r.id) + '">' +
+        '<div class="mod-item-head"><span class="forum-badge ' + (status === 'open' ? 'muted' : 'admin') + '">' + esc({ open: 'открыта', hidden: 'скрыто', dismissed: 'отклонена' }[status] || status) + '</span>' +
+        '<span class="mod-when">' + fmt(r.at) + '</span>' +
+        '<span class="mod-who">жалоба от ' + esc(r.byName || r.byLogin || 'пользователя') + '</span></div>' +
+        '<div class="mod-reason"><b>Причина:</b> ' + esc(r.reason || 'не указана') + '</div>' +
+        '<div class="mod-post-body">' + esc(p.body || '') + '</div>' +
+        '<div class="mod-item-meta">Тема: <b>' + esc(t.title || '—') + '</b> · автор: ' + esc(it.author ? it.author.name : 'Гость') +
+        ((t.id || p.topicId) ? ' · <button type="button" class="mod-link" data-report-go="' + esc(t.id || p.topicId) + '">открыть тему</button>' : '') + '</div>' +
+        '<div class="mod-item-actions">' +
+        (status === 'open' ? '<button type="button" class="danger" data-report-hide="' + esc(r.id) + '">Скрыть сообщение</button>' +
+          '<button type="button" data-report-dismiss="' + esc(r.id) + '">Отклонить</button>' : '') +
+        (p.id && state.isMod ? '<button type="button" data-hide="' + esc(p.id) + '" data-hidden="' + (p.hidden ? '1' : '0') + '">' + (p.hidden ? 'Показать сообщение' : 'Скрыть сообщение') + '</button>' : '') +
+        '</div></div>';
+    }).join('') + '</div>';
+  }
+
+  function renderModBans() {
+    var items = state.modBans || [];
+    if (!items.length) return '<p class="lib-empty" style="padding:.5rem">Активных банов и мутов нет.</p>';
+    return '<div class="mod-list">' + items.map(function (it) {
+      var u = it.user || {}, s = it.sanction || {};
+      return '<div class="mod-item"><div class="mod-item-head"><b>' + esc(u.name || '') + '</b>' +
+        '<span class="forum-badge ' + (it.kind === 'ban' ? 'banned' : 'muted') + '">' + (it.kind === 'ban' ? 'бан' : 'мут') + '</span>' +
+        '<span class="mod-when">' + (s.permanent || !s.until ? 'навсегда' : 'до ' + fmt(s.until)) + '</span></div>' +
+        (s.reason ? '<div class="mod-reason">Причина: ' + esc(s.reason) + '</div>' : '') +
+        '<div class="mod-item-meta">' + esc(u.login || u.id || '') + '</div></div>';
+    }).join('') + '</div>';
+  }
+
+  function renderModLog() {
+    var items = state.modLog || [];
+    if (!items.length) return '<p class="lib-empty" style="padding:.5rem">Журнал пока пуст.</p>';
+    return '<div class="mod-list">' + items.map(function (x) {
+      return '<div class="mod-item mod-log-item"><div class="mod-item-head"><span class="forum-badge">' + esc(x.action || '') + '</span>' +
+        '<span class="mod-when">' + fmt(x.at) + '</span></div>' +
+        '<div class="mod-item-meta"><b>' + esc(x.actor && x.actor.name ? x.actor.name : '') + '</b>' + (x.details ? ' — ' + esc(x.details) : '') + '</div></div>';
+    }).join('') + '</div>';
   }
 
   function renderAdminList() {
@@ -229,16 +301,15 @@
     if (!list.length) return '<p class="lib-empty" style="padding:.4rem">Пользователей пока нет.</p>';
     return list.map(function (it) {
       var u = it.user, f = it.forum || {};
-      var role = (f.roles || []).includes('admin') ? 'admin' : ((f.roles || []).includes('moderator') ? 'moderator' : 'user');
+      var role = (f.roles || []).includes('admin') || (f.roles || []).includes('owner') ? 'admin' : ((f.roles || []).includes('moderator') ? 'moderator' : 'user');
       var states = '';
-      if (f.ban) states += '<span class="forum-badge banned">бан' + (f.ban.permanent ? ' навсегда' : ' до ' + fmt(new Date(f.ban.until)) + '</span>') + '</span>';
-      if (f.mute) states += '<span class="forum-badge muted">мут' + (f.mute.permanent ? ' навсегда' : ' до ' + fmt(new Date(f.mute.until))) + '</span>';
-      var isAdminRole = role === 'admin';
+      if (f.ban) states += '<span class="forum-badge banned">бан' + (f.ban.permanent ? ' навсегда' : ' до ' + fmt(f.ban.until)) + '</span>';
+      if (f.mute) states += '<span class="forum-badge muted">мут' + (f.mute.permanent ? ' навсегда' : ' до ' + fmt(f.mute.until)) + '</span>';
       return '<div class="forum-admin-item">' +
         '<div class="fa-head">' + avatarOf(u) + '<b>' + esc(u.name) + '</b>' + roleBadges(f.roles) + states +
-        '<span style="color:var(--muted);font-size:.7rem">' + esc(u.id) + '</span></div>' +
+        '<span style="color:var(--muted);font-size:.7rem">' + esc(u.login || u.id) + '</span></div>' +
         '<div class="fa-actions">' +
-        (isAdminRole ? '' : '<button type="button" data-role="moderator" data-uid="' + esc(u.id) + '">' + (role === 'moderator' ? 'Снять модератора' : 'Назначить модератором') + '</button>') +
+        (role === 'admin' ? '' : '<button type="button" data-role="moderator" data-uid="' + esc(u.id) + '">' + (role === 'moderator' ? 'Снять модератора' : 'Назначить модератором') + '</button>') +
         '<select data-dur="ban-' + esc(u.id) + '"><option value="forever">навсегда</option><option value="1">1 час</option><option value="24">24 часа</option><option value="168">7 дней</option><option value="720">30 дней</option></select>' +
         '<button type="button" class="danger" data-sanction="ban" data-uid="' + esc(u.id) + '">' + (f.ban ? 'Снять бан' : 'Забанить') + '</button>' +
         '<select data-dur="mute-' + esc(u.id) + '"><option value="forever">навсегда</option><option value="1">1 час</option><option value="24">24 часа</option><option value="168">7 дней</option></select>' +
@@ -252,6 +323,14 @@
       state.adminUsers = d.items || [];
       renderAdmin();
     }).catch(function () {});
+  }
+
+  function loadModData() {
+    if (!state.isMod) return Promise.resolve();
+    var p1 = A.api('/api/forum/admin/reports?status=' + encodeURIComponent(state.reportFilter)).then(function (d) { state.reports = d.items || []; }).catch(function () {});
+    var p2 = A.api('/api/forum/admin/bans').then(function (d) { state.modBans = d.items || []; }).catch(function () {});
+    var p3 = A.api('/api/forum/admin/log').then(function (d) { state.modLog = d.items || []; }).catch(function () {});
+    return Promise.all([p1, p2, p3]).then(function () { renderAdmin(); });
   }
 
   /* ---------------- действия ---------------- */
@@ -277,25 +356,88 @@
 
     page.addEventListener('click', function (e) {
       var t = e.target;
-      if (t.closest('[data-vk-login]')) { A.loginVk(); return; }
-      if (t.closest('[data-vk-logout]')) { A.logout().then(function () { loadUser(); }); return; }
+      if (t.closest('[data-login]')) { A.openAuthModal({ mode: 'login' }); return; }
+      if (t.closest('[data-register]')) { A.openAuthModal({ mode: 'register' }); return; }
+      if (t.closest('[data-logout]')) { A.logout().then(function () { loadUser(); }); return; }
       if (t.closest('#forumNewToggle')) { var b = $('#forumNew'); if (b) { b.setAttribute('data-open', '1'); renderNewTopic(); } return; }
       if (t.closest('#forumNewCancel')) { var b2 = $('#forumNew'); if (b2) { b2.setAttribute('data-open', '0'); renderNewTopic(); } return; }
       if (t.closest('#forumBack')) { backToList(); return; }
-      if (t.closest('#forumClaimBtn')) { claimAdmin(); return; }
       if (t.closest('#forumAdminRefresh')) { loadAdminUsers(); return; }
+      if (t.closest('#forumModRefresh')) { loadModData(); return; }
+      var tabBtn = t.closest('[data-mod-tab]');
+      if (tabBtn) { state.modTab = tabBtn.getAttribute('data-mod-tab'); renderAdmin(); return; }
+      var filterBtn = t.closest('[data-report-filter]');
+      if (filterBtn) { state.reportFilter = filterBtn.getAttribute('data-report-filter'); loadModData(); return; }
+      var profBtn = t.closest('[data-profile-open]');
+      if (profBtn) {
+        var pid = profBtn.getAttribute('data-profile-open');
+        if (window.SiteProfile && window.SiteProfile.open) { window.SiteProfile.open(pid); return; }
+      }
+      var listDel = t.closest('[data-topic-list-del]');
+      if (listDel) {
+        var ldt = state.topics.filter(function (x) { return x.id === listDel.getAttribute('data-topic-list-del'); })[0];
+        if (!ldt) return;
+        if (!confirm('Удалить публикацию «' + ldt.title + '»? Все сообщения темы будут удалены.')) return;
+        A.api('/api/forum/topics/' + ldt.id, { method: 'DELETE' }).then(function () { loadTopics(); loadStats(); }).catch(function (er) { alert(er.message || 'Ошибка'); });
+        return;
+      }
+      var goBtn = t.closest('[data-report-go]');
+      if (goBtn) { openTopic(goBtn.getAttribute('data-report-go')); return; }
+      var reportBtn = t.closest('[data-report]');
+      if (reportBtn) {
+        if (!state.me) { alert('Войдите в аккаунт, чтобы пожаловаться на сообщение.'); return; }
+        var reason = prompt('Опишите причину жалобы (необязательно):', '');
+        if (reason === null) return;
+        A.api('/api/forum/posts/' + reportBtn.getAttribute('data-report') + '/report', { method: 'POST', body: { reason: reason.trim() } })
+          .then(function () { alert('Жалоба отправлена модераторам.'); if (state.topic) openTopic(state.topic.id); })
+          .catch(function (er) { alert(er.message || 'Не удалось отправить жалобу'); });
+        return;
+      }
+      var hideBtn = t.closest('[data-hide]');
+      if (hideBtn) {
+        var hideNow = hideBtn.getAttribute('data-hidden') === '1';
+        var payload = { hidden: !hideNow, reason: '' };
+        if (!hideNow) { var r2 = prompt('Причина скрытия сообщения:', ''); if (r2 === null) return; payload.reason = r2.trim(); }
+        A.api('/api/forum/posts/' + hideBtn.getAttribute('data-hide') + '/hide', { method: 'POST', body: payload })
+          .then(function () { if (state.topic) openTopic(state.topic.id); loadModData(); })
+          .catch(function (er) { alert(er.message || 'Ошибка'); });
+        return;
+      }
+      var rHide = t.closest('[data-report-hide]');
+      if (rHide) {
+        var r3 = prompt('Причина скрытия сообщения:', ''); if (r3 === null) return;
+        A.api('/api/forum/reports/' + rHide.getAttribute('data-report-hide'), { method: 'POST', body: { status: 'hidden', reason: r3.trim() } })
+          .then(function () { loadModData(); if (state.topic) openTopic(state.topic.id); })
+          .catch(function (er) { alert(er.message || 'Ошибка'); });
+        return;
+      }
+      var rDis = t.closest('[data-report-dismiss]');
+      if (rDis) {
+        A.api('/api/forum/reports/' + rDis.getAttribute('data-report-dismiss'), { method: 'POST', body: { status: 'dismissed' } })
+          .then(function () { loadModData(); }).catch(function (er) { alert(er.message || 'Ошибка'); });
+        return;
+      }
       var topicBtn = t.closest('[data-topic]');
       if (topicBtn) { openTopic(topicBtn.getAttribute('data-topic')); return; }
       var voteBtn = t.closest('[data-vote]');
       if (voteBtn) {
-        if (!A.user()) { alert('Войдите через ВК, чтобы голосовать.'); return; }
-        A.api('/api/forum/posts/' + voteBtn.getAttribute('data-vote'), { method: 'POST', body: { vote: voteBtn.getAttribute('data-dir') } }).then(function () { if (state.topic) openTopic(state.topic.id); }).catch(function (er) { alert(er.message || 'Ошибка'); });
+        if (!A.user()) { alert('Войдите в аккаунт, чтобы голосовать.'); return; }
+        if (voteBtn.disabled) return;
+        var voteOrig = voteBtn.innerHTML;
+        voteBtn.disabled = true;
+        A.api('/api/forum/posts/' + voteBtn.getAttribute('data-vote'), { method: 'POST', body: { vote: voteBtn.getAttribute('data-dir') } }).then(function () { if (state.topic) openTopic(state.topic.id); }).catch(function (er) { voteBtn.disabled = false; voteBtn.innerHTML = voteOrig; alert(er.message || 'Ошибка'); });
         return;
       }
       var delPost = t.closest('[data-post-del]');
       if (delPost) {
         if (!confirm('Удалить сообщение?')) return;
         A.api('/api/forum/posts/' + delPost.getAttribute('data-post-del'), { method: 'DELETE' }).then(function () { if (state.topic) openTopic(state.topic.id); }).catch(function (er) { alert(er.message || 'Ошибка'); });
+        return;
+      }
+      if (t.closest('[data-topic-del]')) {
+        var td = state.topic; if (!td) return;
+        if (!confirm('Удалить публикацию «' + td.title + '»? Все сообщения темы будут удалены.')) return;
+        A.api('/api/forum/topics/' + td.id, { method: 'DELETE' }).then(function () { backToList(); }).catch(function (er) { alert(er.message || 'Ошибка'); });
         return;
       }
       if (t.closest('[data-topic-pin]')) {
@@ -329,7 +471,7 @@
         else if (durVal === 'forever') { payload.permanent = true; }
         else { payload.hours = Number(durVal); }
         A.api('/api/forum/admin/' + kind, { method: 'POST', body: payload })
-          .then(function () { loadAdminUsers(); loadStats(); })
+          .then(function () { loadAdminUsers(); loadStats(); loadModData(); })
           .catch(function (er) { alert(er.message || 'Ошибка'); });
         return;
       }
@@ -376,8 +518,6 @@
     if (catSel) catSel.addEventListener('change', function () { state.cat = catSel.value || ''; loadTopics(); });
 
     A.onChange(function () { loadUser(); });
-
-    // Админ-маршрут «/suzarux»: только после подтверждения вошедшего пользователя
   }
 
   function init() {
@@ -396,48 +536,8 @@
     loadUser();
   }
 
-  function openRoute(skip) {
-    var h = location.hash;
-    if (h !== '#/forum' && h !== '#/suzarux') return;
-    var same = state.lastSlug === h;
-    state.lastSlug = h;
-    if (h === '#/suzarux') {
-      state.adminOpen = true;
-      var go = function () {
-        A.ready().then(function () {
-          if (A.user()) claimAdmin();
-          return loadUser();
-        }).then(function () {
-          loadStats(); renderNewTopic(); renderAdmin();
-          if (state.isAdmin) loadAdminUsers();
-        });
-      };
-      if (same) { renderAdmin(); return; }
-      if (skip) {
-        /* прямой заход по ссылке «…/#/suzarux»: если сессии нет —
-           показываем панель с кнопкой «Войти как администратор» (она
-           сама отправит в ВК и после входа применит права) */
-        A.ready().then(function () {
-          if (!A.user()) {
-            loadUser();
-          } else {
-            go();
-          }
-        });
-        return;
-      }
-      go();
-    } else {
-      state.adminOpen = false;
-      renderAdmin();
-      init();
-    }
-  }
+  window.ForumApp = { state: state, refresh: loadTopics };
 
-  window.addEventListener('hashchange', function () { openRoute(false); });
-  openRoute(true);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
-
-  window.ForumApp = { state: state, refresh: loadTopics };
 })();

@@ -61,7 +61,7 @@
        ============================================================ */
     var BG_SRC = {
         'child-light': {
-            light: 'assets/video/children-dusk.mp4',
+            light: 'assets/video/light-bg.mp4',
             dark: 'assets/video/children-dusk.mp4'
         },
         'light-circles.mp4': {
@@ -82,13 +82,23 @@
             var key = v.dataset.bg || '';
             var map = BG_SRC[key] || { light: key, dark: key };
             var src = dark ? map.dark : map.light;
-            var alt = dark ? map.light : map.dark;
-            if (!src) { v.removeAttribute('src'); v.style.display = 'none'; return; }
-            /* Фоновое видео (с filter: blur(...) transform: scale) в Chromium даёт
-               чёрные полосы на страницах с длинным контентом. Под градиентным
-               фоном .bg-stack вид остаётся чистым. */
-            v.removeAttribute('src');
-            v.style.display = 'none';
+            if (!src) { v.removeAttribute('src'); v.style.display = 'none'; v.classList.remove('is-ready', 'is-active'); return; }
+            v.style.display = '';
+            // Смена источника при переключении темы
+            if (v.getAttribute('data-src-current') !== src) {
+                v.setAttribute('data-src-current', src);
+                v.setAttribute('src', src);
+                v.removeAttribute('poster');
+                v.classList.remove('is-ready', 'is-active');
+                v.load();
+            }
+            // Реальное воспроизведение фонового видео
+            v.classList.add('is-ready');
+            v.classList.add('is-active');
+            var playPromise = v.play();
+            if (playPromise && typeof playPromise.catch === 'function') {
+                playPromise.catch(function () { /* автозапуск может быть заблокирован до жеста */ });
+            }
         });
     }
 
@@ -97,7 +107,24 @@
         if (!videos.length) return;
         syncBgVideos();
         videos.forEach(function (v) {
-            v.addEventListener('canplay', function () { v.classList.add('is-ready'); });
+            v.addEventListener('canplay', function () {
+                v.classList.add('is-ready');
+                v.classList.add('is-active');
+                var p = v.play();
+                if (p && p.catch) p.catch(function () {});
+            });
+        });
+        /* если автозапуск заблокирован браузером — запускаем по первому жесту */
+        function resumeOnGesture() {
+            videos.forEach(function (v) {
+                if (v.paused) {
+                    var p = v.play();
+                    if (p && p.catch) p.catch(function () {});
+                }
+            });
+        }
+        ['pointerdown', 'keydown', 'touchstart'].forEach(function (ev) {
+            document.addEventListener(ev, resumeOnGesture, { once: true, passive: true });
         });
     }
 
@@ -393,15 +420,12 @@
         var h = window.location.hash || '';
         var m = h.match(/^#\/([a-z-]+)/);
         if (m && PAGES[m[1]]) return m[1];
-        if (m && m[1] === 'suzarux') return 'forum';
         return 'home';
     }
 
     function setActiveNav(slug) {
-        var navSlug = slug;
-        if (slug === 'suzarux') navSlug = 'forum';
         $$('.nav-links a').forEach(function (a) {
-            var is = (a.getAttribute('href') === '#/' + navSlug);
+            var is = (a.getAttribute('href') === '#/' + slug);
             a.classList.toggle('active', is);
             if (is) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
         });
@@ -543,6 +567,12 @@
     /* ============================================================
        Мобильное меню
        ============================================================ */
+    function initNavAuth() {
+        var tools = document.querySelector('.nav-tools');
+        if (!tools || !window.SiteAuth || typeof window.SiteAuth.mountAuthButton !== 'function') return;
+        window.SiteAuth.mountAuthButton(tools);
+    }
+
     function initMobile() {
         var toggle = document.getElementById('mobileToggle');
         var navLinks = $('.nav-links');
@@ -555,6 +585,231 @@
                    чтобы не зависеть от Motion и не блокировать клики. */
             });
         }
+    }
+
+    /* ============================================================
+       Панель навигации: если 11 пунктов не влезают в строку —
+       прячем их в «⋯», чтобы ссылки никогда не наезжали
+       на логотип и на кнопки справа.
+       ============================================================ */
+    function initNavOverflow() {
+        var nav = document.getElementById('siteNav');
+        var ul = nav && $('.nav-links', nav);
+        if (!ul) return;
+        var links = $$(':scope > li', ul).filter(function (li) {
+            return !li.classList.contains('nav-more') && li.querySelector('a');
+        });
+        if (links.length < 2) return;
+
+        var more = document.createElement('li');
+        more.className = 'nav-more';
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'nav-more-btn';
+        btn.setAttribute('aria-haspopup', 'true');
+        btn.setAttribute('aria-expanded', 'false');
+        btn.setAttribute('aria-label', 'Показать остальные разделы');
+        btn.textContent = '⋯';
+        var list = document.createElement('div');
+        list.className = 'nav-more-list';
+        more.appendChild(btn);
+        more.appendChild(list);
+
+        /* порядок и содержимое скрытых пунктов сохраняем как в меню */
+        function buildList(hidden) {
+            if (list.__sig === hidden.map(function (li) { return li.textContent.trim(); }).join('|')) return;
+            list.innerHTML = '';
+            hidden.forEach(function (li) {
+                var link = li.querySelector('a');
+                if (!link) return;
+                var a = document.createElement('a');
+                a.href = link.getAttribute('href');
+                a.innerHTML = link.innerHTML;
+                a.className = link.className;
+                a.addEventListener('click', function () { setOpen(false); });
+                list.appendChild(a);
+            });
+            list.__sig = hidden.map(function (li) { return li.textContent.trim(); }).join('|');
+        }
+
+        var isOpen = false;
+        function setOpen(open) {
+            isOpen = !!open;
+            more.classList.toggle('is-open', isOpen);
+            btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        }
+        more.__setOpen = setOpen;
+
+        btn.addEventListener('click', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            setOpen(!isOpen);
+        });
+        document.addEventListener('click', function (e) {
+            if (!more.contains(e.target)) setOpen(false);
+        });
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') setOpen(false);
+        });
+
+        function layout() {
+            /* на мобильной/планшетной ширине (там работает бургер) «⋯» не нужен */
+            var vw = window.innerWidth || document.documentElement.clientWidth;
+            if (vw <= 1250) {
+                more.classList.add('is-hidden');
+                more.classList.remove('is-open-block');
+                ul.classList.remove('has-more');
+                links.forEach(function (li) { li.style.display = ''; });
+                if (list.innerHTML) list.innerHTML = '';
+                list.__sig = '';
+                setOpen(false);
+                return;
+            }
+            /* снимаем скрытие и меряем естественную ширину всех пунктов */
+            links.forEach(function (li) { li.style.display = ''; });
+            more.classList.add('is-hidden');
+            ul.classList.remove('has-more');
+            var gap = parseFloat(window.getComputedStyle(ul).columnGap || 0) || 0;
+            var avail = ul.clientWidth;
+            var base = 0;
+            links.forEach(function (li) { base += li.getBoundingClientRect().width + gap; });
+            if (base <= avail) {
+                /* всё поместилось — «⋯» не нужен */
+                ul.classList.remove('has-more');
+                if (list.innerHTML) list.innerHTML = '';
+                list.__sig = '';
+                setOpen(false);
+                more.classList.remove('is-open-block');
+                return;
+            }
+            /* не поместилось: показываем «⋯» и убираем пункты с конца,
+               пока сумма с «⋯» не уложится в ширину ul */
+            var MORE_W = 34 + 2 + gap; /* кнопка + рамка */
+            more.classList.remove('is-hidden');
+            ul.classList.add('has-more');
+            var hidden = [];
+            for (var i = links.length - 1; i >= 0 && base + MORE_W > avail; i--) {
+                var w = links[i].getBoundingClientRect().width + gap;
+                links[i].style.display = 'none';
+                hidden.unshift(links[i]);
+                base -= w;
+                avail = ul.clientWidth;
+            }
+            buildList(hidden);
+        }
+
+        /* «⋯» живёт последним пунктом списка */
+        ul.appendChild(more);
+        links.forEach(function (li) { li.__navRef = li; });
+
+        /* пересчёт при изменении ширины и после загрузки шрифтов */
+        var raf = 0;
+        function schedule() {
+            if (raf) return;
+            raf = window.requestAnimationFrame(function () { raf = 0; layout(); });
+        }
+        if (window.ResizeObserver) {
+            var ro = new ResizeObserver(schedule);
+            ro.observe(ul);
+            ro.observe(nav);
+        }
+        window.addEventListener('resize', schedule);
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(schedule);
+        window.__s73NavLayout = layout;
+        layout();
+        setTimeout(layout, 400);
+        setTimeout(layout, 1400);
+    }
+
+    /* ============================================================
+       Фотогалерея: альбомы и лайтбокс
+       ============================================================ */
+    function initGallery() {
+        var tabs = $$('.gallery-tab');
+        var gallery = document.getElementById('schoolGallery');
+        var empty = document.getElementById('galleryEmpty');
+        var lb = document.getElementById('lightbox');
+        if (!gallery || !lb) return;
+
+        var img = document.getElementById('lightboxImg');
+        var cap = document.getElementById('lightboxCaption');
+        var cnt = document.getElementById('lightboxCounter');
+        var items = [];
+        var idx = -1;
+
+        function currentItems() {
+            var src = gallery.querySelectorAll('.gallery-item');
+            return Array.prototype.slice.call(src).filter(function (it) { return !it.classList.contains('is-hidden'); });
+        }
+        function show(i) {
+            items = currentItems();
+            if (!items.length) return;
+            idx = (i + items.length) % items.length;
+            var it = items[idx];
+            var s = it.getAttribute('data-src') || (it.querySelector('img') || {}).src || '';
+            var c = it.getAttribute('data-caption') || (it.querySelector('figcaption') || {}).textContent || '';
+            img.src = s;
+            img.alt = it.getAttribute('aria-label') || c;
+            cap.textContent = c;
+            cnt.textContent = (idx + 1) + ' / ' + items.length;
+        }
+        function open(el) {
+            items = currentItems();
+            var i = items.indexOf(el);
+            if (i < 0) i = 0;
+            lb.hidden = false;
+            lb.classList.add('is-open');
+            document.body.style.overflow = 'hidden';
+            show(i);
+        }
+        function close() {
+            lb.hidden = true;
+            lb.classList.remove('is-open');
+            document.body.style.overflow = '';
+        }
+
+        /* переключение альбомов */
+        tabs.forEach(function (tab) {
+            tab.addEventListener('click', function () {
+                var album = tab.getAttribute('data-album');
+                tabs.forEach(function (t) {
+                    var on = t === tab;
+                    t.classList.toggle('is-active', on);
+                    t.setAttribute('aria-selected', on ? 'true' : 'false');
+                });
+                var all = gallery.querySelectorAll('.gallery-item');
+                var visible = 0;
+                Array.prototype.forEach.call(all, function (it) {
+                    var showIt = album === 'all' || it.getAttribute('data-album') === album;
+                    it.classList.toggle('is-hidden', !showIt);
+                    if (showIt) visible++;
+                });
+                if (empty) empty.hidden = visible > 0;
+            });
+        });
+
+        /* открытие по клику и клавиатуре */
+        gallery.addEventListener('click', function (e) {
+            var el = e.target.closest ? e.target.closest('.gallery-item') : null;
+            if (el) open(el);
+        });
+        gallery.addEventListener('keydown', function (e) {
+            if (e.key !== 'Enter' && e.key !== ' ') return;
+            var el = e.target.closest ? e.target.closest('.gallery-item') : null;
+            if (el) { e.preventDefault(); open(el); }
+        });
+
+        lb.addEventListener('click', function (e) {
+            if (e.target === lb || (e.target.closest && e.target.closest('[data-lb-close]'))) { close(); return; }
+            if (e.target.closest && e.target.closest('[data-lb-prev]')) { show(idx - 1); return; }
+            if (e.target.closest && e.target.closest('[data-lb-next]')) { show(idx + 1); return; }
+        });
+        document.addEventListener('keydown', function (e) {
+            if (lb.hidden) return;
+            if (e.key === 'Escape') { close(); return; }
+            if (e.key === 'ArrowLeft') { show(idx - 1); return; }
+            if (e.key === 'ArrowRight') { show(idx + 1); }
+        });
     }
 
     /* ============================================================
@@ -588,18 +843,26 @@
        Форма обратной связи (mailto)
        ============================================================ */
     function initForm() {
-        var form = $('.contact-form');
-        if (!form) return;
-        form.addEventListener('submit', function (e) {
-            e.preventDefault();
-            var name = (form.querySelector('[name="name"]') || {}).value || '';
-            var pet = (form.querySelector('[name="pet"]') || {}).value || '';
-            var email = (form.querySelector('[name="email"]') || {}).value || '';
-            var msg = (form.querySelector('[name="message"]') || {}).value || '';
-            var body = 'Имя: ' + name + '\n' + (pet ? 'Ребёнок: ' + pet + '\n' : '') + 'E-mail: ' + email + '\n\n' + msg;
-            window.location.href = 'mailto:school73-samara@mail.ru?subject=' + encodeURIComponent('Обращение с сайта школы №73') + '&body=' + encodeURIComponent(body);
+        $$('form.contact-form').forEach(function (form) {
+            form.addEventListener('submit', function (e) {
+                e.preventDefault();
+                var get = function (n) { return (form.querySelector('[name="' + n + '"]') || {}).value || ''; };
+                var name = get('name');
+                var pet = get('pet');
+                var email = get('email');
+                var msg = get('message');
+                var year = get('year');
+                var isAlumni = form.hasAttribute('data-alumni-form');
+                var parts = ['Имя: ' + name];
+                if (year) parts.push('Год выпуска: ' + year);
+                if (pet) parts.push('Ребёнок: ' + pet);
+                parts.push('E-mail: ' + email);
+                var body = parts.join('\n') + '\n\n' + msg;
+                var subject = isAlumni ? 'Сообщение от выпускника школы №73' : 'Обращение с сайта школы №73';
+                window.location.href = 'mailto:school73-samara@mail.ru?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+            });
         });
-    }
+                    }
 
     /* ============================================================
        Старт
@@ -623,7 +886,10 @@
             })();
         }
         initMobile();
+        initNavAuth();
+        initNavOverflow();
         initAccordions();
         initForm();
+        initGallery();
     });
 })();

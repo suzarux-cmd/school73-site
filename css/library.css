@@ -61,14 +61,17 @@
 .reader-text::selection { background: rgba(111, 157, 157, .35); }
 .reader-text mark.hl { border-radius: 3px; padding: 0 2px; color: inherit; }
 .reader-side { width: 280px; border-left: 1px solid var(--line); display: flex; flex-direction: column; min-height: 0; }
+.reader-embed { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; background: #f2f4f7; }
+.reader-embed iframe { flex: 1; width: 100%; min-height: 70vh; border: 0; display: block; background: #fff; }
+.lib-note { margin: 0; font-size: .72rem; color: var(--muted); line-height: 1.4; }
+.lib-loading { font-size: .76rem; color: var(--muted); padding: .42rem 0; display: inline-flex; align-items: center; gap: .4rem; }
+.lib-loading::before { content: ''; width: 12px; height: 12px; border: 2px solid var(--accent, #6f9d9d); border-top-color: transparent; border-radius: 50%; animation: lib-spin .8s linear infinite; }
+@keyframes lib-spin { to { transform: rotate(360deg); } }
+.lib-drop.is-over { border-color: var(--accent, #6f9d9d) !important; background: rgba(111, 157, 157, .08); }
 .reader-side-head { display: flex; gap: .3rem; padding: .6rem; border-bottom: 1px solid var(--line); }
 .reader-side-head button { flex: 1; padding: .4rem .5rem; font-size: .78rem; border-radius: 9px; border: 1px solid var(--card-border); background: var(--surface); cursor: pointer; color: var(--text); }
 .reader-side-head button.is-active { background: var(--accent); color: #fff; border-color: var(--accent); }
 .reader-side-body { flex: 1; overflow: auto; padding: .7rem; display: flex; flex-direction: column; gap: .5rem; }
-.assistant-canvas { width: 60px; height: 60px; display: block; border-radius: 50%; }
-.assistant-char { cursor: pointer; }
-.assistant-char.excited .assistant-canvas { animation: assistantPulse .45s ease; }
-@keyframes assistantPulse { 0% { transform: scale(1); } 45% { transform: scale(1.12); } 100% { transform: scale(1); } }
 .note-item { border: 1px solid var(--card-border); border-radius: 10px; padding: .55rem .65rem; background: var(--surface); font-size: .8rem; line-height: 1.45; }
 .note-item q { display: block; font-size: .72rem; color: var(--muted); margin-bottom: .25rem; font-style: italic; }
 .note-item .note-del { float: right; border: 0; background: transparent; color: var(--muted); cursor: pointer; font-size: .85rem; }
@@ -94,8 +97,13 @@
 .lib-row2 { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
 .lib-authbox { display: flex; align-items: center; gap: .8rem; flex-wrap: wrap; padding: .9rem 1rem; border-radius: var(--radius-sm); border: 1px dashed var(--border-strong); background: var(--surface); }
 .lib-authbox p { margin: 0; font-size: .85rem; color: var(--text-soft); flex: 1 1 240px; }
-.vk-btn { display: inline-flex; align-items: center; gap: .5rem; padding: .55rem 1rem; border-radius: 12px; border: 0; background: #0077ff; color: #fff; font-weight: 700; font-size: .85rem; cursor: pointer; font-family: var(--font-head); }
-.vk-btn:hover { background: #0066dd; }
+.lib-btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; padding: .55rem 1rem; border-radius: 12px; border: 1px solid transparent; background: var(--accent); color: #fff; font-weight: 700; font-size: .85rem; cursor: pointer; font-family: var(--font-head); transition: background .2s, border-color .2s, transform .2s; }
+.lib-btn:hover { background: var(--accent-dark); }
+.lib-btn:active { transform: translateY(1px); }
+.lib-btn.ghost { background: var(--surface); color: var(--text); border: 1px solid var(--card-border); }
+.lib-btn.ghost:hover { border-color: var(--accent); background: var(--surface-strong); color: var(--accent-ink); }
+.vk-btn { display: inline-flex; align-items: center; gap: .5rem; padding: .55rem 1rem; border-radius: 12px; border: 0; background: var(--accent); color: #fff; font-weight: 700; font-size: .85rem; cursor: pointer; font-family: var(--font-head); }
+.vk-btn:hover { background: var(--accent-dark); }
 .vk-btn.ghost { background: var(--surface); color: var(--text); border: 1px solid var(--card-border); }
 .vk-btn.ghost:hover { border-color: var(--accent); background: var(--surface-strong); }
 .lib-hidden { display: none !important; }
@@ -151,4 +159,86 @@
   .reader-body { flex-direction: column; }
   .reader-side { width: auto; border-left: 0; border-top: 1px solid var(--line); max-height: 40vh; }
   .lib-row2 { grid-template-columns: 1fr; }
+}
+
+/* ============================================================
+   Адаптивность библиотеки (последний блок файла)
+   ============================================================ */
+@media (max-width: 1024px) {
+  .lib-toolbar { gap: .45rem; }
+  .lib-search { flex: 1 1 220px; min-width: 0; }
+  .lib-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem; }
+  .lib-card { padding: .9rem; }
+  .reader-card { width: min(1000px, 96vw); }
+  .reader-text { padding: 1rem 1.2rem; }
+  .lib-row2 { gap: .5rem; }
+  .lib-authbox { gap: .6rem; }
+}
+
+@media (max-width: 760px) {
+  .reader-text { font-size: 17px; padding: .9rem 1rem; overflow-wrap: anywhere; word-break: break-word; }
+  .reader-head { padding: .6rem .8rem; gap: .5rem; }
+  .reader-head h3 { flex-basis: 100%; font-size: .95rem; }
+  .reader-tools { width: 100%; justify-content: flex-start; }
+  .reader-side-head button { padding: .5rem .4rem; }
+  .reader-side { max-height: 42vh; }
+  .reader-side-body { padding: .6rem; }
+}
+
+@media (max-width: 640px) {
+  .lib-grid { grid-template-columns: 1fr; gap: .65rem; }
+  .lib-card { padding: .9rem 1rem; }
+  .lib-toolbar { flex-direction: column; align-items: stretch; }
+  .lib-toolbar .lib-search { flex: 1 1 100%; width: 100%; min-width: 0; }
+  .lib-toolbar select.lib-search { width: 100%; }
+  .lib-toolbar .lib-chips { margin-top: .1rem; }
+  .lib-chips { gap: .35rem; }
+  .lib-chip { font-size: .74rem; padding: .4rem .75rem; }
+  .lib-auth { gap: .6rem; }
+  .lib-auth .who { min-width: 0; }
+  .lib-card-actions .btn { flex: 1 1 auto; justify-content: center; }
+  .lib-cover { height: 84px; font-size: 1.4rem; }
+  .lib-title { font-size: .92rem; overflow-wrap: anywhere; }
+  .lib-desc { font-size: .78rem; }
+  .lib-authbox { padding: .75rem .8rem; }
+  .lib-authbox p { flex: 1 1 100%; font-size: .82rem; }
+  .lib-authbox .lib-btn, .lib-authbox .vk-btn { flex: 1 1 auto; justify-content: center; }
+  .lib-suggest { gap: .5rem; }
+  .lib-suggest input, .lib-suggest select, .lib-suggest textarea { font-size: 16px; }
+  .lib-row2 { grid-template-columns: 1fr; }
+  .lib-upload-wrap summary.btn { width: 100%; justify-content: center; }
+  .note-item { font-size: .78rem; overflow-wrap: anywhere; }
+  .hl-item { font-size: .74rem; }
+  .pref-row select { width: 100%; font-size: 16px; }
+}
+
+@media (max-width: 480px) {
+  .lib-card { padding: .85rem .9rem; }
+  .lib-chip { font-size: .72rem; }
+  .reader-text { font-size: 16px; padding: .8rem .85rem; }
+  .reader-side { max-height: 45vh; }
+  .lib-shell { gap: .75rem; }
+  .lib-section-title { font-size: .95rem; }
+}
+
+/* касания: цели ~44px */
+@media (pointer: coarse) {
+  .lib-chip, .lib-btn, .vk-btn, .lib-card-actions .btn, .reader-tools button, .reader-side-head button, .hl-swatch, .note-item .note-del, .lib-upload-wrap summary {
+    min-height: 44px;
+  }
+  .lib-chip, .lib-btn, .vk-btn, .lib-card-actions .btn, .reader-tools button, .reader-side-head button {
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .lib-chip { padding-left: .95rem; padding-right: .95rem; }
+  .hl-swatch { width: 38px; height: 38px; }
+  .lib-search, .lib-suggest input, .lib-suggest select, .lib-suggest textarea, .note-new textarea, .pref-row select { font-size: 16px; }
+  .lib-card-actions .btn { padding-top: .55rem; padding-bottom: .55rem; }
+}
+
+/* ---------- Заголовки разделов библиотеки: подпись отдельной строкой ---------- */
+.lib-section-title { display: flex; flex-direction: column; align-items: flex-start; gap: .25rem; line-height: 1.25; }
+.lib-section-title small { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 640px) {
+    .lib-section-title { font-size: .92rem; gap: .2rem; }
+    .lib-section-title small { white-space: normal; font-size: .68rem !important; }
 }
