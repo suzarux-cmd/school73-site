@@ -5,9 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Редактор новостей — МБОУ «Школа №73»</title>
     <link rel="stylesheet" href="assets/fonts/fonts.css">
-    <link rel="stylesheet" href="css/style.css">
-    <link rel="stylesheet" href="css/extras.css">
-    <link rel="stylesheet" href="css/library.css">
+    <link rel="stylesheet" href="css/core.css">
+    <link rel="stylesheet" href="css/ui.css">
+    
     <script>
       (function() {
         try {
@@ -17,40 +17,7 @@
         } catch (e) {}
       })();
     </script>
-    <style>
-        body { padding: 7rem 1rem 4rem; }
-        .admin-wrap { max-width: 1020px; margin: 0 auto; display: flex; flex-direction: column; gap: 1.2rem; }
-        .admin-card { background: var(--surface-strong); border: 1px solid var(--card-border); border-radius: var(--radius); padding: 1.4rem; backdrop-filter: blur(14px); box-shadow: var(--shadow-sm); }
-        .admin-card h2 { margin: 0 0 .3rem; font-family: 'Unbounded', sans-serif; font-size: 1.15rem; }
-        .admin-card .hint { margin: 0 0 .9rem; font-size: .82rem; color: var(--muted); }
-        .admin-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
-        [hidden] { display: none !important; }
-        @media (max-width: 700px) { .admin-grid { grid-template-columns: 1fr; } }
-        .admin-card label { display: flex; flex-direction: column; gap: .3rem; font-size: .8rem; color: var(--muted); font-weight: 600; }
-        .admin-card input[type=text], .admin-card input[type=password], .admin-card input[type=date], .admin-card textarea, .admin-card select { font: inherit; font-size: .92rem; padding: .55rem .75rem; border-radius: var(--radius-sm); border: 1px solid var(--card-border); background: var(--surface); color: var(--text); width: 100%; }
-        .admin-card textarea { min-height: 90px; resize: vertical; }
-        .admin-actions { display: flex; gap: .7rem; align-items: center; flex-wrap: wrap; margin-top: .8rem; }
-        .admin-msg { font-size: .85rem; }
-        .admin-msg.ok { color: #2f7a52; }
-        .admin-msg.bad { color: #b0413e; }
-        .admin-item { border: 1px solid var(--line); border-radius: var(--radius-sm); padding: .9rem 1rem; display: flex; justify-content: space-between; gap: 1rem; align-items: flex-start; }
-        .admin-item + .admin-item { margin-top: .6rem; }
-        .admin-item small { color: var(--muted); }
-        .admin-item h3 { margin: 0 0 .2rem; font-size: .98rem; }
-        .admin-item p { margin: .3rem 0 0; font-size: .86rem; color: var(--text-soft); }
-        .admin-item .thumb { width: 86px; height: 66px; object-fit: cover; border-radius: 8px; border: 1px solid var(--line); flex: 0 0 auto; }
-        .admin-item .row { display: flex; gap: .8rem; align-items: flex-start; }
-        .admin-item .badge { display: inline-block; font-size: .66rem; font-weight: 700; padding: .1rem .45rem; border-radius: 999px; background: var(--accent-soft); color: var(--accent-ink); border: 1px solid var(--border-strong); margin-left: .3rem; }
-        .off-item { border-bottom: 1px solid var(--line); padding: .8rem 0; display: flex; gap: 1rem; justify-content: space-between; align-items: flex-start; }
-        .off-item .thumb { width: 86px; height: 66px; object-fit: cover; border-radius: 8px; border: 1px solid var(--line); flex: 0 0 auto; }
-        .off-item small { color: var(--muted); }
-        .off-item .row { display: flex; gap: .8rem; align-items: flex-start; }
-        .off-item .txt { font-size: .84rem; color: var(--text-soft); margin: .25rem 0 0; }
-        .auth-row { display: flex; align-items: center; gap: .7rem; flex-wrap: wrap; }
-        .auth-row .who { display: flex; align-items: center; gap: .45rem; font-size: .9rem; }
-        .cred-note { font-size: .8rem; color: var(--muted); margin: .5rem 0 0; }
-        .tab-row { display: flex; gap: .4rem; margin-bottom: .8rem; }
-    </style>
+    
 </head>
 <body>
     <a class="nametag" href="index.html" aria-label="На главную">by Suzarux - DEMO</a>
@@ -294,19 +261,7 @@
         </div>
     </div>
 
-    <style>
-      /* подчистка: admin.html не подключает прелоадер, поэтому снимаем is-loading сами */
-      .chat-box { border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); padding: .7rem; display: flex; flex-direction: column; gap: .6rem; }
-      .chat-list { max-height: 320px; overflow-y: auto; display: flex; flex-direction: column; gap: .5rem; padding-right: .2rem; }
-      .chat-msg { padding: .55rem .75rem; border-radius: .7rem; border: 1px solid var(--line); background: var(--surface-strong, #fff); }
-      .chat-msg.mine { border-color: var(--accent, #6f9d9d); background: var(--accent-soft, #e3efee); }
-      .chat-msg .who { font-size: .74rem; font-weight: 700; color: var(--text-soft); display: flex; gap: .4rem; align-items: center; flex-wrap: wrap; }
-      .chat-msg .when { font-weight: 400; color: var(--muted); }
-      .chat-msg .txt { margin: .25rem 0 0; font-size: .88rem; white-space: pre-wrap; word-break: break-word; }
-      .chat-form { display: flex; gap: .5rem; }
-      .chat-form textarea { flex: 1; min-height: 44px; max-height: 140px; resize: vertical; font: inherit; font-size: .9rem; padding: .5rem .7rem; border-radius: var(--radius-sm); border: 1px solid var(--card-border); background: var(--surface-strong); color: var(--text); }
-      .chat-empty { font-size: .82rem; color: var(--muted); }
-    </style>
+    
     <script>
       /* если что-то не загрузилось — страница всё равно должна листаться */
       window.addEventListener('load', function () {

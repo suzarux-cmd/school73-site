@@ -636,6 +636,7 @@
         function setOpen(open) {
             isOpen = !!open;
             more.classList.toggle('is-open', isOpen);
+            more.classList.toggle('is-open-block', isOpen);
             btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
         }
         more.__setOpen = setOpen;
@@ -655,10 +656,12 @@
         function layout() {
             /* на мобильной/планшетной ширине (там работает бургер) «⋯» не нужен */
             var vw = window.innerWidth || document.documentElement.clientWidth;
-            if (vw <= 1250) {
+            var linksCS = window.getComputedStyle(ul);
+            if (vw <= 950 || linksCS.display === 'none') {
                 more.classList.add('is-hidden');
-                more.classList.remove('is-open-block');
+                more.classList.remove('is-open');
                 ul.classList.remove('has-more');
+                ul.style.maxWidth = '';
                 links.forEach(function (li) { li.style.display = ''; });
                 if (list.innerHTML) list.innerHTML = '';
                 list.__sig = '';
@@ -669,12 +672,24 @@
             links.forEach(function (li) { li.style.display = ''; });
             more.classList.add('is-hidden');
             ul.classList.remove('has-more');
+            ul.style.maxWidth = '';
             var gap = parseFloat(window.getComputedStyle(ul).columnGap || 0) || 0;
-            var avail = ul.clientWidth;
+            /* сколько места реально осталось навигации между логотипом и кнопками */
+            var navCS = window.getComputedStyle(nav);
+            var navPad = (parseFloat(navCS.paddingLeft) || 0) + (parseFloat(navCS.paddingRight) || 0);
+            var navGap = parseFloat(navCS.columnGap || 0) || 0;
+            var logo = $('.logo', nav);
+            var tools = $('.nav-tools', nav);
+            var navRect = nav.getBoundingClientRect();
+            var used = navPad;
+            if (logo) used += logo.getBoundingClientRect().width + navGap;
+            if (tools) used += tools.getBoundingClientRect().width + navGap;
+            var avail = Math.max(0, Math.floor(navRect.width - used));
             var base = 0;
             links.forEach(function (li) { base += li.getBoundingClientRect().width + gap; });
             if (base <= avail) {
                 /* всё поместилось — «⋯» не нужен */
+                ul.style.maxWidth = avail + 'px';
                 ul.classList.remove('has-more');
                 if (list.innerHTML) list.innerHTML = '';
                 list.__sig = '';
@@ -683,17 +698,18 @@
                 return;
             }
             /* не поместилось: показываем «⋯» и убираем пункты с конца,
-               пока сумма с «⋯» не уложится в ширину ul */
+               пока сумма с «⋯» не уложится в ширину навигации */
             var MORE_W = 34 + 2 + gap; /* кнопка + рамка */
             more.classList.remove('is-hidden');
             ul.classList.add('has-more');
+            ul.style.maxWidth = (avail - MORE_W) + 'px';
             var hidden = [];
-            for (var i = links.length - 1; i >= 0 && base + MORE_W > avail; i--) {
+            var visW = base;
+            for (var i = links.length - 1; i >= 0 && visW + MORE_W > avail; i--) {
                 var w = links[i].getBoundingClientRect().width + gap;
                 links[i].style.display = 'none';
                 hidden.unshift(links[i]);
-                base -= w;
-                avail = ul.clientWidth;
+                visW -= w;
             }
             buildList(hidden);
         }
