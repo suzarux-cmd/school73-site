@@ -1,0 +1,154 @@
+/* ============================================================
+   Верхняя панель сайта: один ряд ссылок, при сжатии — «⋯»
+   ============================================================ */
+
+#siteNav .nav-container {
+    position: relative;
+}
+
+#siteNav .nav-links {
+    position: relative;
+    align-items: center;
+}
+
+#siteNav .nav-links li {
+    flex: none;
+}
+
+/* пункт меню «⋯» — виден только на узком десктопе (1251–1335px)
+   и включается/выключается по реальной ширине из js/main.js
+   (там же прячется, если ссылки всё-таки поместились) */
+#siteNav .nav-more {
+    display: inline-flex;
+    align-items: center;
+    flex: none;
+}
+
+#siteNav .nav-more.is-hidden {
+    display: none;
+}
+
+#siteNav .nav-more > .nav-more-btn,
+#siteNav .nav-more > * {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+#siteNav .nav-more-btn {
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: 1px solid var(--card-border);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--text);
+    font-size: 1.05rem;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+#siteNav .nav-more-btn:hover,
+#siteNav .nav-more.is-open .nav-more-btn {
+    background: var(--surface-strong);
+    border-color: var(--accent);
+    color: var(--accent-ink);
+}
+
+#siteNav .nav-more.is-open .nav-more-btn {
+    transform: rotate(90deg);
+}
+
+/* выпадающий список скрытых пунктов */
+#siteNav .nav-more-list {
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 0;
+    display: none;
+    min-width: 220px;
+    max-width: min(88vw, 300px);
+    max-height: min(70vh, 520px);
+    overflow: auto;
+    padding: 0.45rem;
+    flex-direction: column;
+    gap: 0.1rem;
+    background: var(--surface-strong);
+    -webkit-backdrop-filter: blur(22px) saturate(1.4);
+    backdrop-filter: blur(22px) saturate(1.4);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    box-shadow: var(--shadow-lg);
+    z-index: 60;
+}
+
+#siteNav .nav-more.is-open .nav-more-list {
+    display: flex;
+}
+
+#siteNav .nav-more-list a {
+    display: flex;
+    align-items: center;
+    height: 40px;
+    padding: 0 0.85rem;
+    border-radius: 10px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--text);
+    white-space: nowrap;
+    transition: background 0.2s ease, color 0.2s ease;
+}
+
+#siteNav .nav-more-list a:hover {
+    background: var(--accent-soft);
+    color: var(--accent-ink);
+}
+
+#siteNav .nav-more-list a.active {
+    color: var(--accent-ink);
+    font-weight: 700;
+    background: var(--accent-soft);
+}
+
+[data-theme="dark"] #siteNav .nav-more-list a:hover,
+[data-theme="dark"] #siteNav .nav-more-list a.active {
+    background: rgba(111, 168, 230, 0.16);
+}
+
+/* в «компактной» зоне (см. nav-search.css) панель уже узкая —
+   не даём ссылкам вылезать из своего блока */
+@media (max-width: 1440px) {
+    #siteNav .nav-links {
+        overflow: visible;
+    }
+    #siteNav .nav-links li {
+        flex: none;
+    }
+}
+
+/* Сжатая шапка: без подписи у кнопки и без текста у логотипа, как в nav-search.css */
+@media (max-width: 1440px) {
+    #siteNav .nav-tools-label,
+    #siteNav .logo-text {
+        display: none;
+    }
+}
+
+/* Мобильные/планшетные: внедрённый «⋯» не нужен, меню открывается бургером */
+@media (max-width: 1250px) {
+    #siteNav .nav-more {
+        display: none !important;
+    }
+    #siteNav .nav-more-list {
+        display: none !important;
+    }
+}
+
+/* Крупный десктоп: пункт «⋯» тоже прячем */
+@media (min-width: 1441px) {
+    #siteNav .nav-more {
+        display: none !important;
+    }
+}

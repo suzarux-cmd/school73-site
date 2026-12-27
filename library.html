@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="ru" class="js">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Онлайн-библиотека — МБОУ «Школа №73» г.о. Самара</title>
+    <link rel="stylesheet" href="assets/fonts/fonts.css">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/extras.css">
+    <link rel="stylesheet" href="css/library.css">
+    <link rel="stylesheet" href="css/nav-search.css">
+<link rel="stylesheet" href="css/nav-bar.css">
+    <link rel="stylesheet" href="css/official.css">
+    <script>
+      (function() {
+        try {
+          var t = localStorage.getItem('school73-theme');
+          var dark = t ? t === 'dark' : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          if (dark) document.documentElement.setAttribute('data-theme', 'dark');
+          if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+        } catch (e) {}
+      })();
+    </script>
+    <link rel="icon" type="image/png" href="assets/img/logo.png">
+    <link rel="apple-touch-icon" href="assets/img/logo.png">
+</head>
+<body>
+    <!-- preloader:start -->
+    <div class="preloader" id="preloader" role="status" aria-live="polite" aria-label="Загрузка страницы">
+        <div class="preloader-stage" aria-hidden="true">
+            <div class="pl-rotor pl-rotor-a">
+                <span class="pl-shape pl-hex pl-h1"></span>
+                <span class="pl-shape pl-sq pl-q1"></span>
+                <span class="pl-shape pl-tri pl-t1"></span>
+                <span class="pl-dot pl-d1"></span>
+                <span class="pl-ringlet pl-r1"></span>
+                <span class="pl-shape pl-hex pl-h2"></span>
+            </div>
+            <div class="pl-rotor pl-rotor-b">
+                <span class="pl-shape pl-sq pl-q2"></span>
+                <span class="pl-dot pl-d2"></span>
+                <span class="pl-shape pl-tri pl-t2"></span>
+                <span class="pl-shape pl-hex pl-h3"></span>
+                <span class="pl-dot pl-d3"></span>
+            </div>
+            <span class="pl-bokeh pl-b1"></span>
+            <span class="pl-bokeh pl-b2"></span>
+            <span class="pl-bokeh pl-b3"></span>
+            <span class="pl-bokeh pl-b4"></span>
+            <svg class="pl-wave pl-w1" viewBox="0 0 120 60" fill="none"><path d="M6 30c9-16 18-16 27 0s18 16 27 0 18-16 27 0 18 16 27 0" stroke="currentColor" stroke-width="1" stroke-linecap="round"/></svg>
+            <svg class="pl-wave pl-w2" viewBox="0 0 120 60" fill="none"><path d="M6 30c9-16 18-16 27 0s18 16 27 0 18-16 27 0 18 16 27 0" stroke="currentColor" stroke-width="1" stroke-linecap="round"/></svg>
+            <svg class="pl-wave pl-w3" viewBox="0 0 120 60" fill="none"><path d="M6 30c9-16 18-16 27 0s18 16 27 0 18-16 27 0 18 16 27 0" stroke="currentColor" stroke-width="1" stroke-linecap="round"/></svg>
+            <div class="pl-core">
+                <span class="pl-pulse"></span>
+                <span class="pl-pulse pl-pulse-2"></span>
+                <span class="pl-ring-outer"></span>
+                <span class="pl-ring-mid"></span>
+                <span class="pl-core-disc"><span class="pl-core-num">73</span></span>
+            </div>
+        </div>
+        <div class="preloader-caption">
+            <span class="pl-caption-main">МБОУ «Школа №73»</span>
+            <span class="pl-caption-sub">г. о. Самара</span>
+            <span class="pl-caption-status"><span class="pl-caption-dots" aria-hidden="true"><i></i><i></i><i></i></span>Загрузка</span>
+        </div>
+    </div>
+    <script src="js/preloader.js"></script>
+    <!-- preloader:end -->
+<!-- nav:start -->
+    <nav id="siteNav" aria-label="Основная навигация">
+        <div class="nav-container">
+            <a href="index.html#/home" class="logo" aria-label="МБОУ «Школа №73» — на главную"><svg class="logo-mark" width="34" height="34" viewBox="0 0 40 40" fill="none" aria-hidden="true"><rect x="2" y="2" width="36" height="36" rx="10" fill="#1f4e8c"/><ellipse cx="20" cy="11.6" rx="11.5" ry="4.4" transform="rotate(-16 20 11.6)" stroke="#ffffff" stroke-opacity=".6" stroke-width="1.05"/><circle cx="30.9" cy="8.5" r="1.7" fill="#ffffff"/><circle cx="9.2" cy="14.6" r="1.05" fill="#ffffff" fill-opacity=".85"/><text x="20" y="29.4" text-anchor="middle" font-family="Onest, 'Segoe UI', Arial, sans-serif" font-weight="700" font-size="16.5" letter-spacing="-0.5" fill="#ffffff">73</text></svg><span class="logo-text"><b>Школа 73</b><i>г.о. Самара</i></span></a>
+            <ul class="nav-links" id="navLinks">
+                <li><a href="index.html#/home">Главная</a></li>
+                <li><a href="index.html#/about">О школе</a></li>
+                <li><a href="index.html#/history">История и люди</a></li>
+                <li><a href="index.html#/admission">Прием</a></li>
+                <li><a href="index.html#/life">Школьная жизнь</a></li>
+                <li><a href="index.html#/programs">Образование</a></li>
+                <li><a href="index.html#/parents">Родителям</a></li>
+                <li><a href="index.html#/students">Ученикам</a></li>
+                <li><a href="index.html#/extra">Сервисы</a></li>
+                <li><a href="index.html#/documents">Документы</a></li>
+                <li><a href="index.html#/contacts">Контакты</a></li>
+            </ul>
+            <div class="nav-tools">
+                <button class="nav-tool nav-search-btn" id="navSearchBtn" type="button" aria-label="Поиск по сайту" aria-haspopup="dialog" aria-controls="siteSearchModal" title="Поиск по сайту (Ctrl+K)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.4-4.4"/></svg>
+                </button>
+                <button class="theme-toggle" id="themeToggle" type="button" aria-pressed="false" title="Включить тёмную тему">
+                    <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>
+                    <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg>
+                </button>
+                <button class="mobile-toggle" id="mobileToggle" type="button" aria-expanded="false" aria-label="Меню">☰</button>
+            </div>
+        </div>
+    </nav>
+    <!-- nav:end -->
+
+    <div class="page" id="libraryPage">
+<header class="page-hero">
+            <span class="hero-sub">Читаем вместе</span>
+            <h1>Онлайн-библиотека</h1>
+            <p>Школьная литература, учебники и внешние источники. Читайте прямо на сайте: заметки, выделения и личные настройки сохраняются за вашим аккаунтом.</p>
+            <div class="page-brow" aria-label="Быстрые переходы">
+                <button type="button" class="brow-pill" data-scroll="libCatalog">Каталог книг</button>
+                <button type="button" class="brow-pill" data-scroll="libSuggest">Предложить книгу</button>
+            </div>
+        </header>
+        <main>
+            <section class="section">
+            <div class="glass lg-panel lib-shell">
+                <div id="libAuth" class="lib-auth-slot"></div>
+                <div class="lib-toolbar">
+                    <input id="libSearch" class="lib-search" type="search" placeholder="Поиск по названию, автору или описанию…">
+                    <div class="lib-chips" role="tablist" aria-label="Разделы библиотеки">
+                        <button type="button" class="lib-chip is-active" data-filter="all">Все книги</button>
+                        <button type="button" class="lib-chip" data-filter="school">Загруженные</button>
+                        <button type="button" class="lib-chip" data-filter="textbook">Учебники</button>
+                        <button type="button" class="lib-chip" data-filter="literature">Школьная литература</button>
+                        <button type="button" class="lib-chip" data-filter="external">Внешние источники</button>
+                    </div>
+                </div>
+                <details class="lib-upload-wrap" id="libUpload">
+                    <summary class="btn lib-btn ghost lib-btn-sm">+ Загрузить книгу (админы и модераторы)</summary>
+                    <form class="lib-suggest" id="libUploadForm">
+                        <div class="lib-row2">
+                            <label>Название книги<input name="title" required placeholder="Например, «Мои любимые стихи»"></label>
+                            <label>Автор<input name="author" placeholder="Автор (по желанию)"></label>
+                        </div>
+                        <label>Файл книги (txt, md, pdf, doc, docx, rtf, epub, fb2, html, odt, xlsx, xls, csv, pptx, ppt, zip, png, jpg…; до 64 МБ)
+                            <input name="file" type="file" accept=".txt,.md,.pdf,.doc,.docx,.rtf,.epub,.fb2,.html,.htm,.odt,.xlsx,.xls,.csv,.pptx,.ppt,.zip,.png,.jpg,.jpeg,.webp,.gif" required>
+                        </label>
+                        <div class="lib-drop" id="libDropZone">…или перетащите файл сюда</div>
+                        <label>Описание<input name="description" placeholder="Кратко о книге (по желанию)"></label>
+                        <button class="btn lib-btn lib-btn-sm" type="submit">Загрузить</button>
+                        <p id="libUploadResult" class="lib-hint">Загружать книги в библиотеку могут только администраторы и модераторы. Текст извлекается автоматически, файлы попадают в раздел «Загруженные».</p>
+                    </form>
+                </details>
+                <div id="libCatalog"></div>
+            </div>
+            </section>
+        </main>
+        <section class="section">
+            <div class="glass lg-panel" id="libSuggest">
+                <h2 class="section-title">Предложить книгу для библиотеки</h2>
+                <p class="lib-lead">Не нашли нужную книгу? Расскажите нам — заявка сохранится на сайте, а мы добавим книгу в библиотеку.</p>
+                <form class="lib-suggest" id="libSuggestForm">
+                    <div class="lib-row2">
+                        <label>Название книги<input name="title" required placeholder="Например, «Капитанская дочка»"></label>
+                        <label>Автор<input name="author" required placeholder="А. С. Пушкин"></label>
+                    </div>
+                    <div class="lib-row2">
+                        <label>Тип
+                            <select name="type">
+                                <option value="literature">Школьная литература</option>
+                                <option value="textbook">Учебник</option>
+                                <option value="other">Другое</option>
+                            </select>
+                        </label>
+                        <label>Ссылка на источник (по желанию)<input name="link" type="url" placeholder="https://…"></label>
+                    </div>
+                    <div class="lib-row2">
+                        <label>Ваше имя<input name="contact" placeholder="Имя или класс"></label>
+                        <label>Контакт для связи (по желанию)<input name="contactInfo" placeholder="E-mail или телефон"></label>
+                    </div>
+                    <label>Сообщение<textarea name="message" placeholder="Для какого класса, почему нужна эта книга…"></textarea></label>
+                    <div class="lib-suggest-actions">
+                        <button class="btn lib-btn" type="submit">Отправить предложение</button>
+                        <span class="lib-hint">Заявка сохраняется на сайте; при желании письмо можно отправить дополнительно.</span>
+                    </div>
+                    <div id="libSuggestResult"></div>
+                </form>
+            </div>
+        </section>
+        <div class="reader" id="libReader" aria-hidden="true">
+            <div class="reader-card glass">
+                <div class="reader-head">
+                    <div>
+                        <h3 id="readerTitle">Книга</h3>
+                        <small id="readerMeta"></small>
+                    </div>
+                    <div class="reader-tools">
+                        <button type="button" class="btn lib-btn ghost lib-btn-sm" data-reader-close>✕ Закрыть</button>
+                    </div>
+                </div>
+                <div class="reader-body">
+                    <div class="reader-text" id="readerText" data-theme="light" data-font="serif"></div>
+                    <div class="reader-embed" id="readerEmbed"></div>
+                    <aside class="reader-side">
+                        <div class="reader-side-head" id="readerSideTabs">
+                            <button type="button" class="lib-chip is-active" data-tab="notes">Заметки</button>
+                            <button type="button" class="lib-chip" data-tab="highlights">Выделения</button>
+                            <button type="button" class="lib-chip" data-tab="settings">Настройки</button>
+                        </div>
+                        <div id="readerSideBody"></div>
+                    </aside>
+                </div>
+                <div class="reader-more" id="readerMore" hidden>
+                    <span class="reader-more-info" id="readerMoreInfo"></span>
+                    <button class="btn lib-btn reader-more-btn" type="button" id="readerMoreBtn">Читать далее</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="footer-inner">
+            <div class="footer-col">
+                <div class="footer-brand">
+                    <svg class="logo-mark footer-mark" width="30" height="30" viewBox="0 0 40 40" fill="none" aria-hidden="true"><rect x="2" y="2" width="36" height="36" rx="10" fill="#1f4e8c"/><ellipse cx="20" cy="11.6" rx="11.5" ry="4.4" transform="rotate(-16 20 11.6)" stroke="#ffffff" stroke-opacity=".6" stroke-width="1.05"/><circle cx="30.9" cy="8.5" r="1.7" fill="#ffffff"/><circle cx="9.2" cy="14.6" r="1.05" fill="#ffffff" fill-opacity=".85"/><text x="20" y="29.4" text-anchor="middle" font-family="Onest, 'Segoe UI', Arial, sans-serif" font-weight="700" font-size="16.5" letter-spacing="-0.5" fill="#ffffff">73</text></svg>
+                    <strong>МБОУ «Школа №73»<br>г.о. Самара</strong>
+                </div>
+                <p>443105, г.о. Самара, ул. Майская, д. 47</p>
+                <p>Телефон: <a href="tel:+78469332158">+7 (846) 933-21-58</a></p>
+                <p>E-mail: <a href="mailto:school73-samara@mail.ru">school73-samara@mail.ru</a>, <a href="mailto:school_73@samara.edu.ru">school_73@samara.edu.ru</a></p>
+                <p>Режим работы секретариата: 8:00–17:00 (пн–пт)</p>
+            </div>
+            <div class="footer-col">
+                <h4>Разделы сайта</h4>
+                <ul class="footer-links"><li><a href="index.html">Главная</a></li><li><a href="index.html#/about">О школе</a></li><li><a href="index.html#/history">История и люди</a></li><li><a href="index.html#/admission">Прием в 1-й класс</a></li><li><a href="index.html#/life">Школьная жизнь</a></li><li><a href="index.html#/programs">Образование</a></li><li><a href="index.html#/parents">Родителям</a></li><li><a href="index.html#/students">Ученикам</a></li><li><a href="index.html#/documents">Документы</a></li><li><a href="index.html#/extra">Сервисы и разделы</a></li><li><a href="index.html#/contacts">Контакты</a></li></ul>
+            </div>
+            <div class="footer-col">
+                <h4>Отдельные сервисы</h4>
+                <ul class="footer-links">
+                    <li><a href="library.html">Библиотека</a></li>
+                    <li><a href="forum.html">Форум</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Официальные ресурсы</h4>
+                <ul class="footer-links">
+                    <li><a href="https://school73.minobr63.ru/" target="_blank" rel="noopener">Официальный сайт школы</a></li>
+                    <li><a href="https://edu.gov.ru/" target="_blank" rel="noopener">Минпросвещения России</a></li>
+                    <li><a href="https://educat.samregion.ru/" target="_blank" rel="noopener">Минобразования Самарской области</a></li>
+                    <li><a href="https://asu.samregion.ru/" target="_blank" rel="noopener">АСУ РСО</a></li>
+                    <li><a href="https://bus.gov.ru/" target="_blank" rel="noopener">Независимая оценка качества</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>© 2026 МБОУ «Школа №73» г.о. Самара. Все права защищены.</p>
+            <p>Разработка и поддержка: служба информационных технологий школы.</p>
+        </div>
+    </footer>
+
+    <!-- Поиск по сайту: заполняется из js/site-search.js -->
+    <div class="site-search" id="siteSearchModal" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Поиск по сайту">
+        <div class="site-search-backdrop" data-search-close></div>
+        <div class="site-search-card" role="document">
+            <div class="site-search-head">
+                <span class="site-search-head-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.4-4.4"/></svg></span>
+                <input class="site-search-input" id="siteSearchInput" type="search" placeholder="Поиск по сайту: разделы, документы, книги…" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Строка поиска" aria-controls="siteSearchResults">
+                <span class="site-search-kbd" aria-hidden="true">Ctrl K</span>
+                <button class="site-search-close" type="button" aria-label="Закрыть поиск" data-search-close>✕</button>
+            </div>
+            <div class="site-search-body" id="siteSearchResults" role="listbox" aria-label="Результаты поиска"></div>
+            <div class="site-search-foot" aria-hidden="true">
+                <span><kbd>↑</kbd><kbd>↓</kbd> выбрать</span>
+                <span><kbd>Enter</kbd> открыть</span>
+                <span><kbd>Esc</kbd> закрыть</span>
+            </div>
+        </div>
+    </div>
+    <script src="js/search-index.js" defer></script>
+    <script src="js/site-track.js" defer></script>
+    <script src="js/site-auth.js" defer></script>
+    <script src="js/site-profile.js" defer></script>
+    <script src="js/notify-bell.js" defer></script>
+    <script src="js/main.js" defer></script>
+    <script src="js/site-extras.js" defer></script>
+    <script src="js/site-search.js" defer></script>
+    <script src="js/library.js" defer></script>
+</body>
+</html>

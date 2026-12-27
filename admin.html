@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="ru" class="js">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light dark">
+    <title>Панель управления — МБОУ «Школа №73»</title>
+    <link rel="stylesheet" href="assets/fonts/fonts.css">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/extras.css">
+    <link rel="stylesheet" href="css/library.css">
+    <link rel="stylesheet" href="css/admin.css">
+    <link rel="stylesheet" href="css/official.css">
+    <script>
+      (function() {
+        try {
+          var t = localStorage.getItem('school73-theme');
+          var dark = t ? t === 'dark' : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          if (dark) document.documentElement.setAttribute('data-theme', 'dark');
+        } catch (e) {}
+      })();
+    </script>
+    <link rel="icon" type="image/png" href="assets/img/logo.png">
+    <link rel="apple-touch-icon" href="assets/img/logo.png">
+</head>
+<body class="admin-page">
+    <!-- preloader:start -->
+    <div class="preloader" id="preloader" role="status" aria-live="polite" aria-label="Загрузка страницы">
+        <div class="preloader-stage" aria-hidden="true">
+            <div class="pl-rotor pl-rotor-a">
+                <span class="pl-shape pl-hex pl-h1"></span>
+                <span class="pl-shape pl-sq pl-q1"></span>
+                <span class="pl-shape pl-tri pl-t1"></span>
+                <span class="pl-dot pl-d1"></span>
+                <span class="pl-ringlet pl-r1"></span>
+                <span class="pl-shape pl-hex pl-h2"></span>
+            </div>
+            <div class="pl-rotor pl-rotor-b">
+                <span class="pl-shape pl-sq pl-q2"></span>
+                <span class="pl-dot pl-d2"></span>
+                <span class="pl-shape pl-tri pl-t2"></span>
+                <span class="pl-shape pl-hex pl-h3"></span>
+                <span class="pl-dot pl-d3"></span>
+            </div>
+            <span class="pl-bokeh pl-b1"></span>
+            <span class="pl-bokeh pl-b2"></span>
+            <span class="pl-bokeh pl-b3"></span>
+            <span class="pl-bokeh pl-b4"></span>
+            <svg class="pl-wave pl-w1" viewBox="0 0 120 60" fill="none"><path d="M6 30c9-16 18-16 27 0s18 16 27 0 18-16 27 0 18 16 27 0" stroke="currentColor" stroke-width="1" stroke-linecap="round"/></svg>
+            <svg class="pl-wave pl-w2" viewBox="0 0 120 60" fill="none"><path d="M6 30c9-16 18-16 27 0s18 16 27 0 18-16 27 0 18 16 27 0" stroke="currentColor" stroke-width="1" stroke-linecap="round"/></svg>
+            <svg class="pl-wave pl-w3" viewBox="0 0 120 60" fill="none"><path d="M6 30c9-16 18-16 27 0s18 16 27 0 18-16 27 0 18 16 27 0" stroke="currentColor" stroke-width="1" stroke-linecap="round"/></svg>
+            <div class="pl-core">
+                <span class="pl-pulse"></span>
+                <span class="pl-pulse pl-pulse-2"></span>
+                <span class="pl-ring-outer"></span>
+                <span class="pl-ring-mid"></span>
+                <span class="pl-core-disc"><span class="pl-core-num">73</span></span>
+            </div>
+        </div>
+        <div class="preloader-caption">
+            <span class="pl-caption-main">МБОУ «Школа №73»</span>
+            <span class="pl-caption-sub">г. о. Самара</span>
+            <span class="pl-caption-status"><span class="pl-caption-dots" aria-hidden="true"><i></i><i></i><i></i></span>Загрузка</span>
+        </div>
+    </div>
+    <script src="js/preloader.js"></script>
+    <!-- preloader:end -->
+    <header class="admin-topbar">
+        <div class="admin-topbar-in">
+            <a class="admin-brand" href="index.html" aria-label="На главную страницу школы">
+                <span class="admin-brand-mark" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 40 40" fill="none" aria-hidden="true"><rect x="2" y="2" width="36" height="36" rx="10" fill="#1f4e8c"/><ellipse cx="20" cy="11.6" rx="11.5" ry="4.4" transform="rotate(-16 20 11.6)" stroke="#ffffff" stroke-opacity=".6" stroke-width="1.05"/><circle cx="30.9" cy="8.5" r="1.7" fill="#ffffff"/><circle cx="9.2" cy="14.6" r="1.05" fill="#ffffff" fill-opacity=".85"/><text x="20" y="29.4" text-anchor="middle" font-family="Onest, 'Segoe UI', Arial, sans-serif" font-weight="700" font-size="16.5" letter-spacing="-0.5" fill="#ffffff">73</text></svg></span>
+                <span class="admin-brand-text"><b>МБОУ «Школа №73»</b><small>г.о. Самара</small></span>
+            </a>
+            <span class="admin-topbar-divider" aria-hidden="true"></span>
+            <h1 class="admin-topbar-title">Панель управления</h1>
+            <nav class="admin-topnav" aria-label="Навигация">
+                <a href="index.html">На сайт</a>
+                <button class="admin-theme-btn" id="adminThemeToggle" type="button" aria-pressed="false" title="Включить тёмную тему" aria-label="Переключить тему">
+                    <svg class="ico-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+                    <svg class="ico-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.2M12 19.8V22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2 12h2.2M19.8 12H22M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="admin-wrap">
+        <section class="admin-card" aria-labelledby="hAuth">
+            <h2 id="hAuth">Редактор новостей школы</h2>
+            <p class="hint">Войдите под аккаунтом администратора. Новости публикуются через сервер и сразу появляются на главной и в разделе «Школьная жизнь».</p>
+
+            <div id="authLoggedOut">
+                <div class="tab-row">
+                    <button type="button" class="btn lib-btn is-active" id="tabLoginBtn">Вход</button>
+                    <button type="button" class="btn lib-btn ghost" id="tabRegBtn">Регистрация</button>
+                </div>
+                <form id="loginForm" class="admin-grid" autocomplete="off">
+                    <label>Логин<input name="login" type="text" required placeholder="suzarux"></label>
+                    <label>Пароль<input name="password" type="password" required placeholder="••••••••"></label>
+                    <div class="admin-actions span-all">
+                        <button class="btn lib-btn" type="submit">Войти</button>
+                        <span class="admin-msg" id="authMsg"></span>
+                    </div>
+                </form>
+                <form id="regForm" class="admin-grid" autocomplete="off" hidden>
+                    <label>Логин (латиницей)<input name="login" type="text" required placeholder="ivanov_2026"></label>
+                    <label>Имя для сайта<input name="name" type="text" placeholder="Иван Иванов"></label>
+                    <label>Пароль (не меньше 8 символов, буквы и цифры)<input name="password" type="password" required></label>
+                    <div class="admin-actions span-all">
+                        <button class="btn lib-btn" type="submit">Создать аккаунт</button>
+                        <span class="admin-msg" id="regMsg"></span>
+                    </div>
+                </form>
+                <p class="cred-note">Первый аккаунт администратора <b>suzarux</b> создаётся сервером автоматически. Пароль хранится в файле <code>data/credentials.txt</code> на сервере (в браузер он не попадает).</p>
+            </div>
+
+            <div id="authLoggedIn" hidden>
+                <div class="auth-row">
+                    <span class="who" id="whoBox"></span>
+                    <button class="btn lib-btn ghost" type="button" id="logoutBtn">Выйти</button>
+                </div>
+                <div class="admin-grid mt-1">
+                    <label>Текущий пароль<input id="curPw" type="password" autocomplete="off"></label>
+                    <label>Новый пароль<input id="newPw" type="password" autocomplete="off"></label>
+                </div>
+                <div class="admin-actions">
+                    <button class="btn lib-btn ghost" type="button" id="pwBtn">Сменить пароль</button>
+                    <span class="admin-msg" id="pwMsg"></span>
+                </div>
+            </div>
+        </section>
+
+        <section class="admin-card" aria-labelledby="hNews">
+            <h2 id="hNews">Новая новость</h2>
+            <form id="newsForm">
+                <div class="admin-grid">
+                    <label>Заголовок
+                        <input name="title" type="text" required maxlength="200" placeholder="Например: Школьный этап олимпиады">
+                    </label>
+                    <label>Дата
+                        <input name="date" type="date">
+                    </label>
+                </div>
+                <label class="mt-08">Текст новости
+                    <textarea name="excerpt" maxlength="4000" placeholder="Краткое описание события"></textarea>
+                </label>
+                <div class="admin-grid mt-08">
+                    <label>Ссылка на источник (необязательно)
+                        <input name="url" type="text" placeholder="https://...">
+                    </label>
+                    <label>Картинка (URL, необязательно)
+                        <input name="image" type="text" placeholder="https://...">
+                    </label>
+                </div>
+                <div class="admin-actions">
+                    <button class="btn lib-btn" type="submit">Опубликовать</button>
+                    <button class="btn lib-btn ghost" type="reset">Очистить</button>
+                    <span class="admin-msg" id="newsMsg"></span>
+                </div>
+            </form>
+        </section>
+
+        <section class="admin-card" id="vkCard" aria-labelledby="hVk">
+            <h2 id="hVk">Новости из сообщества ВКонтакте</h2>
+            <p class="hint">Сообщество <a href="https://vk.ru/club158478313" target="_blank" rel="noopener">vk.ru/club158478313</a>. Кнопка «Перенести» копирует текст новости и её фотографии на сайт — новость сразу появляется на главной и в ленте «Школьная жизнь». Уже перенесённые отметки не дублируются.</p>
+            <div class="admin-actions mt-0">
+                <button class="btn lib-btn" type="button" id="vkLoad">Загрузить свежие записи</button>
+                <button class="btn lib-btn ghost" type="button" id="vkImportAll">Перенести все новые</button>
+                <span class="admin-msg" id="vkMsg"></span>
+            </div>
+            <div id="vkList" class="mt-1">Нажмите «Загрузить свежие записи», чтобы увидеть посты сообщества.</div>
+        </section>
+
+        <section class="admin-card" id="chatCard" hidden aria-labelledby="hChat">
+            <h2 id="hChat">Внутренний чат модераторов и администраторов</h2>
+            <p class="hint">Чат доступен только модераторам и администраторам. Сообщения приходят всем участникам автоматически.</p>
+            <div class="chat-box">
+                <div class="chat-list" id="chatList"><div class="chat-empty">Загрузка…</div></div>
+                <div class="chat-form">
+                    <textarea id="chatInput" placeholder="Написать сообщение… (Ctrl+Enter — отправить)" maxlength="4000"></textarea>
+                    <button class="btn lib-btn" type="button" id="chatSend">Отправить</button>
+                </div>
+                <span class="admin-msg" id="chatMsg"></span>
+            </div>
+        </section>
+
+        <section class="admin-card" aria-labelledby="hPublished">
+            <h2 id="hPublished">Опубликованные новости</h2>
+            <p class="hint">Свежие сверху. Удаление сразу убирает новость с сайта.</p>
+            <div id="newsList">Загрузка…</div>
+        </section>
+
+        <section class="admin-card" id="analyticsCard" hidden aria-labelledby="hAnalytics">
+            <h2 id="hAnalytics">Аналитика посещаемости</h2>
+            <p class="hint">Просмотры страниц, посетители, источники переходов, устройства и поисковые запросы по сайту. Данные появляются после первых визитов.</p>
+            <div class="admin-actions mt-0">
+                <label class="inline-label">Период
+                    <select id="analyticsDays" class="auto-width">
+                        <option value="7">7 дней</option>
+                        <option value="30" selected>30 дней</option>
+                        <option value="90">90 дней</option>
+                        <option value="120">120 дней</option>
+                    </select>
+                </label>
+                <button class="btn lib-btn ghost" type="button" id="analyticsRefresh">Обновить</button>
+                <button class="btn lib-btn ghost" type="button" id="analyticsCsv">Экспорт CSV</button>
+                <button class="btn lib-btn ghost" type="button" id="analyticsJson">Экспорт JSON</button>
+                <button class="btn lib-btn ghost btn-danger" type="button" id="analyticsReset">Сбросить</button>
+                <span class="admin-msg" id="analyticsMsg"></span>
+            </div>
+            <div id="analyticsBody" class="mt-1"><p class="hint">Загрузка…</p></div>
+        </section>
+
+        <section class="admin-card" id="backupCard" hidden aria-labelledby="hBackup">
+            <h2 id="hBackup">Резервные копии</h2>
+            <p class="hint">Полная копия файлов сайта и данных (новости, пользователи, настройки, библиотека без файлов книг) в виде ZIP-архива. Автоматическое копирование по расписанию.</p>
+            <div class="admin-grid">
+                <label>Автоматические копии
+                    <select id="backupEnabled"><option value="1">Включены</option><option value="0">Выключены</option></select>
+                </label>
+                <label>Интервал (часов)
+                    <select id="backupEvery">
+                        <option value="6">каждые 6 часов</option>
+                        <option value="12">каждые 12 часов</option>
+                        <option value="24">раз в сутки</option>
+                        <option value="72">раз в 3 дня</option>
+                        <option value="168">раз в неделю</option>
+                    </select>
+                </label>
+                <label>Хранить последних копий
+                    <select id="backupKeep">
+                        <option value="3">3</option><option value="5">5</option><option value="10" selected>10</option><option value="20">20</option><option value="50">50</option>
+                    </select>
+                </label>
+            </div>
+            <div class="admin-actions">
+                <button class="btn lib-btn" type="button" id="backupRun">Сделать копию сейчас</button>
+                <button class="btn lib-btn ghost" type="button" id="backupSave">Сохранить настройки</button>
+                <a class="btn lib-btn ghost" href="/api/admin/backup" id="backupDownload">Скачать архив</a>
+                <span class="admin-msg" id="backupMsg"></span>
+            </div>
+            <p class="hint mt-06" id="backupInfo"></p>
+            <div id="backupList" class="mt-06">Загрузка…</div>
+        </section>
+
+        <section class="admin-card" id="kbCard" hidden aria-labelledby="hKb">
+            <h2 id="hKb">База знаний администратора</h2>
+            <p class="hint">Инструкции и памятки по работе с сайтом: как публиковать новости, работать с библиотекой, назначать модераторов и делать резервные копии.</p>
+            <div class="admin-actions mt-0">
+                <input type="text" id="kbSearch" class="kb-search" placeholder="Поиск по статьям…" aria-label="Поиск по статьям">
+                <select id="kbCat" class="kb-cat" aria-label="Категория статей"><option value="">Все категории</option></select>
+                <button class="btn lib-btn" type="button" id="kbNew">+ Статья</button>
+            </div>
+            <div id="kbEditor" class="kb-editor" hidden>
+                <div class="admin-grid">
+                    <label>Заголовок<input type="text" id="kbTitle" maxlength="200"></label>
+                    <label>Категория<input type="text" id="kbCategory" maxlength="80" placeholder="Например: Новости"></label>
+                    <label>Теги (через запятую)<input type="text" id="kbTags" maxlength="200"></label>
+                    <label>Порядок<input type="number" id="kbOrder" value="100"></label>
+                </div>
+                <label class="mt-07">Текст статьи
+                    <textarea id="kbBody" class="kb-textarea" placeholder="Текст инструкции…"></textarea>
+                </label>
+                <div class="admin-actions">
+                    <button class="btn lib-btn" type="button" id="kbSave">Сохранить</button>
+                    <button class="btn lib-btn ghost" type="button" id="kbCancel">Отмена</button>
+                    <span class="admin-msg" id="kbMsg"></span>
+                </div>
+            </div>
+            <div id="kbList" class="mt-1">Загрузка…</div>
+        </section>
+
+        <section class="admin-card" id="activityCard" hidden aria-labelledby="hActivity">
+            <h2 id="hActivity">Журнал действий</h2>
+            <p class="hint">Последние действия администраторов и модераторов: новости, пользователи, резервные копии, модерация форума.</p>
+            <div class="admin-actions mt-0">
+                <select id="activityAction" class="act-action" aria-label="Тип действия"><option value="">Все действия</option></select>
+                <input type="text" id="activitySearch" class="act-search" placeholder="Поиск по пользователю или описанию…" aria-label="Поиск по журналу действий">
+                <button class="btn lib-btn ghost" type="button" id="activityRefresh">Обновить</button>
+            </div>
+            <div id="activityList" class="mt-1">Загрузка…</div>
+        </section>
+
+        <section class="admin-card" id="notifyCard" hidden aria-labelledby="hNotify">
+            <h2 id="hNotify">Уведомления пользователям</h2>
+            <p class="hint">Отправьте уведомление всем пользователям или одному (укажите логин или ID). Оно появится у получателя в колокольчике в шапке сайта.</p>
+            <div class="admin-grid">
+                <label>Кому
+                    <select id="notifyTarget">
+                        <option value="all">Всем пользователям</option>
+                        <option value="one">Одному пользователю (ниже)</option>
+                    </select>
+                </label>
+                <label>Логин или ID пользователя
+                    <input type="text" id="notifyUserId" placeholder="например: ivanov_2026">
+                </label>
+                <label>Заголовок
+                    <input type="text" id="notifyTitle" maxlength="200">
+                </label>
+                <label>Ссылка (необязательно)
+                    <input type="text" id="notifyHref" placeholder="library.html или index.html#/news">
+                </label>
+            </div>
+            <label class="mt-07">Текст уведомления
+                <textarea id="notifyText" maxlength="1000"></textarea>
+            </label>
+            <div class="admin-actions">
+                <button class="btn lib-btn" type="button" id="notifySend">Отправить</button>
+                <span class="admin-msg" id="notifyMsg"></span>
+            </div>
+        </section>
+
+        <section class="admin-card" id="profileReportsCard" hidden aria-labelledby="hReports">
+            <h2 id="hReports">Жалобы на профили</h2>
+            <p class="hint">Жалобы пользователей друг на друга: можно отклонить или пометить как обработанную.</p>
+            <div class="tab-row mb-06">
+                <button type="button" class="btn lib-btn ghost" id="profileReportsRefresh">Обновить</button>
+                <span class="admin-msg" id="profileReportsMsg"></span>
+            </div>
+            <div id="profileReportsList"><p class="hint">Загрузка…</p></div>
+        </section>
+
+        <section class="admin-card" aria-labelledby="hOfficial">
+            <h2 id="hOfficial">Свежие новости с официального сайта</h2>
+            <p class="hint">Можно перенести заголовок и дату в форму выше и опубликовать вручную.</p>
+            <div id="officialList">Загрузка…</div>
+        </section>
+    </main>
+
+    <script src="js/site-auth.js"></script>
+    <script src="js/admin.js"></script>
+</body>
+</html>

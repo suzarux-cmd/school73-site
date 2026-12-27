@@ -1,0 +1,28 @@
+# Зависимости
+node_modules/
+
+# Логи и временные файлы
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
+
+# Локальные скриншоты и служебные артефакты
+shots/
+_redesign-work/
+
+# Персональные данные, сессии и секреты (создаются сервером при работе)
+data/credentials.txt
+data/users.json
+data/sessions.json
+data/activity-log.json
+data/chat.json
+data/notifications.json
+data/profile-reports.json
+data/vk-news-import.json
+data/analytics/
+data/books/
+data/files/
+data/uploads/
+data/backups/*.zip
+!data/backups/.gitkeep

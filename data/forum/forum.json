@@ -1,0 +1,22 @@
+{
+  "topics": [],
+  "posts": [],
+  "categories": [
+    {
+      "id": "general",
+      "title": "Общее обсуждение"
+    },
+    {
+      "id": "study",
+      "title": "Учёба и вопросы"
+    },
+    {
+      "id": "school",
+      "title": "Школьная жизнь"
+    },
+    {
+      "id": "help",
+      "title": "Помощь сайту"
+    }
+  ]
+}
