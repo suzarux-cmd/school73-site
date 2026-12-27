@@ -38,7 +38,7 @@ const seo = require('./lib/seo-api.js');
 
 const ROOT = __dirname;
 const PORT = Number(process.env.PORT) || 3000;
-const HOST = process.env.HOST || '127.0.0.1';
+const HOST = process.env.HOST || '0.0.0.0'; // слушаем все интерфейсы — сайт доступен с других устройств в сети
 const NEWS_FILE = path.join(ROOT, 'data', 'news.json');
 const VK_IMPORT_FILE = path.join(ROOT, 'data', 'vk-news-import.json');
 const OFFICIAL_CACHE_MS = 10 * 60 * 1000;
