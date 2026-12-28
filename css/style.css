@@ -7,82 +7,82 @@
 :root {
     /* Светлая тема — палитра прелоадера «лёд и сталь» (fallback-слой;
        основной слой — css/official.css, подключается последним) */
-    --bg: #e6ecf4;
-    --bg-accent-1: #b6cae4;
-    --bg-accent-2: #cddbea;
-    --bg-accent-3: #a7bfdc;
-    --surface: #f7f9fc;
-    --surface-strong: #f4f7fb;
-    --surface-solid: #f5f8fb;
-    --surface-inset: #e9eff6;
-    --nav-bg: #f3f6fa;
-    --text: #0e1a2b;
-    --text-soft: #33445c;
-    --muted: #586b84;
-    --accent: #1f4e8c;
-    --accent-dark: #163b6b;
-    --accent-soft: #dce7f5;
-    --accent-ink: #163b6b;
-    --on-accent: #f7f9fc;
-    --line: #d2dbe7;
-    --border: #d2dbe7;
-    --border-strong: #aebdce;
-    --card-border: #d2dbe7;
-    --card-border-hover: #1f4e8c;
+    --bg: #e8eaf8;
+    --bg-accent-1: #c9c4f0;
+    --bg-accent-2: #c7d6f8;
+    --bg-accent-3: #b9b4ee;
+    --surface: #f5f6fd;
+    --surface-strong: #f1f3fb;
+    --surface-solid: #f2f4fb;
+    --surface-inset: #e6e9f7;
+    --nav-bg: #f2f4fb;
+    --text: #171b3a;
+    --text-soft: #343a60;
+    --muted: #5a6187;
+    --accent: #3d47b8;
+    --accent-dark: #2b3390;
+    --accent-soft: #e1e4fa;
+    --accent-ink: #2b3390;
+    --on-accent: #f5f6fd;
+    --line: #d6daf0;
+    --border: #d6daf0;
+    --border-strong: #aeb6de;
+    --card-border: #d6daf0;
+    --card-border-hover: #3d47b8;
     --radius: 10px;
     --radius-sm: 8px;
     --shadow-sm: none;
     --shadow-md: none;
-    --shadow-lg: 0 8px 24px rgba(15, 30, 55, 0.14);
-    --badge-bg: #dce7f5;
-    --badge-fg: #163b6b;
+    --shadow-lg: 0 8px 24px rgba(12, 10, 34, 0.14);
+    --badge-bg: #e1e4fa;
+    --badge-fg: #2b3390;
 
-    --icon-a: #dce7f5;
-    --icon-b: #e1ebf7;
-    --icon-c: #e5eef9;
-    --icon-d: #d8e4f3;
-    --icon-e: #dfe9f6;
-    --icon-f: #e9f0f9;
-    --icon-stroke: #1f4e8c;
+    --icon-a: #e1e4fa;
+    --icon-b: #e4eafc;
+    --icon-c: #e6edfc;
+    --icon-d: #dfe6f9;
+    --icon-e: #e3e9fb;
+    --icon-f: #e9edfc;
+    --icon-stroke: #3d47b8;
     color-scheme: light;
 }
 
 [data-theme="dark"] {
-    --bg: #060a10;
-    --bg-accent-1: #16305a;
-    --bg-accent-2: #0f2a44;
-    --bg-accent-3: #1a3964;
-    --surface: #0e1622;
-    --surface-strong: #0e1622;
-    --surface-solid: #0e1622;
-    --surface-inset: #131e2e;
-    --nav-bg: #0b1220;
-    --text: #e7edf5;
-    --text-soft: #bcc9da;
-    --muted: #8a99ad;
-    --accent: #6fa8e6;
-    --accent-dark: #8fc0f2;
-    --accent-soft: #17283f;
-    --accent-ink: #a9cdf5;
-    --on-accent: #060a10;
-    --line: #1e2c3e;
-    --border: #1e2c3e;
-    --border-strong: #2d3f57;
-    --card-border: #1e2c3e;
-    --card-border-hover: #6fa8e6;
+    --bg: #05040d;
+    --bg-accent-1: #28186a;
+    --bg-accent-2: #101e66;
+    --bg-accent-3: #3a1560;
+    --surface: #100f22;
+    --surface-strong: #100f22;
+    --surface-solid: #100f22;
+    --surface-inset: #181736;
+    --nav-bg: #0b0a1a;
+    --text: #ecebfa;
+    --text-soft: #c4c4e6;
+    --muted: #8f90b8;
+    --accent: #9aa0ff;
+    --accent-dark: #bcc0ff;
+    --accent-soft: #201f4d;
+    --accent-ink: #c8cbff;
+    --on-accent: #05040d;
+    --line: #272650;
+    --border: #272650;
+    --border-strong: #3c3b73;
+    --card-border: #272650;
+    --card-border-hover: #9aa0ff;
     --shadow-sm: none;
     --shadow-md: none;
     --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.45);
-    --badge-bg: #17283f;
-    --badge-fg: #a9cdf5;
+    --badge-bg: #201f4d;
+    --badge-fg: #c8cbff;
 
-    --icon-a: #17283f;
-    --icon-b: #152639;
-    --icon-c: #142538;
-    --icon-d: #17283f;
-    --icon-e: #152639;
-    --icon-f: #142538;
-    --icon-stroke: #8fc0f2;
+    --icon-a: #201f4d;
+    --icon-b: #1a1b48;
+    --icon-c: #1c1c4a;
+    --icon-d: #201f4d;
+    --icon-e: #1a1b48;
+    --icon-f: #1c1c4a;
+    --icon-stroke: #bcc0ff;
     color-scheme: dark;
 }
 
@@ -2150,7 +2150,7 @@ html, body {
 .gallery-empty{color:var(--muted);font-size:.9rem}
 .gallery-hint{margin:.9rem 0 0;font-size:.8rem;color:var(--muted)}
 
-.lightbox{position:fixed;inset:0;z-index:1200;display:flex;align-items:center;justify-content:center;padding:1.5rem;background:rgba(12,16,24,.86);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);animation:lbIn .22s ease}
+.lightbox{position:fixed;inset:0;z-index:1200;display:flex;align-items:center;justify-content:center;padding:1.5rem;background:rgba(10,10,22,.86);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);animation:lbIn .22s ease}
 .lightbox[hidden]{display:none}
 @keyframes lbIn{from{opacity:0}to{opacity:1}}
 .lightbox-figure{margin:0;max-width:min(1100px,92vw);max-height:88vh;display:flex;flex-direction:column;gap:.6rem;align-items:center}

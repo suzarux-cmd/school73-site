@@ -2,7 +2,7 @@
    Запуск: node scripts/build-search-index.js */
 window.__SEARCH_INDEX = {
  "__SEARCH_INDEX__": true,
- "built": "2026-12-27T12:53:38.066Z",
+ "built": "2026-12-28T10:25:06.359Z",
  "count": 487,
  "items": [
   {

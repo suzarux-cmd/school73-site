@@ -30,8 +30,8 @@
     --mo-out: cubic-bezier(0.16, 1, 0.3, 1);
     --mo-ink: 31, 78, 140;
     --mo-ink-soft: 220, 231, 245;
-    --mo-lift-shadow: 0 14px 30px -18px rgba(10, 24, 46, 0.45), 0 3px 10px -6px rgba(10, 24, 46, 0.22);
-    --mo-pop-shadow: 0 26px 60px -24px rgba(8, 18, 36, 0.5), 0 4px 14px -6px rgba(8, 18, 36, 0.24);
+    --mo-lift-shadow: 0 14px 30px -18px rgba(12, 10, 40, 0.45), 0 3px 10px -6px rgba(12, 10, 40, 0.22);
+    --mo-pop-shadow: 0 26px 60px -24px rgba(10, 8, 34, 0.5), 0 4px 14px -6px rgba(10, 8, 34, 0.24);
     --mo-card-bg: color-mix(in srgb, var(--surface) 88%, transparent);
     --mo-card-bg-hover: color-mix(in srgb, var(--surface-inset) 92%, transparent);
     --mo-header-bg: color-mix(in srgb, var(--official-header-bg) 84%, transparent);
@@ -69,7 +69,7 @@ html[data-theme="dark"] {
     background-image: none !important;
     -webkit-backdrop-filter: blur(16px) saturate(1.25) !important;
     backdrop-filter: blur(16px) saturate(1.25) !important;
-    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.45) inset, 0 18px 40px -30px rgba(10, 24, 46, 0.4) !important;
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.45) inset, 0 18px 40px -30px rgba(12, 10, 40, 0.4) !important;
     transition: border-color 0.3s ease, box-shadow 0.6s var(--mo-spring-soft), background-color 0.35s ease !important;
 }
 

@@ -60,7 +60,7 @@
 #siteNav .logo-mark {
     width: 32px;
     height: 32px;
-    filter: drop-shadow(0 3px 6px rgba(40, 60, 90, 0.22));
+    filter: drop-shadow(0 3px 6px rgba(20, 18, 56, 0.22));
 }
 #siteNav .logo-text b {
     font-size: 0.9rem;
@@ -117,7 +117,7 @@
     border-radius: 2px;
     background: var(--accent);
 }
-[data-theme="dark"] #siteNav .nav-links a:hover { background: rgba(111, 168, 230, 0.16); }
+[data-theme="dark"] #siteNav .nav-links a:hover { background: rgba(154, 160, 255, 0.16); }
 
 /* инструменты справа */
 #siteNav .nav-tools {
@@ -301,7 +301,7 @@
     }
     [data-theme="dark"] #siteNav .nav-links a:hover,
     [data-theme="dark"] #siteNav .nav-links a.active {
-        background: rgba(111, 168, 230, 0.16);
+        background: rgba(154, 160, 255, 0.16);
     }
     #siteNav .nav-container { position: relative; }
     #siteNav .nav-links {
@@ -431,12 +431,12 @@
 .site-search-backdrop {
     position: absolute;
     inset: 0;
-    background: rgba(18, 24, 36, 0.42);
+    background: rgba(8, 8, 26, 0.42);
     -webkit-backdrop-filter: blur(7px);
     backdrop-filter: blur(7px);
 }
 [data-theme="dark"] .site-search-backdrop {
-    background: rgba(4, 7, 12, 0.62);
+    background: rgba(4, 4, 10, 0.62);
 }
 .site-search-card {
     position: relative;
@@ -618,7 +618,7 @@
 [data-theme="dark"] .site-search-item:hover,
 [data-theme="dark"] .site-search-item:focus-visible,
 [data-theme="dark"] .site-search-item.is-active {
-    background: rgba(111, 168, 230, 0.16);
+    background: rgba(154, 160, 255, 0.16);
 }
 .site-search-item-ico {
     flex: none;
@@ -688,14 +688,14 @@
 .site-search mark.ss-mark {
     padding: 0 0.12em;
     border-radius: 4px;
-    background: rgba(232, 190, 86, 0.42);
+    background: rgba(111, 216, 255, 0.42);
     color: inherit;
     font-weight: 700;
     font-style: normal;
 }
 [data-theme="dark"] .site-search mark.ss-mark {
-    background: rgba(111, 168, 230, 0.32);
-    color: #e7f0fb;
+    background: rgba(154, 160, 255, 0.32);
+    color: #e6e8ff;
 }
 .site-search-empty {
     padding: 1.3rem 0.65rem 1.4rem;

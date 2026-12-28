@@ -27,6 +27,13 @@
     <link rel="apple-touch-icon" href="assets/img/logo.png">
 </head>
 <body>
+    <!-- background video:start -->
+    <div class="bg-video" aria-hidden="true">
+        <video class="bg-video-el" muted loop playsinline autoplay preload="auto" tabindex="-1" disablepictureinpicture disableremoteplayback poster="assets/img/bg-light-poster.jpg">
+            <source src="assets/video/light-bg.mp4" type="video/mp4">
+        </video>
+    </div>
+    <!-- background video:end -->
     <!-- preloader:start -->
     <div class="preloader" id="preloader" role="status" aria-live="polite" aria-label="Загрузка страницы">
         <div class="preloader-stage" aria-hidden="true">
@@ -88,10 +95,11 @@
     </div>
     <script src="js/preloader.js"></script>
     <!-- preloader:end -->
+    <script src="js/bg-video.js" defer></script>
 <!-- nav:start -->
     <nav id="siteNav" aria-label="Основная навигация">
         <div class="nav-container">
-            <a href="index.html#/home" class="logo" aria-label="МБОУ «Школа №73» — на главную"><svg class="logo-mark" width="34" height="34" viewBox="0 0 40 40" fill="none" aria-hidden="true"><rect x="2" y="2" width="36" height="36" rx="10" fill="#1f4e8c"/><ellipse cx="20" cy="11.6" rx="11.5" ry="4.4" transform="rotate(-16 20 11.6)" stroke="#ffffff" stroke-opacity=".6" stroke-width="1.05"/><circle cx="30.9" cy="8.5" r="1.7" fill="#ffffff"/><circle cx="9.2" cy="14.6" r="1.05" fill="#ffffff" fill-opacity=".85"/><text x="20" y="29.4" text-anchor="middle" font-family="Onest, 'Segoe UI', Arial, sans-serif" font-weight="700" font-size="16.5" letter-spacing="-0.5" fill="#ffffff">73</text></svg><span class="logo-text"><b>Школа 73</b><i>г.о. Самара</i></span></a>
+            <a href="index.html#/home" class="logo" aria-label="МБОУ «Школа №73» — на главную"><svg class="logo-mark" width="34" height="34" viewBox="0 0 40 40" fill="none" aria-hidden="true"><rect x="2" y="2" width="36" height="36" rx="10" fill="#3d47b8"/><ellipse cx="20" cy="11.6" rx="11.5" ry="4.4" transform="rotate(-16 20 11.6)" stroke="#ffffff" stroke-opacity=".6" stroke-width="1.05"/><circle cx="30.9" cy="8.5" r="1.7" fill="#ffffff"/><circle cx="9.2" cy="14.6" r="1.05" fill="#ffffff" fill-opacity=".85"/><text x="20" y="29.4" text-anchor="middle" font-family="Onest, 'Segoe UI', Arial, sans-serif" font-weight="700" font-size="16.5" letter-spacing="-0.5" fill="#ffffff">73</text></svg><span class="logo-text"><b>Школа 73</b><i>г.о. Самара</i></span></a>
             <ul class="nav-links" id="navLinks">
                 <li><a href="index.html#/home">Главная</a></li>
                 <li><a href="index.html#/about">О школе</a></li>
@@ -157,7 +165,7 @@
         <div class="footer-inner">
             <div class="footer-col">
                 <div class="footer-brand">
-                    <svg class="logo-mark footer-mark" width="30" height="30" viewBox="0 0 40 40" fill="none" aria-hidden="true"><rect x="2" y="2" width="36" height="36" rx="10" fill="#1f4e8c"/><ellipse cx="20" cy="11.6" rx="11.5" ry="4.4" transform="rotate(-16 20 11.6)" stroke="#ffffff" stroke-opacity=".6" stroke-width="1.05"/><circle cx="30.9" cy="8.5" r="1.7" fill="#ffffff"/><circle cx="9.2" cy="14.6" r="1.05" fill="#ffffff" fill-opacity=".85"/><text x="20" y="29.4" text-anchor="middle" font-family="Onest, 'Segoe UI', Arial, sans-serif" font-weight="700" font-size="16.5" letter-spacing="-0.5" fill="#ffffff">73</text></svg>
+                    <svg class="logo-mark footer-mark" width="30" height="30" viewBox="0 0 40 40" fill="none" aria-hidden="true"><rect x="2" y="2" width="36" height="36" rx="10" fill="#3d47b8"/><ellipse cx="20" cy="11.6" rx="11.5" ry="4.4" transform="rotate(-16 20 11.6)" stroke="#ffffff" stroke-opacity=".6" stroke-width="1.05"/><circle cx="30.9" cy="8.5" r="1.7" fill="#ffffff"/><circle cx="9.2" cy="14.6" r="1.05" fill="#ffffff" fill-opacity=".85"/><text x="20" y="29.4" text-anchor="middle" font-family="Onest, 'Segoe UI', Arial, sans-serif" font-weight="700" font-size="16.5" letter-spacing="-0.5" fill="#ffffff">73</text></svg>
                     <strong>МБОУ «Школа №73»<br>г.о. Самара</strong>
                 </div>
                 <p>443105, г.о. Самара, ул. Майская, д. 47</p>
