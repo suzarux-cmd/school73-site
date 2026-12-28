@@ -1,34 +1,34 @@
 /* ============================================================
    Онлайн-библиотека: стили страницы library.html
    Строгий официальный стиль: светлые панели, тонкие рамки, радиус 10px,
-   глубокий синий акцент #7f55c4, без «стекла», градиентов и анимаций.
+   глубокий синий акцент #666666, без «стекла», градиентов и анимаций.
    Токены берутся из css/official.css (fallback-значения — палитра прелоадера).
    ============================================================ */
 
 #libraryPage,
 #forumPage {
-  --lib-bg: var(--bg, #efe7f7);
-  --lib-surface: var(--surface, #fbf7fe);
-  --lib-surface-2: var(--surface-inset, #f1e8f9);
-  --lib-text: var(--text, #2a2142);
-  --lib-text-soft: var(--text-soft, #4a3d66);
-  --lib-muted: var(--muted, #6f6190);
-  --lib-accent: var(--accent, #7f55c4);
-  --lib-accent-dark: var(--accent-dark, #5c389e);
-  --lib-accent-soft: var(--accent-soft, #ede1fb);
-  --lib-accent-ink: var(--accent-ink, #5c389e);
-  --lib-on-accent: var(--on-accent, #fbf7fe);
-  --lib-line: var(--line, #e2d3f1);
-  --lib-line-strong: var(--border-strong, #c9b3e4);
-  --lib-heading: var(--official-header-blue, #5c389e);
-  --lib-danger: #5c389e;
+  --lib-bg: var(--bg, #eaeaea);
+  --lib-surface: var(--surface, #f6f6f6);
+  --lib-surface-2: var(--surface-inset, #ebebeb);
+  --lib-text: var(--text, #252525);
+  --lib-text-soft: var(--text-soft, #434343);
+  --lib-muted: var(--muted, #676767);
+  --lib-accent: var(--accent, #666666);
+  --lib-accent-dark: var(--accent-dark, #474747);
+  --lib-accent-soft: var(--accent-soft, #e5e5e5);
+  --lib-accent-ink: var(--accent-ink, #474747);
+  --lib-on-accent: var(--on-accent, #f6f6f6);
+  --lib-line: var(--line, #d8d8d8);
+  --lib-line-strong: var(--border-strong, #bbbbbb);
+  --lib-heading: var(--official-header-blue, #474747);
+  --lib-danger: #474747;
   --lib-radius: 4px;
 }
 
 html[data-theme="dark"] #libraryPage,
 html[data-theme="dark"] #forumPage {
-  --lib-danger: #dcc6fb;
-  --lib-heading: var(--text, #f3eefc);
+  --lib-danger: #cfcfcf;
+  --lib-heading: var(--text, #f0f0f0);
 }
 
 /* official.css задаёт .glass белый фон с !important и без тёмного варианта —
@@ -145,7 +145,7 @@ html[data-theme="dark"] #forumPage .glass.lg-panel {
   font-size: .68rem; font-weight: 600;
   padding: .16rem .5rem;
   border-radius: 8px;
-  border: 1px solid #e4d3f2;
+  border: 1px solid #d9d9d9;
   background: var(--lib-accent-soft);
   color: var(--lib-accent-ink);
   font-family: var(--font-head, 'Onest', system-ui, sans-serif);
@@ -153,8 +153,8 @@ html[data-theme="dark"] #forumPage .glass.lg-panel {
   line-height: 1.4;
 }
 .lib-badge.ext { background: var(--lib-surface-2); color: var(--lib-text-soft); border-color: var(--lib-line); }
-.lib-badge.upload { background: var(--lib-accent-soft); color: var(--lib-accent-ink); border-color: #e4d3f2; }
-html[data-theme="dark"] .lib-badge { border-color: #4a3d66; }
+.lib-badge.upload { background: var(--lib-accent-soft); color: var(--lib-accent-ink); border-color: #d9d9d9; }
+html[data-theme="dark"] .lib-badge { border-color: #434343; }
 html[data-theme="dark"] .lib-badge.ext { border-color: var(--lib-line); }
 
 /* ---------- Каталог ---------- */
@@ -168,8 +168,8 @@ html[data-theme="dark"] .lib-badge.ext { border-color: var(--lib-line); }
   border: 1px solid var(--lib-line);
   text-align: left;
 }
-.lib-card:hover { border-color: var(--lib-accent); background: #f7eefe; }
-html[data-theme="dark"] .lib-card:hover { background: #2d2648; }
+.lib-card:hover { border-color: var(--lib-accent); background: #f1f1f1; }
+html[data-theme="dark"] .lib-card:hover { background: #2a2a2a; }
 
 .lib-cover {
   height: 92px;
@@ -177,27 +177,27 @@ html[data-theme="dark"] .lib-card:hover { background: #2d2648; }
   display: grid; place-items: center;
   font-family: var(--font-head, 'Onest', system-ui, sans-serif);
   font-size: 1.6rem; font-weight: 800;
-  color: #fff;
-  background: #7f55c4;
+  color: #f6f6f6;
+  background: #666666;
   position: relative; overflow: hidden;
 }
 .lib-cover::after {
   content: '';
   position: absolute; left: 0; top: 0; bottom: 0;
   width: 6px;
-  background: rgba(255, 255, 255, .22);
+  background: rgba(246,246,246, .22);
 }
-.lib-cover.tone-2 { background: #9a7bd6; }
-.lib-cover.tone-3 { background: #a184d8; }
-.lib-cover.tone-4 { background: #8d7bb8; }
-.lib-cover.tone-5 { background: #5c389e; }
-.lib-cover.tone-6 { background: #7a9bd8; }
-html[data-theme="dark"] .lib-cover { background: #9a7bd6; }
-html[data-theme="dark"] .lib-cover.tone-2 { background: #b08fdc; }
-html[data-theme="dark"] .lib-cover.tone-3 { background: #a184d8; }
-html[data-theme="dark"] .lib-cover.tone-4 { background: #8d7bb8; }
-html[data-theme="dark"] .lib-cover.tone-5 { background: #7f55c4; }
-html[data-theme="dark"] .lib-cover.tone-6 { background: #7a9bd8; }
+.lib-cover.tone-2 { background: #888888; }
+.lib-cover.tone-3 { background: #909090; }
+.lib-cover.tone-4 { background: #838383; }
+.lib-cover.tone-5 { background: #474747; }
+.lib-cover.tone-6 { background: #989898; }
+html[data-theme="dark"] .lib-cover { background: #888888; }
+html[data-theme="dark"] .lib-cover.tone-2 { background: #9c9c9c; }
+html[data-theme="dark"] .lib-cover.tone-3 { background: #909090; }
+html[data-theme="dark"] .lib-cover.tone-4 { background: #838383; }
+html[data-theme="dark"] .lib-cover.tone-5 { background: #666666; }
+html[data-theme="dark"] .lib-cover.tone-6 { background: #989898; }
 
 .lib-title { font-size: .95rem; font-weight: 700; line-height: 1.3; margin: 0; color: var(--lib-text); }
 .lib-author { font-size: .78rem; color: var(--lib-muted); margin: 0; }
@@ -327,7 +327,7 @@ html[data-theme="dark"] .lib-cover.tone-6 { background: #7a9bd8; }
 .reader {
   position: fixed; inset: 0; z-index: 1600;
   display: none;
-  background: rgba(42, 31, 74, .66);
+  background: rgba(36,36,36, .66);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
@@ -344,7 +344,7 @@ html[data-theme="dark"] .lib-cover.tone-6 { background: #7a9bd8; }
   background: var(--lib-surface);
   border: 1px solid var(--lib-line);
   border-radius: var(--lib-radius);
-  box-shadow: 0 14px 40px rgba(60, 40, 96, .28);
+  box-shadow: 0 14px 40px rgba(48,48,48, .28);
   display: flex; flex-direction: column;
   overflow: hidden;
 }
@@ -383,16 +383,16 @@ html[data-theme="dark"] .lib-cover.tone-6 { background: #7a9bd8; }
   color: var(--lib-text);
   white-space: pre-wrap;
   outline: none;
-  background: #fcf8ff;
+  background: #f6f6f6;
 }
 .reader-text.font-serif { font-family: Georgia, 'Times New Roman', serif; }
 .reader-text.font-sans { font-family: var(--font-body, 'Onest', system-ui, sans-serif); }
 .reader-text.font-mono { font-family: 'JetBrains Mono', Consolas, 'Courier New', monospace; }
-.reader-text[data-theme="light"] { background: #fcf8ff; color: #2a2142; }
-.reader-text[data-theme="sepia"] { background: #f0e4f8; color: #3d2b5c; }
-.reader-text[data-theme="dark"] { background: #151129; color: #efe9fb; }
+.reader-text[data-theme="light"] { background: #f6f6f6; color: #252525; }
+.reader-text[data-theme="sepia"] { background: #e8e8e8; color: #323232; }
+.reader-text[data-theme="dark"] { background: #141414; color: #ececec; }
 .reader-text[hidden] { display: none; }
-.reader-text[data-theme]::selection { background: #dccaf7; color: #3a274d; }
+.reader-text[data-theme]::selection { background: #d1d1d1; color: #2e2e2e; }
 .reader-text mark.hl { border-radius: 2px; padding: 0 1px; color: inherit; }
 
 .reader-side {
@@ -500,7 +500,7 @@ html[data-theme="dark"] .lib-cover.tone-6 { background: #7a9bd8; }
   color: var(--lib-text);
 }
 .hl-item:hover { border-color: var(--lib-accent); background: var(--lib-accent-soft); }
-.hl-item .swatch { width: 12px; height: 12px; border-radius: 2px; flex: 0 0 auto; margin-top: .2rem; border: 1px solid rgba(0, 0, 0, .12); }
+.hl-item .swatch { width: 12px; height: 12px; border-radius: 2px; flex: 0 0 auto; margin-top: .2rem; border: 1px solid rgba(10,10,10, .12); }
 .hl-item q { color: var(--lib-text-soft); }
 .hl-item-text { flex: 1; min-width: 0; }
 .hl-item-text q { color: var(--lib-text-soft); overflow-wrap: anywhere; }
@@ -512,8 +512,8 @@ html[data-theme="dark"] .lib-cover.tone-6 { background: #7a9bd8; }
   background: var(--lib-surface-2);
 }
 .reader-embed.is-on { display: flex; }
-.reader-embed iframe { flex: 1; width: 100%; min-height: 70vh; border: 0; display: block; background: #fcf8ff; }
-.reader-embed-img { display: block; max-width: 100%; height: auto; margin: 0 auto; background: #fcf8ff; }
+.reader-embed iframe { flex: 1; width: 100%; min-height: 70vh; border: 0; display: block; background: #f6f6f6; }
+.reader-embed-img { display: block; max-width: 100%; height: auto; margin: 0 auto; background: #f6f6f6; }
 .reader-embed .lib-note { padding: 1rem; margin: 0; font-size: .82rem; }
 
 /* «Читать далее» — постраничная загрузка длинных книг */

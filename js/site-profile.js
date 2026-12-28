@@ -11,7 +11,7 @@
   var $$ = function (s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); };
   var esc = function (s) { return A.escHtml(s == null ? '' : s); };
 
-  var COLORS = ['#7f55c4', '#a184d8', '#9a7bd6', '#5c389e', '#b08fdc', '#8f78cf', '#9aa8e6', '#4a3a6e'];
+  var COLORS = ['#666666', '#909090', '#888888', '#474747', '#9c9c9c', '#838383', '#aaaaaa', '#414141'];
   var state = { profile: null, isMe: false, modal: null, statusTimer: null };
   var MAX_AVATAR = 220 * 1024;
 

@@ -19,13 +19,13 @@
   var state = {
     books: [], filter: 'all', query: '',
     reader: { bookId: null, text: '', from: 0, total: 0, hasMore: false, loading: false,
-      notes: [], highlights: [], settings: null, sideTab: 'notes', hlColor: '#e4d4fb',
+      notes: [], highlights: [], settings: null, sideTab: 'notes', hlColor: '#dadada',
       view: 'text', book: null, fileUrl: '' },
     inited: false, settingsMemory: null
   };
 
   var CHUNK_LEN = 40000;
-  var HL_COLORS = ['#e4d4fb', '#dccaf7', '#e3d9fb', '#f3daf0', '#ddd5fb'];
+  var HL_COLORS = ['#dadada', '#d1d1d1', '#dedede', '#e1e1e1', '#d9d9d9'];
   var HL_DEFAULT = HL_COLORS[0];
 
   /* ---------------- API ---------------- */
@@ -320,7 +320,7 @@
 
   function applySettings() {
     var u = A.user();
-    var defaults = { fontSize: 18, lineHeight: 1.7, font: 'serif', theme: 'light', accent: '#7f55c4', highlight: HL_DEFAULT };
+    var defaults = { fontSize: 18, lineHeight: 1.7, font: 'serif', theme: 'light', accent: '#666666', highlight: HL_DEFAULT };
     var s = (u ? ((state.reader.settings && state.reader.settings) || defaults) : (state.settingsMemory || (state.reader.settings && state.reader.settings) || defaults));
     var textEl = $('#readerText');
     if (!textEl) return;
@@ -340,7 +340,7 @@
   }
 
   function saveSettings(patch) {
-    var cur = Object.assign({}, { fontSize: 18, lineHeight: 1.7, font: 'serif', theme: 'light', accent: '#7f55c4', highlight: HL_DEFAULT }, state.settingsMemory || {}, state.reader.settings || {});
+    var cur = Object.assign({}, { fontSize: 18, lineHeight: 1.7, font: 'serif', theme: 'light', accent: '#666666', highlight: HL_DEFAULT }, state.settingsMemory || {}, state.reader.settings || {});
     Object.assign(cur, patch);
     state.settingsMemory = cur;
     state.reader.settings = cur;

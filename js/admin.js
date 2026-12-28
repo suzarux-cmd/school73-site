@@ -19,7 +19,7 @@
         if (u) {
           $('#whoBox').innerHTML = A.avatarHtml(u) + '<b>' + esc(u.name) + '</b> ' + (u.isAdmin ? '<span class="badge">администратор</span>' : '');
         }
-        ['#analyticsCard', '#backupCard', '#kbCard', '#activityCard', '#notifyCard'].forEach(function (sel) {
+        ['#analyticsCard', '#b0b0b0kupCard', '#kbCard', '#activityCard', '#notifyCard'].forEach(function (sel) {
           var el = $(sel);
           if (el) el.hidden = !(u && u.isAdmin);
         });
@@ -362,13 +362,13 @@
       }
       function loadBackups() {
         if (!A.user() || !A.user().isAdmin) return;
-        var box = $('#backupList');
+        var box = $('#b0b0b0kupList');
         if (!box) return;
         api('GET', '/api/admin/backup/list').then(function (d) {
-          var box2 = $('#backupList');
+          var box2 = $('#b0b0b0kupList');
           if (!box2) return;
           var items = d.items || d.backups || d.files || [];
-          var info = $('#backupInfo');
+          var info = $('#b0b0b0kupInfo');
           if (info) {
             var st = d.settings || {};
             info.textContent = 'Автокопии: ' + (st.enabled ? 'включены' : 'выключены') + ', каждые ' + (st.everyHours || 24) + ' ч, хранить ' + (st.keep || 10) + ' шт. ' +
@@ -376,12 +376,12 @@
           }
           api('GET', '/api/admin/backup/info').then(function (inf) {
             var st = inf.settings || {};
-            var el = $('#backupInfo');
+            var el = $('#b0b0b0kupInfo');
             if (el) el.textContent = 'Автокопии: ' + (st.enabled ? 'включены' : 'выключены') + ', каждые ' + (st.everyHours || 24) + ' ч, хранить ' + (st.keep || 10) + ' шт. ' +
               (st.lastRun ? ' Последняя: ' + fmtDate(st.lastRun) : '');
-            var en = $('#backupEnabled'); if (en) en.value = st.enabled ? '1' : '0';
-            var ev = $('#backupEvery'); if (ev) ev.value = String(st.everyHours || 24);
-            var kp = $('#backupKeep'); if (kp) kp.value = String(st.keep || 10);
+            var en = $('#b0b0b0kupEnabled'); if (en) en.value = st.enabled ? '1' : '0';
+            var ev = $('#b0b0b0kupEvery'); if (ev) ev.value = String(st.everyHours || 24);
+            var kp = $('#b0b0b0kupKeep'); if (kp) kp.value = String(st.keep || 10);
           }).catch(function () {});
           if (!items.length) { box2.innerHTML = '<p class="hint">Резервных копий пока нет — нажмите «Сделать копию сейчас».</p>'; return; }
           box2.innerHTML = items.map(function (b, i) {
@@ -396,24 +396,24 @@
         }).catch(function (e) { box.innerHTML = '<p class="admin-msg bad">' + esc(e.message) + '</p>'; });
       }
       (function bindBackups() {
-        var run = $('#backupRun'); if (run) run.addEventListener('click', function () {
-          say($('#backupMsg'), 'Создаём копию…', true);
+        var run = $('#b0b0b0kupRun'); if (run) run.addEventListener('click', function () {
+          say($('#b0b0b0kupMsg'), 'Создаём копию…', true);
           api('POST', '/api/admin/backup/run', {}).then(function (d) {
-            say($('#backupMsg'), 'Копия создана: ' + (d.name || d.file || 'Готово'), true);
+            say($('#b0b0b0kupMsg'), 'Копия создана: ' + (d.name || d.file || 'Готово'), true);
             loadBackups();
-          }).catch(function (e) { say($('#backupMsg'), e.message, false); });
+          }).catch(function (e) { say($('#b0b0b0kupMsg'), e.message, false); });
         });
-        var sv = $('#backupSave'); if (sv) sv.addEventListener('click', function () {
+        var sv = $('#b0b0b0kupSave'); if (sv) sv.addEventListener('click', function () {
           api('POST', '/api/admin/backup/auto', {
-            enabled: $('#backupEnabled').value === '1',
-            everyHours: Number($('#backupEvery').value),
-            keep: Number($('#backupKeep').value)
-          }).then(function () { say($('#backupMsg'), 'Настройки сохранены', true); loadBackups(); })
-            .catch(function (e) { say($('#backupMsg'), e.message, false); });
+            enabled: $('#b0b0b0kupEnabled').value === '1',
+            everyHours: Number($('#b0b0b0kupEvery').value),
+            keep: Number($('#b0b0b0kupKeep').value)
+          }).then(function () { say($('#b0b0b0kupMsg'), 'Настройки сохранены', true); loadBackups(); })
+            .catch(function (e) { say($('#b0b0b0kupMsg'), e.message, false); });
         });
         /* Удаление резервной копии: DELETE /api/admin/backup/:file (lib/backup-api.js).
-           Список перерисовывается заново, поэтому обработчик делегирован на #backupList. */
-        var list = $('#backupList');
+           Список перерисовывается заново, поэтому обработчик делегирован на #b0b0b0kupList. */
+        var list = $('#b0b0b0kupList');
         if (list) list.addEventListener('click', function (e) {
           var btn = e.target.closest && e.target.closest('[data-backup-del]');
           if (!btn || btn.disabled) return;
@@ -421,13 +421,13 @@
           if (!file) return;
           if (!confirm('Удалить резервную копию ' + file + '? Восстановить её будет нельзя.')) return;
           btn.disabled = true;
-          say($('#backupMsg'), 'Удаляем копию…', true);
+          say($('#b0b0b0kupMsg'), 'Удаляем копию…', true);
           api('DELETE', '/api/admin/backup/' + encodeURIComponent(file)).then(function () {
-            say($('#backupMsg'), 'Копия удалена: ' + file, true);
+            say($('#b0b0b0kupMsg'), 'Копия удалена: ' + file, true);
             loadBackups();
           }).catch(function (er) {
             btn.disabled = false;
-            say($('#backupMsg'), er.message || 'Не удалось удалить копию', false);
+            say($('#b0b0b0kupMsg'), er.message || 'Не удалось удалить копию', false);
           });
         });
       })();

@@ -34,13 +34,13 @@
     position: absolute;
     inset: 0;
     border-radius: inherit;
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0) 55%);
+    background: linear-gradient(180deg, rgba(246,246,246, 0.28), rgba(246,246,246, 0) 55%);
     opacity: 0.55;
     pointer-events: none;
 }
 
 [data-theme="dark"] #siteNav .nav-container::before {
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0) 60%);
+    background: linear-gradient(180deg, rgba(246,246,246, 0.09), rgba(246,246,246, 0) 60%);
     opacity: 0.7;
 }
 
@@ -60,7 +60,7 @@
 #siteNav .logo-mark {
     width: 32px;
     height: 32px;
-    filter: drop-shadow(0 3px 6px rgba(39, 31, 74, 0.22));
+    filter: drop-shadow(0 3px 6px rgba(36,36,36, 0.22));
 }
 #siteNav .logo-text b {
     font-size: 0.9rem;
@@ -117,7 +117,7 @@
     border-radius: 2px;
     background: var(--accent);
 }
-[data-theme="dark"] #siteNav .nav-links a:hover { background: rgba(196, 168, 245, 0.16); }
+[data-theme="dark"] #siteNav .nav-links a:hover { background: rgba(180,180,180, 0.16); }
 
 /* инструменты справа */
 #siteNav .nav-tools {
@@ -301,7 +301,7 @@
     }
     [data-theme="dark"] #siteNav .nav-links a:hover,
     [data-theme="dark"] #siteNav .nav-links a.active {
-        background: rgba(196, 168, 245, 0.16);
+        background: rgba(180,180,180, 0.16);
     }
     #siteNav .nav-container { position: relative; }
     #siteNav .nav-links {
@@ -431,12 +431,12 @@
 .site-search-backdrop {
     position: absolute;
     inset: 0;
-    background: rgba(42, 31, 74, 0.42);
+    background: rgba(36,36,36, 0.42);
     -webkit-backdrop-filter: blur(7px);
     backdrop-filter: blur(7px);
 }
 [data-theme="dark"] .site-search-backdrop {
-    background: rgba(23, 19, 42, 0.62);
+    background: rgba(22,22,22, 0.62);
 }
 .site-search-card {
     position: relative;
@@ -524,7 +524,7 @@
 }
 .site-search-close:hover {
     background: var(--accent);
-    color: #fff;
+    color: #f6f6f6;
 }
 .site-search-body {
     flex: 1 1 auto;
@@ -618,7 +618,7 @@
 [data-theme="dark"] .site-search-item:hover,
 [data-theme="dark"] .site-search-item:focus-visible,
 [data-theme="dark"] .site-search-item.is-active {
-    background: rgba(196, 168, 245, 0.16);
+    background: rgba(180,180,180, 0.16);
 }
 .site-search-item-ico {
     flex: none;
@@ -688,14 +688,14 @@
 .site-search mark.ss-mark {
     padding: 0 0.12em;
     border-radius: 4px;
-    background: rgba(240, 190, 225, 0.42);
+    background: rgba(203,203,203, 0.42);
     color: inherit;
     font-weight: 700;
     font-style: normal;
 }
 [data-theme="dark"] .site-search mark.ss-mark {
-    background: rgba(196, 168, 245, 0.32);
-    color: #f1e4ff;
+    background: rgba(180,180,180, 0.32);
+    color: #e9e9e9;
 }
 .site-search-empty {
     padding: 1.3rem 0.65rem 1.4rem;

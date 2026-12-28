@@ -2,62 +2,62 @@
    css/admin.css — строгий официальный стиль панели управления (admin.html)
    Подключается ПОСЛЕ style.css / extras.css / library.css и ПЕРЕД official.css.
    Самодостаточен: собственные переменные --adm-* с официальной палитрой.
-   Светлая тема: bg #efe7f7, surface #fbf7fe, text #2a2142, muted #6f6190,
-                 accent #7f55c4, accent-dark #5c389e, accent-soft #ede1fb, line #e2d3f1.
-   Тёмная тема (html[data-theme="dark"]): bg #17132a, surface #221c38, text #f3eefc,
-                 muted #ada3c9, accent #c4a8f5, accent-soft #3a2d5c, line #3c3159.
+   Светлая тема: bg #eaeaea, surface #f6f6f6, text #252525, muted #676767,
+                 accent #666666, accent-dark #474747, accent-soft #e5e5e5, line #d8d8d8.
+   Тёмная тема (html[data-theme="dark"]): bg #161616, surface #1f1f1f, text #f0f0f0,
+                 muted #a8a8a8, accent #b4b4b4, accent-soft #333333, line #363636.
    Без стекла, размытий и градиентов; палитра прелоадера; шрифт Onest.
    ========================================================================== */
 
 :root {
-  --adm-bg: #efe7f7;
-  --adm-surface: #fbf7fe;
-  --adm-surface-2: #f1e8f9;
-  --adm-text: #2a2142;
-  --adm-text-soft: #4a3d66;
-  --adm-muted: #6f6190;
-  --adm-accent: #7f55c4;
-  --adm-accent-dark: #5c389e;
-  --adm-accent-soft: #ede1fb;
-  --adm-line: #e2d3f1;
-  --adm-line-strong: #c9b3e4;
-  --adm-focus: rgba(127, 85, 196, 0.18);
-  --adm-ok: #5c389e;
-  --adm-ok-soft: #ede1fb;
-  --adm-danger: #5c389e;
-  --adm-danger-soft: #f6e3fb;
-  --adm-topbar: #5c389e;
-  --adm-topbar-line: #120e24;
-  --adm-btn-bg: #7f55c4;
-  --adm-btn-bg-hover: #5c389e;
-  --adm-btn-fg: #ffffff;
-  --adm-shadow: 0 1px 2px rgba(74, 52, 116, 0.06);
+  --adm-bg: #eaeaea;
+  --adm-surface: #f6f6f6;
+  --adm-surface-2: #ebebeb;
+  --adm-text: #252525;
+  --adm-text-soft: #434343;
+  --adm-muted: #676767;
+  --adm-accent: #666666;
+  --adm-accent-dark: #474747;
+  --adm-accent-soft: #e5e5e5;
+  --adm-line: #d8d8d8;
+  --adm-line-strong: #bbbbbb;
+  --adm-focus: rgba(102,102,102, 0.18);
+  --adm-ok: #474747;
+  --adm-ok-soft: #e5e5e5;
+  --adm-danger: #474747;
+  --adm-danger-soft: #e9e9e9;
+  --adm-topbar: #474747;
+  --adm-topbar-line: #101010;
+  --adm-btn-bg: #666666;
+  --adm-btn-bg-hover: #474747;
+  --adm-btn-fg: #f6f6f6;
+  --adm-shadow: 0 1px 2px rgba(61,61,61, 0.06);
   --adm-radius: var(--radius, 10px);
   --adm-font: 'Onest', 'Segoe UI', system-ui, -apple-system, sans-serif;
 }
 
 html[data-theme="dark"] {
-  --adm-bg: #17132a;
-  --adm-surface: #221c38;
-  --adm-surface-2: #2d2648;
-  --adm-text: #f3eefc;
-  --adm-text-soft: #d5cde9;
-  --adm-muted: #ada3c9;
-  --adm-accent: #c4a8f5;
-  --adm-accent-dark: #dcc6fb;
-  --adm-accent-soft: #3a2d5c;
-  --adm-line: #3c3159;
-  --adm-line-strong: #57487c;
-  --adm-focus: rgba(196, 168, 245, 0.28);
-  --adm-ok: #ead9ff;
-  --adm-ok-soft: #3a2d5c;
-  --adm-danger: #dcc6fb;
-  --adm-danger-soft: #3a2d5c;
-  --adm-topbar: #1c1732;
-  --adm-topbar-line: #120e24;
-  --adm-btn-bg: #c4a8f5;
-  --adm-btn-bg-hover: #dcc6fb;
-  --adm-btn-fg: #17132a;
+  --adm-bg: #161616;
+  --adm-surface: #1f1f1f;
+  --adm-surface-2: #2a2a2a;
+  --adm-text: #f0f0f0;
+  --adm-text-soft: #d1d1d1;
+  --adm-muted: #a8a8a8;
+  --adm-accent: #b4b4b4;
+  --adm-accent-dark: #cfcfcf;
+  --adm-accent-soft: #333333;
+  --adm-line: #363636;
+  --adm-line-strong: #4f4f4f;
+  --adm-focus: rgba(180,180,180, 0.28);
+  --adm-ok: #dfdfdf;
+  --adm-ok-soft: #333333;
+  --adm-danger: #cfcfcf;
+  --adm-danger-soft: #333333;
+  --adm-topbar: #1a1a1a;
+  --adm-topbar-line: #101010;
+  --adm-btn-bg: #b4b4b4;
+  --adm-btn-bg-hover: #cfcfcf;
+  --adm-btn-fg: #161616;
   --adm-shadow: none;
 }
 
@@ -95,7 +95,7 @@ html[data-theme="dark"] body.admin-page { color-scheme: dark; }
 
 .admin-topbar {
   background: var(--adm-topbar);
-  color: #ffffff;
+  color: #f6f6f6;
   border-bottom: 1px solid var(--adm-topbar-line);
 }
 
@@ -114,7 +114,7 @@ html[data-theme="dark"] body.admin-page { color-scheme: dark; }
   align-items: center;
   gap: 0.6rem;
   flex: 0 0 auto;
-  color: #ffffff !important;
+  color: #f6f6f6 !important;
   text-decoration: none !important;
 }
 
@@ -134,18 +134,18 @@ html[data-theme="dark"] body.admin-page { color-scheme: dark; }
 .admin-brand-mark svg rect,
 .admin-brand-mark svg ellipse,
 .admin-brand-mark svg circle {
-  fill: #a184d8;
+  fill: #909090;
 }
 .admin-brand-mark svg ellipse {
   fill: none;
-  stroke: #ffffff;
+  stroke: #f6f6f6;
   stroke-opacity: 0.6;
 }
 .admin-brand-mark svg circle {
-  fill: #ffffff;
+  fill: #f6f6f6;
 }
 .admin-brand-mark svg text {
-  fill: #ffffff;
+  fill: #f6f6f6;
 }
 
 .admin-brand-text { display: flex; flex-direction: column; line-height: 1.18; }
@@ -155,7 +155,7 @@ html[data-theme="dark"] body.admin-page { color-scheme: dark; }
 .admin-topbar-divider {
   width: 1px;
   height: 28px;
-  background: rgba(255, 255, 255, 0.22);
+  background: rgba(246,246,246, 0.22);
   flex: 0 0 auto;
 }
 
@@ -168,7 +168,7 @@ html[data-theme="dark"] body.admin-page { color-scheme: dark; }
   font-weight: 600;
   letter-spacing: 0.01em;
   line-height: 1.3;
-  color: #ffffff;
+  color: #f6f6f6;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -181,9 +181,9 @@ html[data-theme="dark"] body.admin-page { color-scheme: dark; }
   align-items: center;
   min-height: 34px;
   padding: 0.35rem 0.7rem;
-  border: 1px solid rgba(255, 255, 255, 0.28);
+  border: 1px solid rgba(246,246,246, 0.28);
   border-radius: var(--adm-radius);
-  color: #ffffff !important;
+  color: #f6f6f6 !important;
   font-size: 0.82rem;
   font-weight: 500;
   line-height: 1.2;
@@ -191,7 +191,7 @@ html[data-theme="dark"] body.admin-page { color-scheme: dark; }
   transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
-.admin-topnav a:hover { background: rgba(255, 255, 255, 0.12); border-color: rgba(255, 255, 255, 0.5); }
+.admin-topnav a:hover { background: rgba(246,246,246, 0.12); border-color: rgba(246,246,246, 0.5); }
 
 .admin-theme-btn {
   width: 34px;
@@ -201,15 +201,15 @@ html[data-theme="dark"] body.admin-page { color-scheme: dark; }
   align-items: center;
   justify-content: center;
   background: transparent;
-  color: #ffffff;
-  border: 1px solid rgba(255, 255, 255, 0.28);
+  color: #f6f6f6;
+  border: 1px solid rgba(246,246,246, 0.28);
   border-radius: var(--adm-radius);
   cursor: pointer;
   transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
-.admin-theme-btn:hover { background: rgba(255, 255, 255, 0.12); border-color: rgba(255, 255, 255, 0.5); }
-.admin-theme-btn:focus-visible { outline: 2px solid #ffffff; outline-offset: 2px; }
+.admin-theme-btn:hover { background: rgba(246,246,246, 0.12); border-color: rgba(246,246,246, 0.5); }
+.admin-theme-btn:focus-visible { outline: 2px solid #f6f6f6; outline-offset: 2px; }
 .admin-theme-btn .ico-sun { display: none; }
 html[data-theme="dark"] .admin-theme-btn .ico-sun { display: block; }
 html[data-theme="dark"] .admin-theme-btn .ico-moon { display: none; }
@@ -583,7 +583,7 @@ html[data-theme="dark"] .admin-theme-btn .ico-moon { display: none; }
   font-size: 0.76rem;
   font-weight: 700;
   line-height: 1;
-  color: #ffffff;
+  color: #f6f6f6;
   background: var(--adm-accent);
 }
 .admin-page .avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block; }
@@ -598,7 +598,7 @@ html[data-theme="dark"] .admin-theme-btn .ico-moon { display: none; }
   justify-content: center;
   font-size: 0.55rem;
   line-height: 1;
-  color: #a184d8;
+  color: #909090;
   background: var(--adm-surface);
   border: 1px solid var(--adm-line);
   border-radius: 50%;
@@ -771,7 +771,7 @@ html[data-theme="dark"] .admin-theme-btn .ico-moon { display: none; }
     order: 5;
     flex: 1 0 100%;
     padding-top: 0.5rem;
-    border-top: 1px solid rgba(255, 255, 255, 0.16);
+    border-top: 1px solid rgba(246,246,246, 0.16);
     font-size: 0.95rem;
   }
   .admin-topnav { margin-left: auto; }
