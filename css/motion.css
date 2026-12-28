@@ -109,7 +109,6 @@ html[data-theme="dark"] {
 }
 
 .contact-action,
-.brow-pill,
 .gallery-tab,
 .calc-tab,
 .calc-reset,
@@ -131,7 +130,6 @@ html[data-theme="dark"] {
 }
 
 .contact-action:hover,
-.brow-pill:hover,
 .gallery-tab:hover,
 .calc-tab:hover,
 .calc-reset:hover,
@@ -157,7 +155,6 @@ html[data-theme="dark"] {
 }
 
 .contact-action:active,
-.brow-pill:active,
 .gallery-tab:active,
 .calc-tab:active,
 .calc-reset:active,
@@ -561,11 +558,6 @@ html[data-theme="dark"] {
     animation: mo-pop-right 0.55s var(--mo-spring) both;
 }
 
-/* Пункты «подробнее» в hero-бровке — волной */
-.page-brow.is-open .brow-list .pill {
-    animation: mo-pop 0.55s var(--mo-spring) backwards;
-    animation-delay: calc(var(--i, 0) * 55ms);
-}
 
 /* Уведомления и подсказки */
 .notify-item {
@@ -699,7 +691,6 @@ html[data-theme="dark"] {
     .btn,
     .btn:hover,
     .contact-action:hover,
-    .brow-pill:hover,
     .gallery-tab:hover,
     .calc-tab:hover,
     .doc-chip:hover,

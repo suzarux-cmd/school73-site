@@ -1,0 +1,401 @@
+/* ============================================================
+   Верхний слайдер «Подробнее» (.page-brow) — только главная (index.html)
+   Модуль: js/hero-strip.js · подключается последним, после motion.css.
+   Разметка: .page-brow > button.brow-pill[aria-expanded][aria-controls]
+                       + .brow-list#brow-<page>[aria-hidden] > .brow-track > .pill
+   Состояние: .page-brow.is-open (открыто по наведению, фокусу или клику).
+   Палитра — монохром «Графит»: только переменные темы, без !important-хаков
+   (кроме пилюль .pill, у которых фон/рамка в official.css заданы с !important).
+   ============================================================ */
+
+.page-brow {
+    --hs-ease: var(--mo-spring, cubic-bezier(0.34, 1.56, 0.64, 1));
+    --hs-ease-soft: var(--mo-spring-soft, cubic-bezier(0.22, 1.2, 0.36, 1));
+    --hs-ease-out: var(--mo-out, cubic-bezier(0.16, 1, 0.3, 1));
+    position: relative;
+    z-index: 6;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    flex-wrap: nowrap;
+    gap: 0;
+    max-width: 100%;
+    margin-top: 0.95rem;
+}
+
+/* ---------- Кнопка-переключатель ---------- */
+
+.page-brow .brow-pill {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    height: 38px;
+    min-height: 38px;
+    max-width: 100%;
+    margin: 0;
+    padding: 0 0.6rem 0 0.78rem;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface);
+    color: var(--accent-ink);
+    font-family: var(--font-body);
+    font-size: 0.8rem;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+    text-align: left;
+    cursor: pointer;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    box-shadow:
+        inset 0 1px 0 rgba(246, 246, 246, 0.75),
+        0 2px 4px -2px rgba(28, 28, 28, 0.16),
+        0 10px 20px -16px rgba(28, 28, 28, 0.42);
+    transition:
+        background-color 0.3s ease,
+        border-color 0.3s ease,
+        color 0.3s ease,
+        box-shadow 0.5s var(--hs-ease-soft);
+}
+
+html[data-theme="dark"] .page-brow .brow-pill {
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.06),
+        0 10px 22px -14px rgba(0, 0, 0, 0.7);
+}
+
+.page-brow .brow-pill:hover,
+.page-brow .brow-pill:focus-visible {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent-ink);
+    outline: none;
+    box-shadow:
+        0 0 0 3px rgba(43, 43, 43, 0.14),
+        0 8px 16px -12px rgba(28, 28, 28, 0.5);
+}
+
+html[data-theme="dark"] .page-brow .brow-pill:hover,
+html[data-theme="dark"] .page-brow .brow-pill:focus-visible {
+    box-shadow:
+        0 0 0 3px rgba(198, 198, 198, 0.2),
+        0 8px 16px -12px rgba(0, 0, 0, 0.7);
+}
+
+.page-brow .brow-pill:active {
+    background: var(--surface-inset);
+}
+
+.page-brow.is-open .brow-pill {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+}
+
+.page-brow .brow-text {
+    position: relative;
+    z-index: 1;
+    flex: 0 0 auto;
+}
+
+/* Точка-индикатор: при открытии «дышит» кольцом */
+
+.page-brow .brow-dot {
+    position: relative;
+    z-index: 1;
+    flex: 0 0 auto;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 3px rgba(43, 43, 43, 0.1);
+    transition: transform 0.6s var(--hs-ease), box-shadow 0.5s ease;
+}
+
+html[data-theme="dark"] .page-brow .brow-dot {
+    box-shadow: 0 0 0 3px rgba(198, 198, 198, 0.18);
+}
+
+.page-brow .brow-dot::after {
+    content: "";
+    position: absolute;
+    inset: -3px;
+    border-radius: 50%;
+    border: 1px solid var(--accent);
+    opacity: 0;
+    transform: scale(0.6);
+    pointer-events: none;
+}
+
+.page-brow.is-open .brow-dot {
+    transform: scale(1.2);
+}
+
+.page-brow.is-open .brow-dot::after {
+    animation: hs-dot-ring 0.95s var(--hs-ease-out) both;
+}
+
+/* Счётчик пунктов */
+
+.page-brow .brow-count {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 5px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--surface-inset);
+    color: var(--text-soft);
+    font-size: 0.68rem;
+    font-weight: 700;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    transition:
+        background-color 0.3s ease,
+        border-color 0.3s ease,
+        color 0.3s ease,
+        transform 0.6s var(--hs-ease);
+}
+
+.page-brow.is-open .brow-count {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--on-accent);
+    transform: scale(1.06) rotate(-5deg);
+}
+
+/* Шеврон */
+
+.page-brow .brow-arrow {
+    position: relative;
+    z-index: 1;
+    flex: 0 0 auto;
+    display: block;
+    width: 16px;
+    height: 16px;
+    color: var(--accent-ink);
+    transition: transform 0.62s var(--hs-ease), color 0.3s ease;
+}
+
+.page-brow.is-open .brow-arrow {
+    transform: rotate(180deg);
+}
+
+/* ---------- Раскрывающаяся область: 0fr → 1fr, без display:none ---------- */
+
+.page-brow .brow-list {
+    display: grid;
+    grid-template-rows: 0fr;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition:
+        grid-template-rows 0.62s var(--hs-ease-out),
+        opacity 0.24s ease,
+        padding-top 0.5s var(--hs-ease-out),
+        visibility 0s linear 0.62s;
+}
+
+.page-brow.is-open .brow-list {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    padding-top: 0.45rem;
+    visibility: visible;
+    pointer-events: auto;
+    transition:
+        grid-template-rows 0.72s var(--hs-ease),
+        opacity 0.34s ease 0.08s,
+        padding-top 0.5s var(--hs-ease-soft),
+        visibility 0s linear 0s;
+}
+
+/* Трек обрезает раскрытие по высоте. Вертикальных полей у него нет —
+   закрытый список схлопывается ровно в 0px; место для подскока и тени
+   капсул дают горизонтальные поля и нижний спейсер ::after. */
+
+.page-brow .brow-track {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    align-content: flex-start;
+    gap: 0.5rem;
+    min-height: 0;
+    min-width: 0;
+    margin: 0 -7px;
+    padding: 0 7px;
+    overflow: hidden;
+}
+
+.page-brow .brow-track::after {
+    content: "";
+    flex: 0 0 100%;
+    height: 6px;
+}
+
+/* ---------- Капсулы списка ---------- */
+
+.page-brow .brow-list .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.42rem;
+    box-sizing: border-box;
+    height: auto;
+    min-height: 0;
+    min-width: 0;
+    max-width: 100%;
+    margin: 0;
+    padding: 0.42rem 0.78rem;
+    border: 1px solid var(--line) !important;
+    border-radius: 10px;
+    background: var(--surface) !important;
+    color: var(--text-soft) !important;
+    font-size: 0.78rem;
+    font-weight: 500;
+    line-height: 1.25;
+    text-align: left;
+    white-space: normal;
+    hyphens: auto;
+    overflow-wrap: anywhere;
+    box-shadow:
+        inset 0 1px 0 rgba(246, 246, 246, 0.7),
+        0 2px 4px -2px rgba(28, 28, 28, 0.12),
+        0 10px 18px -16px rgba(28, 28, 28, 0.4);
+    transition:
+        background-color 0.25s ease,
+        border-color 0.25s ease,
+        color 0.25s ease,
+        box-shadow 0.4s var(--hs-ease-soft);
+}
+
+html[data-theme="dark"] .page-brow .brow-list .pill {
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.05),
+        0 10px 18px -14px rgba(0, 0, 0, 0.65);
+}
+
+.page-brow .brow-list .pill:hover {
+    border-color: var(--accent) !important;
+    background: var(--accent-soft) !important;
+    color: var(--accent-ink) !important;
+}
+
+.page-brow .brow-list .pill svg {
+    flex: 0 0 auto;
+    width: 16px;
+    height: 16px;
+    color: var(--accent-dark);
+}
+
+/* Волна появления: каждая капсула «выпрыгивает» с лёгким доворотом */
+
+.page-brow.is-open .brow-list .pill {
+    animation: hs-pill-in 0.68s var(--hs-ease) backwards;
+    animation-delay: calc(var(--i, 0) * 46ms + 110ms);
+}
+
+/* ---------- Адаптив ---------- */
+
+@media (max-width: 480px) {
+    .page-brow {
+        margin-top: 0.8rem;
+    }
+    .page-brow .brow-pill {
+        height: 36px;
+        min-height: 36px;
+        gap: 0.45rem;
+        padding: 0 0.5rem 0 0.68rem;
+        font-size: 0.76rem;
+    }
+    .page-brow .brow-count {
+        min-width: 18px;
+        height: 18px;
+        font-size: 0.64rem;
+    }
+    .page-brow .brow-track {
+        gap: 0.4rem;
+        margin: 0 -7px;
+        padding: 0 7px;
+    }
+    .page-brow .brow-list .pill {
+        font-size: 0.74rem;
+        padding: 0.4rem 0.68rem;
+    }
+}
+
+/* Сенсорные экраны: удобные цели ≥ 44px */
+@media (pointer: coarse) {
+    .page-brow .brow-pill {
+        height: 44px;
+        min-height: 44px;
+        padding-left: 0.9rem;
+        padding-right: 0.75rem;
+    }
+    .page-brow .brow-list .pill {
+        min-height: 44px;
+        padding-top: 0.55rem;
+        padding-bottom: 0.55rem;
+    }
+}
+
+/* ---------- Ключевые кадры ---------- */
+
+@keyframes hs-pill-in {
+    0% {
+        opacity: 0;
+        transform: translate3d(-18px, 12px, 0) scale(0.78) rotate(-2.5deg);
+    }
+    55% {
+        opacity: 1;
+    }
+    100% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
+    }
+}
+
+@keyframes hs-dot-ring {
+    0% {
+        opacity: 0.55;
+        transform: scale(0.7);
+    }
+    100% {
+        opacity: 0;
+        transform: scale(2.1);
+    }
+}
+
+/* ---------- Уменьшение движения ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+    .page-brow .brow-pill,
+    .page-brow .brow-list,
+    .page-brow .brow-arrow,
+    .page-brow .brow-dot,
+    .page-brow .brow-count,
+    .page-brow .brow-list .pill {
+        transition: none !important;
+    }
+    .page-brow.is-open .brow-list .pill,
+    .page-brow.is-open .brow-dot::after {
+        animation: none !important;
+    }
+    .page-brow.is-open .brow-arrow {
+        transform: rotate(180deg) !important;
+    }
+    .page-brow.is-open .brow-count,
+    .page-brow.is-open .brow-dot {
+        transform: none !important;
+    }
+}

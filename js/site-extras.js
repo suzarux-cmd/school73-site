@@ -1,7 +1,6 @@
 /* ============================================================
    Школа №73 — ДОПОЛНИТЕЛЬНЫЕ МОДУЛИ:
      • меню «Библиотека и форум» (#toolsToggle / #toolsMenu);
-     • сворачивающаяся «бровь» (.page-brow);
      • всплывающие окна с данными официального сайта (#infoModal);
      • калькулятор баллов ЕГЭ/ОГЭ (#examCalc);
      • лента опубликованных новостей ([data-news-feed]);
@@ -41,62 +40,7 @@
     $$('.tool-link', menu).forEach(function (a) { a.addEventListener('click', close); });
   }
 
-  /* ---------------- 2. Сворачивающаяся «бровь» ---------------- */
-  function initBrow() {
-    $$('.page-brow').forEach(function (brow) {
-      var pill = $('.brow-pill', brow);
-      if (!pill) return;
-      $$('.brow-list .pill', brow).forEach(function (p, i) { p.style.setProperty('--i', i); });
-      var closeTimer = null;
-      function open() {
-        clearTimeout(closeTimer);
-        brow.classList.add('is-open');
-        pill.setAttribute('aria-expanded', 'true');
-      }
-      function close() {
-        clearTimeout(closeTimer);
-        closeTimer = setTimeout(function () {
-          brow.classList.remove('is-open');
-          pill.setAttribute('aria-expanded', 'false');
-        }, 120);
-      }
-      brow.addEventListener('mouseenter', open);
-      brow.addEventListener('mouseleave', close);
-      brow.addEventListener('focusin', open);
-      brow.addEventListener('focusout', close);
-      pill.addEventListener('click', function (e) {
-        var target = pill.getAttribute('data-scroll');
-        if (target) {
-          e.preventDefault();
-          var t = document.getElementById(target);
-          if (t) {
-            var y = t.getBoundingClientRect().top + window.pageYOffset - 110;
-            window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
-          }
-          return;
-        }
-        e.preventDefault();
-        if (brow.classList.contains('is-open')) {
-          brow.classList.remove('is-open');
-          pill.setAttribute('aria-expanded', 'false');
-        } else open();
-      });
-      pill.addEventListener('keydown', function (e) {
-        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pill.click(); }
-        if (e.key === 'Escape') { brow.classList.remove('is-open'); pill.setAttribute('aria-expanded', 'false'); }
-      });
-    });
-    document.addEventListener('click', function (e) {
-      $$('.page-brow.is-open').forEach(function (brow) {
-        if (!brow.contains(e.target)) {
-          brow.classList.remove('is-open');
-          var p = $('.brow-pill', brow);
-          if (p) p.setAttribute('aria-expanded', 'false');
-        }
-      });
-    });
-  }
-
+  /* ---------------- 3. Всплывающие окна с данными официального сайта ---------------- */
   /* ---------------- 3. Всплывающие окна с данными официального сайта ---------------- */
   var MODAL = {
     'main-info': { title: 'Основные сведения', url: '/sveden/common/',
@@ -480,7 +424,6 @@
   /* ---------------- Запуск ---------------- */
   function initAll() {
     initToolsMenu();
-    initBrow();
     initModal();
     initCalc();
     initFeed();

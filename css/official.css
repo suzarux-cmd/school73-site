@@ -551,7 +551,8 @@ html[data-theme="dark"] #siteNav::before {
     color: #f6f6f6;
 }
 
-/* «Подробнее» в шапке — плоская кнопка-раскрывашка */
+/* «Быстрые переходы» в hero (библиотека, форум) — плоские кнопки-капсулы.
+   Верхний слайдер главной (.page-brow с .brow-list) — в css/hero-strip.css */
 .page-brow {
     margin-top: 0.75rem;
     gap: 0.5rem;
@@ -578,53 +579,7 @@ html[data-theme="dark"] #siteNav::before {
     outline: none;
 }
 
-.brow-dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 4px;
-    background: var(--accent);
-    box-shadow: none;
-}
-
-.brow-arrow {
-    font-size: 0.68rem;
-    color: var(--accent-dark);
-    transition: none;
-}
-
-.brow-list {
-    display: none;
-    flex-wrap: wrap;
-    gap: 0.4rem;
-    max-height: none;
-    opacity: 1;
-    transform: none;
-    pointer-events: auto;
-    margin-top: 0.25rem;
-}
-
-.page-brow.is-open .brow-list {
-    display: flex;
-}
-
-.brow-list .pill {
-    border-radius: 10px;
-    padding: 0.32rem 0.7rem;
-    font-size: 0.76rem;
-    background: var(--surface);
-    border: 1px solid var(--line);
-    box-shadow: none;
-    color: var(--text-soft);
-    opacity: 1;
-    transform: none;
-}
-
-.brow-list .pill:hover {
-    border-color: var(--accent);
-    color: var(--accent-ink);
-    background: var(--accent-soft);
-}
-
+/* ---------- 5. Секции и панели ---------- */
 /* ---------- 5. Секции и панели ---------- */
 
 .section {
