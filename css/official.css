@@ -105,14 +105,18 @@ html {
 }
 
 body {
-    /* «Обои»: семейный школьный пейзаж — небо, облака, бумажные самолётики, искры и холмы.
-       Светлая и тёмная версии: assets/img/bg-light.svg и assets/img/bg-dark.svg. */
-    background-color: var(--bg) !important;
-    background-image: url("../assets/img/bg-light.svg") !important;
+    /* Фон сайта — фотография «Школьная классика» (Unsplash, photo-1503676260728-1c00da094a0b):
+       книги, яблоко, карандаши и кубики на светлом фоне. Поверх — мягкая светлая вуаль,
+       чтобы текст и панели оставались читаемыми. Тёмная тема — та же фотография под
+       затемняющей сине-чёрной вуалью. */
+    background-color: #dfe8f2 !important;
+    background-image:
+        linear-gradient(180deg, rgba(230, 237, 246, 0.82) 0%, rgba(232, 238, 246, 0.52) 20%, rgba(234, 240, 247, 0.24) 46%, rgba(232, 238, 246, 0.46) 74%, rgba(230, 237, 246, 0.88) 100%),
+        url("../assets/img/bg-school-day.jpg") !important;
     background-attachment: fixed !important;
     background-repeat: no-repeat !important;
-    background-size: cover !important;
-    background-position: center center !important;
+    background-size: cover, cover !important;
+    background-position: center top, 46% 56% !important;
     color: var(--text);
     font-family: var(--font-body);
     -webkit-font-smoothing: antialiased;
@@ -120,7 +124,11 @@ body {
 
 html[data-theme="dark"] body,
 html[data-theme="dark"] body.has-bg {
-    background-image: url("../assets/img/bg-dark.svg") !important;
+    background-color: #060a10 !important;
+    background-image:
+        linear-gradient(180deg, rgba(6, 10, 16, 0.9) 0%, rgba(6, 10, 16, 0.8) 36%, rgba(6, 10, 16, 0.84) 70%, rgba(6, 10, 16, 0.95) 100%),
+        url("../assets/img/bg-school-day.jpg") !important;
+    background-position: center top, 46% 56% !important;
 }
 
 h1, h2, h3, h4, h5, h6,
@@ -470,12 +478,13 @@ img, video, iframe {
 }
 
 .hero-sub {
-    display: inline-block;
+    display: block;
     font-size: 0.5em;
     font-weight: 500;
     letter-spacing: 0;
+    line-height: 1.3;
     color: var(--muted);
-    margin: 0.25rem 0 0;
+    margin: 0.3rem 0 0;
 }
 
 .page-hero p {
