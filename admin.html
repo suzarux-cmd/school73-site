@@ -34,61 +34,41 @@
     <!-- background video:end -->
     <!-- preloader:start -->
     <div class="preloader" id="preloader" role="status" aria-live="polite" aria-label="Загрузка страницы">
+        <div class="pl-grid" aria-hidden="true"></div>
         <div class="preloader-stage" aria-hidden="true">
-            <span class="pl-orbit pl-orbit-1"></span>
-            <span class="pl-orbit pl-orbit-2"></span>
-            <span class="pl-orbit pl-orbit-3"></span>
-            <div class="pl-rotor pl-rotor-a">
-                <span class="pl-shape pl-hex pl-h1"></span>
-                <span class="pl-shape pl-sq pl-q1"></span>
-                <span class="pl-shape pl-tri pl-t1"></span>
-                <span class="pl-dot pl-d1"></span>
-                <span class="pl-ringlet pl-r1"></span>
-                <span class="pl-shape pl-hex pl-h2"></span>
-                <span class="pl-shape pl-spark pl-s1"></span>
-                <span class="pl-shape pl-plane pl-p1"></span>
+            <div class="pl-dial">
+                <svg class="pl-dial-svg" viewBox="0 0 360 360" fill="none" aria-hidden="true" focusable="false">
+                    <circle class="pl-ring pl-ring-outer" cx="180" cy="180" r="172" pathLength="1"/>
+                    <circle class="pl-ring pl-ticks" cx="180" cy="180" r="160" pathLength="60" stroke-dasharray="0.5 0.5"/>
+                    <circle class="pl-ring pl-ring-inner" cx="180" cy="180" r="112" pathLength="1"/>
+                    <g class="pl-sweep">
+                        <circle class="pl-sweep-arc" cx="180" cy="180" r="112" pathLength="1" stroke-dasharray="0.1 0.9"/>
+                        <animateTransform attributeName="transform" type="rotate" from="0 180 180" to="360 180 180" dur="4.2s" repeatCount="indefinite" begin="0.4s"/>
+                    </g>
+                    <ellipse class="pl-orbit" cx="180" cy="180" rx="132" ry="50" transform="rotate(-18 180 180)" pathLength="1"/>
+                    <g transform="rotate(-18 180 180)">
+                        <circle class="pl-sat" cx="180" cy="180" r="3.6">
+                            <animateMotion dur="5.6s" repeatCount="indefinite" begin="-1.2s" path="M-132,0a132,50 0 1,1 264,0a132,50 0 1,1 -264,0"/>
+                        </circle>
+                        <circle class="pl-sat" cx="180" cy="180" r="2.2">
+                            <animateMotion dur="5.6s" repeatCount="indefinite" begin="-4s" path="M-132,0a132,50 0 1,1 264,0a132,50 0 1,1 -264,0"/>
+                        </circle>
+                    </g>
+                    <rect class="pl-badge" x="132" y="132" width="96" height="96" rx="9"/>
+                    <text class="pl-badge-num" x="180" y="193.5" text-anchor="middle">73</text>
+                    <circle class="pl-ring pl-ring-progress" cx="180" cy="180" r="172" pathLength="1" transform="rotate(-90 180 180)"/>
+                </svg>
             </div>
-            <div class="pl-rotor pl-rotor-b">
-                <span class="pl-shape pl-sq pl-q2"></span>
-                <span class="pl-dot pl-d2"></span>
-                <span class="pl-shape pl-tri pl-t2"></span>
-                <span class="pl-shape pl-hex pl-h3"></span>
-                <span class="pl-dot pl-d3"></span>
-                <span class="pl-shape pl-spark pl-s2"></span>
-                <span class="pl-shape pl-plus pl-x1"></span>
-                <span class="pl-shape pl-oval pl-o1"></span>
-            </div>
-            <div class="pl-rotor pl-rotor-c">
-                <span class="pl-shape pl-spark pl-s3"></span>
-                <span class="pl-dot pl-d4"></span>
-                <span class="pl-shape pl-ring pl-r2"></span>
-                <span class="pl-shape pl-plane pl-p2"></span>
-                <span class="pl-shape pl-tri pl-t3"></span>
-                <span class="pl-dot pl-d5"></span>
-                <span class="pl-shape pl-spark pl-s4"></span>
-                <span class="pl-shape pl-ring pl-r3"></span>
-                <span class="pl-shape pl-sq pl-q3"></span>
-                <span class="pl-shape pl-plus pl-x2"></span>
-            </div>
-            <span class="pl-bokeh pl-b1"></span>
-            <span class="pl-bokeh pl-b2"></span>
-            <span class="pl-bokeh pl-b3"></span>
-            <span class="pl-bokeh pl-b4"></span>
-            <svg class="pl-wave pl-w1" viewBox="0 0 120 60" fill="none"><path d="M6 30c9-16 18-16 27 0s18 16 27 0 18-16 27 0 18 16 27 0" stroke="currentColor" stroke-width="1" stroke-linecap="round"/></svg>
-            <svg class="pl-wave pl-w2" viewBox="0 0 120 60" fill="none"><path d="M6 30c9-16 18-16 27 0s18 16 27 0 18-16 27 0 18 16 27 0" stroke="currentColor" stroke-width="1" stroke-linecap="round"/></svg>
-            <svg class="pl-wave pl-w3" viewBox="0 0 120 60" fill="none"><path d="M6 30c9-16 18-16 27 0s18 16 27 0 18-16 27 0 18 16 27 0" stroke="currentColor" stroke-width="1" stroke-linecap="round"/></svg>
-            <div class="pl-core">
-                <span class="pl-pulse"></span>
-                <span class="pl-pulse pl-pulse-2"></span>
-                <span class="pl-ring-outer"></span>
-                <span class="pl-ring-mid"></span>
-                <span class="pl-core-disc"><span class="pl-core-num">73</span></span>
-            </div>
+            <p class="pl-overline"><span class="pl-w" style="--i:0">Муниципальное</span> <span class="pl-w" style="--i:1">бюджетное</span> <span class="pl-w" style="--i:2">общеобразовательное</span> <span class="pl-w" style="--i:3">учреждение</span></p>
+            <p class="pl-name"><span class="pl-w" style="--i:4">Школа</span> <span class="pl-w" style="--i:5">№73</span></p>
+            <p class="pl-place"><span class="pl-w" style="--i:6">г. о. Самара</span><span class="pl-sep"></span><span class="pl-w" style="--i:7">с 1960 года</span></p>
         </div>
-        <div class="preloader-caption">
-            <span class="pl-caption-main">МБОУ «Школа №73»</span>
-            <span class="pl-caption-sub">г. о. Самара</span>
-            <span class="pl-caption-status"><span class="pl-caption-dots" aria-hidden="true"><i></i><i></i><i></i></span>Загрузка</span>
+        <div class="pl-foot" aria-hidden="true">
+            <div class="pl-foot-row">
+                <span class="pl-stage-text" id="plStageText">Открываем страницу</span>
+                <span class="pl-percent"><span class="pl-count" id="plCount">000</span><span class="pl-pct">%</span></span>
+            </div>
+            <div class="pl-progress"><i id="plProgressBar"></i></div>
         </div>
     </div>
     <script src="js/preloader.js"></script>

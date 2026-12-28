@@ -22,7 +22,7 @@
   --lib-line-strong: var(--border-strong, #bbbbbb);
   --lib-heading: var(--official-header-blue, #474747);
   --lib-danger: #474747;
-  --lib-radius: 4px;
+  --lib-radius: 6px;
 }
 
 html[data-theme="dark"] #libraryPage,
@@ -144,7 +144,7 @@ html[data-theme="dark"] #forumPage .glass.lg-panel {
   display: inline-flex; align-items: center; gap: .3rem;
   font-size: .68rem; font-weight: 600;
   padding: .16rem .5rem;
-  border-radius: 8px;
+  border-radius: 4px;
   border: 1px solid #d9d9d9;
   background: var(--lib-accent-soft);
   color: var(--lib-accent-ink);
@@ -173,7 +173,7 @@ html[data-theme="dark"] .lib-card:hover { background: #2a2a2a; }
 
 .lib-cover {
   height: 92px;
-  border-radius: 8px;
+  border-radius: 4px;
   display: grid; place-items: center;
   font-family: var(--font-head, 'Onest', system-ui, sans-serif);
   font-size: 1.6rem; font-weight: 800;
@@ -445,7 +445,7 @@ html[data-theme="dark"] .lib-cover.tone-6 { background: #989898; }
   font-size: .85rem;
   line-height: 1;
   padding: .1rem .25rem;
-  border-radius: 8px;
+  border-radius: 4px;
 }
 .note-item .note-del:hover,
 .hl-item .note-del:hover { color: var(--lib-danger); background: var(--lib-surface-2); }
@@ -467,7 +467,7 @@ html[data-theme="dark"] .lib-cover.tone-6 { background: #989898; }
 .hl-swatches { display: flex; gap: .35rem; flex-wrap: wrap; align-items: center; }
 .hl-swatch {
   width: 26px; height: 26px;
-  border-radius: 8px;
+  border-radius: 4px;
   border: 2px solid transparent;
   cursor: pointer;
   padding: 0;

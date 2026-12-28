@@ -168,7 +168,7 @@ nav#siteNav {
     width: 34px;
     height: 34px;
     object-fit: contain;
-    border-radius: 8px;
+    border-radius: 4px;
     background: #f6f6f6;
     padding: 3px;
     box-shadow: var(--shadow-sm);
@@ -224,7 +224,7 @@ nav#siteNav {
     justify-content: center;
     width: 36px;
     height: 36px;
-    border-radius: 10px;
+    border-radius: 6px;
     border: 1px solid var(--card-border);
     background: var(--surface);
     color: var(--text);
@@ -251,7 +251,7 @@ nav#siteNav {
     display: none;
     background: var(--surface);
     border: 1px solid var(--card-border);
-    border-radius: 8px;
+    border-radius: 4px;
     font-size: 1.2rem;
     cursor: pointer;
     color: var(--text);
@@ -1205,7 +1205,7 @@ footer::before {
     height: 40px;
     object-fit: contain;
     background: #f6f6f6;
-    border-radius: 10px;
+    border-radius: 6px;
     padding: 4px;
 }
 

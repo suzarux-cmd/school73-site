@@ -78,15 +78,15 @@
             }
             el.style.setProperty('--mo-delay', (item ? i * 68 : 0) + 'ms');
             if (item) {
-                el.style.setProperty('--mo-y0', '46px');
-                el.style.setProperty('--mo-s0', '0.9');
-                el.style.setProperty('--mo-rx0', el.matches('.gallery-item, .admin-card') ? '0deg' : '10deg');
-                el.style.setProperty('--mo-rz0', (i % 2 === 0 ? '-1.6deg' : '1.6deg'));
-                el.style.setProperty('--mo-blur0', '4px');
+                el.style.setProperty('--mo-y0', '34px');
+                el.style.setProperty('--mo-s0', '0.94');
+                el.style.setProperty('--mo-rx0', el.matches('.gallery-item, .admin-card') ? '0deg' : '6deg');
+                el.style.setProperty('--mo-rz0', (i % 2 === 0 ? '-0.8deg' : '0.8deg'));
+                el.style.setProperty('--mo-blur0', '3px');
             } else {
-                el.style.setProperty('--mo-y0', '32px');
-                el.style.setProperty('--mo-s0', '0.985');
-                el.style.setProperty('--mo-blur0', '5px');
+                el.style.setProperty('--mo-y0', '26px');
+                el.style.setProperty('--mo-s0', '0.99');
+                el.style.setProperty('--mo-blur0', '4px');
             }
             el.classList.add('mo-reveal');
             list.push(el);
@@ -194,8 +194,8 @@
             if (!r.width || !r.height) return;
             var x = (e.clientX - r.left) / r.width - 0.5;
             var y = (e.clientY - r.top) / r.height - 0.5;
-            sx.to(Math.max(-5, Math.min(5, x * 10)));
-            sy.to(Math.max(-4.5, Math.min(4.5, y * 9)));
+            sx.to(Math.max(-3, Math.min(3, x * 6)));
+            sy.to(Math.max(-2.5, Math.min(2.5, y * 5)));
         });
         function home() { sx.to(0); sy.to(0); }
         el.addEventListener('pointerleave', home);
@@ -307,8 +307,8 @@
             if (t.matches && t.matches(TILT_SEL)) {
                 var nx = (y / r.height - 0.5) * 2;
                 var ny = (x / r.width - 0.5) * 2;
-                t.style.setProperty('--mo-tx', (nx * 2.8).toFixed(2) + 'deg');
-                t.style.setProperty('--mo-ty', (ny * 3.2).toFixed(2) + 'deg');
+                t.style.setProperty('--mo-tx', (nx * 1.2).toFixed(2) + 'deg');
+                t.style.setProperty('--mo-ty', (ny * 1.4).toFixed(2) + 'deg');
             }
         }
         document.addEventListener('pointermove', function (e) {
@@ -388,16 +388,7 @@
         }, true);
     }
 
-    /* ---------- 7. Прелоадер: индексы для каскада фигур ---------- */
-
-    function initPreloaderMotion() {
-        var figs = document.querySelectorAll('.pl-rotor .pl-shape, .pl-rotor .pl-dot, .pl-rotor .pl-ringlet');
-        Array.prototype.forEach.call(figs, function (el, i) {
-            el.style.setProperty('--i', String(i % 24));
-        });
-    }
-
-    /* ---------- 8. Усиление динамических элементов ---------- */
+    /* ---------- 7. Усиление динамических элементов ---------- */
 
     function enhance() {
         var nodes = document.querySelectorAll(LIQUID_SEL);
@@ -430,7 +421,10 @@
         }
         if (!document.getElementById('preloader')) { fire(); return; }
         document.addEventListener('s73:preload-done', fire);
-        setTimeout(fire, 2700);
+        /* Страховка: если прелоадер не подал сигнал (ошибка загрузки скрипта) —
+           показываем контент после его минимальной длительности + запас */
+        var fallback = Math.max(2700, (window.__S73_PRELOAD_MS || 0) + 700);
+        setTimeout(fire, fallback);
     }
 
     function init() {
@@ -444,7 +438,6 @@
         }
 
         root.classList.add('mo-ready');
-        initPreloaderMotion();
         initNavDrop();
         initCardSpotlight();
         initThemeRipple();
