@@ -453,13 +453,18 @@
                 content.classList.toggle('open', open);
                 if (item) item.classList.toggle('open', open);
                 btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-                if (open) content.style.maxHeight = content.scrollHeight + 'px';
-                else content.style.maxHeight = '';
+                if (open) {
+                    content.style.maxHeight = content.scrollHeight + 'px';
+                } else {
+                    // Плавное закрытие: фиксируем текущую высоту и сжимаем её до нуля пружиной.
+                    content.style.maxHeight = content.scrollHeight + 'px';
+                    void content.offsetHeight;
+                    content.style.maxHeight = '0px';
+                }
             });
             content.addEventListener('transitionend', function (e) {
-                if (e.propertyName === 'max-height' && content.classList.contains('open')) {
-                    content.style.maxHeight = 'none';
-                }
+                if (e.propertyName !== 'max-height') return;
+                content.style.maxHeight = content.classList.contains('open') ? 'none' : '';
             });
         });
     }

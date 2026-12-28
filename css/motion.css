@@ -1,24 +1,19 @@
-/* ==========================================================================
-   motion.css — «лёд и сталь»: жидкие и пружинные анимации сайта МБОУ «Школа №73»
-   Подключается ПОСЛЕДНИМ, поверх official.css. Работает вместе с js/motion.js
-   (он выставляет html.mo-ready, --mo-dx/--mo-dy, --mo-x/--mo-y, --mo-mx/--mo-my,
-   классы .mo-reveal/.mo-in, .mo-liquid/.mo-blob/.mo-ripple, .mo-nav-drop).
-
-   Содержание:
-     1. Токены движения
-     2. Матовые поверхности над фотографией (шапка, панели, карточки)
-     3. Кнопки и чипы: пружинный подъём, нажатие, магнит
-     4. Карточки: пружинный lift + блик-подсветка
-     5. Жидкие блики и волны нажатия (.mo-liquid / .mo-blob / .mo-ripple)
-     6. Жидкий индикатор навигации (.mo-nav-drop)
-     7. Появление при прокрутке (.mo-reveal → .mo-in)
-     8. Смена страницы SPA (.page)
-     9. Аккордеон, формы, галерея (пружинные переходы)
-    10. Модальные окна и всплывающие панели (spring pop)
-    11. Смена темы: круговая View Transition
-    12. Прелоадер: spring-вход фигур, liquid-морфинг, растворение
-    13. prefers-reduced-motion
-   ========================================================================== */
+/* ============================================================
+   МБОУ «Школа №73» — слой движения «lilac spring»
+   Подключается последним, после css/official.css.
+   Живые, многоступенчатые анимации в пастельной палитре
+   «Нежная сирень и розовый зефир»:
+   • spring-пружины (перелёт с мягким отскоком) для карточек, кнопок, панелей;
+   • liquid-слой: блик-капля под курсором, волна-ripple от нажатия,
+     «капля»-индикатор в навигации;
+   • каскадное появление карточек «пазлом»: наклон, масштаб, размытие → пружина;
+   • микродвижения появления: заголовок, иконка, стрелка, кнопки, чипы;
+   • pop-пружина для модалок, поиска, меню, лайтбокса, уведомлений;
+   • liquid-переход смены темы через View Transitions (круговая волна);
+   • прелоадер: пружинный вход ядра и фигур, «жидкий» морфинг квадратов.
+   Полное отключение — в блоке prefers-reduced-motion в конце файла
+   и в official.css (раздел «Доступность»).
+   ============================================================ */
 
 /* ---------- 1. Токены движения ---------- */
 
@@ -28,637 +23,699 @@
     --mo-spring-strong: cubic-bezier(0.18, 1.42, 0.36, 1);
     --mo-liquid: cubic-bezier(0.65, 0, 0.35, 1);
     --mo-out: cubic-bezier(0.16, 1, 0.3, 1);
-    --mo-ink: 31, 78, 140;
-    --mo-ink-soft: 220, 231, 245;
-    --mo-lift-shadow: 0 14px 30px -18px rgba(12, 10, 40, 0.45), 0 3px 10px -6px rgba(12, 10, 40, 0.22);
-    --mo-pop-shadow: 0 26px 60px -24px rgba(10, 8, 34, 0.5), 0 4px 14px -6px rgba(10, 8, 34, 0.24);
-    --mo-card-bg: color-mix(in srgb, var(--surface) 88%, transparent);
-    --mo-card-bg-hover: color-mix(in srgb, var(--surface-inset) 92%, transparent);
-    --mo-header-bg: color-mix(in srgb, var(--official-header-bg) 84%, transparent);
+
+    /* сирень / розовый зефир — сырые rgb-тройки для rgba() */
+    --mo-ink: 127, 85, 196;
+    --mo-pink: 233, 166, 207;
+    --mo-ink-soft: 237, 225, 251;
+
+    --mo-card-bg: color-mix(in srgb, var(--surface) 94%, transparent);
+    --mo-card-bg-hover: color-mix(in srgb, var(--surface-inset) 96%, transparent);
+    --mo-header-bg: color-mix(in srgb, var(--official-header-bg) 86%, transparent);
+    --mo-card-border: #d9c5ec;
+    --mo-card-shadow: 0 1px 0 rgba(255, 255, 255, 0.72) inset, 0 2px 4px -2px rgba(74, 52, 116, 0.16), 0 16px 30px -18px rgba(74, 52, 116, 0.46);
+    --mo-lift-shadow: 0 1px 0 rgba(255, 255, 255, 0.82) inset, 0 24px 40px -18px rgba(103, 74, 150, 0.46), 0 10px 20px -8px rgba(233, 166, 207, 0.5);
+    --mo-glass-shadow: 0 1px 0 rgba(255, 255, 255, 0.65) inset, 0 18px 40px -26px rgba(74, 52, 116, 0.5);
+    --mo-pop-shadow: 0 30px 70px -24px rgba(64, 44, 110, 0.55), 0 8px 20px -10px rgba(233, 166, 207, 0.35);
 }
 
 html[data-theme="dark"] {
-    --mo-ink: 111, 168, 230;
-    --mo-ink-soft: 23, 40, 63;
-    --mo-lift-shadow: 0 18px 34px -18px rgba(0, 0, 0, 0.8), 0 4px 12px -6px rgba(0, 0, 0, 0.55);
-    --mo-pop-shadow: 0 30px 70px -26px rgba(0, 0, 0, 0.85), 0 6px 18px -8px rgba(0, 0, 0, 0.6);
-    --mo-card-bg: color-mix(in srgb, var(--surface) 84%, transparent);
-    --mo-card-bg-hover: color-mix(in srgb, var(--surface-inset) 92%, transparent);
-    --mo-header-bg: color-mix(in srgb, var(--official-header-bg) 82%, transparent);
+    --mo-ink: 196, 168, 245;
+    --mo-pink: 224, 168, 208;
+    --mo-ink-soft: 58, 45, 92;
+
+    --mo-card-bg: color-mix(in srgb, var(--surface) 90%, transparent);
+    --mo-card-bg-hover: color-mix(in srgb, var(--surface-inset) 94%, transparent);
+    --mo-header-bg: color-mix(in srgb, var(--official-header-bg) 86%, transparent);
+    --mo-card-border: #43365f;
+    --mo-card-shadow: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 16px 30px -20px rgba(5, 3, 14, 0.82);
+    --mo-lift-shadow: 0 1px 0 rgba(255, 255, 255, 0.07) inset, 0 24px 44px -20px rgba(5, 3, 14, 0.9), 0 8px 18px -10px rgba(196, 168, 245, 0.28);
+    --mo-glass-shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 18px 40px -28px rgba(8, 6, 20, 0.8);
+    --mo-pop-shadow: 0 32px 76px -26px rgba(5, 3, 14, 0.9), 0 8px 20px -10px rgba(196, 168, 245, 0.22);
 }
 
-/* ---------- 2. Матовые поверхности над фотографией ---------- */
+/* ---------- 2. Матовые поверхности над видео ---------- */
 
-/* Шапка: полупрозрачное матовое стекло, сквозь которое мягко просвечивает фон. */
 #siteNav {
     background: var(--mo-header-bg) !important;
     -webkit-backdrop-filter: blur(18px) saturate(1.35) !important;
     backdrop-filter: blur(18px) saturate(1.35) !important;
-    transition: background-color 0.4s ease, box-shadow 0.5s var(--mo-spring-soft) !important;
 }
 
-.nav-container {
-    background: transparent !important;
-}
-
-/* Крупные панели и карточки — «замороженное стекло»: 88% поверхности + blur. */
 .glass,
 .glass.lg-panel,
 .glass.lib-shell {
+    background: var(--mo-card-bg) !important;
+    -webkit-backdrop-filter: blur(20px) saturate(1.3) !important;
+    backdrop-filter: blur(20px) saturate(1.3) !important;
+    box-shadow: var(--mo-glass-shadow) !important;
+    border-color: var(--line) !important;
+    transition: box-shadow 0.6s var(--mo-spring-soft), border-color 0.35s ease, background-color 0.35s ease !important;
+}
+
+.mo-ready .card,
+.mo-ready .tile,
+.mo-ready .lg-card,
+.mo-ready .quick-link,
+.mo-ready .accordion-item,
+.mo-ready .news-item,
+.mo-ready .timeline-item,
+.mo-ready .person,
+.mo-ready .director-card,
+.mo-ready .admin-card {
     background-color: var(--mo-card-bg) !important;
-    background-image: none !important;
-    -webkit-backdrop-filter: blur(16px) saturate(1.25) !important;
-    backdrop-filter: blur(16px) saturate(1.25) !important;
-    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.45) inset, 0 18px 40px -30px rgba(12, 10, 40, 0.4) !important;
-    transition: border-color 0.3s ease, box-shadow 0.6s var(--mo-spring-soft), background-color 0.35s ease !important;
+    -webkit-backdrop-filter: blur(14px) saturate(1.25) !important;
+    backdrop-filter: blur(14px) saturate(1.25) !important;
+    box-shadow: var(--mo-card-shadow) !important;
+    transition: transform 0.7s var(--mo-spring), border-color 0.35s ease, box-shadow 0.7s var(--mo-spring-soft), background-color 0.4s ease !important;
 }
 
-html[data-theme="dark"] .glass,
-html[data-theme="dark"] .glass.lg-panel,
-html[data-theme="dark"] .glass.lib-shell {
-    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 22px 50px -30px rgba(0, 0, 0, 0.8) !important;
-}
-
-.card,
-.tile,
-.lg-card,
-.quick-link,
-.accordion-item,
-.news-item,
-.timeline-item,
-.person,
-.director-card,
-.admin-card {
-    background-color: var(--mo-card-bg) !important;
-    -webkit-backdrop-filter: blur(12px) saturate(1.2) !important;
-    backdrop-filter: blur(12px) saturate(1.2) !important;
-    transition: transform 0.65s var(--mo-spring), border-color 0.3s ease, box-shadow 0.65s var(--mo-spring-soft), background-color 0.35s ease !important;
-}
-
-/* ---------- 3. Кнопки и чипы: пружинный подъём, нажатие, магнит ---------- */
-
-.btn,
-.contact-action,
-.pill,
-.tag,
-.doc-chip,
-.doc-link,
-.gallery-tab,
-.calc-tab,
-.calc-reset,
-.brow-pill,
-.site-search-chip,
-.site-search-close,
-.lightbox-btn,
-.info-modal-close,
-.prof-close,
-.nav-more-btn,
-#themeToggle,
-#toolsToggle,
-#navSearchBtn,
-#mobileToggle,
-#adminThemeToggle {
-    transition: transform 0.55s var(--mo-spring), background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, box-shadow 0.55s var(--mo-spring-soft) !important;
-}
+/* ---------- 3. Кнопки, чипы, пиктограммы ---------- */
 
 .btn {
-    transform: translate3d(var(--mo-dx, 0px), var(--mo-dy, 0px), 0);
+    transition: transform 0.7s var(--mo-spring), box-shadow 0.6s var(--mo-spring-soft), background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease !important;
     will-change: transform;
 }
 
-.btn.ghost,
-.btn.secondary,
-.btn[data-ghost] {
-    --mo-blob: rgba(var(--mo-ink), 0.22);
+.btn:hover {
+    transform: translate3d(calc(var(--mo-dx, 0px) * 1.2), calc(var(--mo-dy, 0px) * 1.2 - 2px), 0) scale(1.045) rotate(-0.4deg) !important;
+    box-shadow: 0 16px 28px -14px rgba(var(--mo-ink), 0.72), 0 5px 12px -5px rgba(var(--mo-pink), 0.6) !important;
 }
 
-@media (hover: hover) and (pointer: fine) {
-    .btn:hover {
-        transform: translate3d(var(--mo-dx, 0px), calc(var(--mo-dy, 0px) - 2px), 0) scale(1.03) !important;
-        box-shadow: 0 12px 24px -14px rgba(var(--mo-ink), 0.75) !important;
-    }
-
-    .contact-action:hover,
-    .doc-chip:hover,
-    .doc-link:hover,
-    .gallery-tab:hover,
-    .calc-tab:hover,
-    .pill:hover,
-    .tag:hover,
-    .brow-pill:hover {
-        transform: translateY(-2px) !important;
-    }
-
-    .site-search-chip:hover,
-    .site-search-close:hover,
-    .lightbox-btn:hover,
-    .info-modal-close:hover,
-    .prof-close:hover,
-    .nav-more-btn:hover {
-        transform: translateY(-1px) scale(1.06) !important;
-    }
-
-    #themeToggle:hover,
-    #toolsToggle:hover,
-    #navSearchBtn:hover,
-    #mobileToggle:hover,
-    #adminThemeToggle:hover {
-        transform: translateY(-1px) scale(1.08) !important;
-    }
-
-    .btn.ghost:hover,
-    .btn.secondary:hover,
-    .btn[data-ghost]:hover {
-        box-shadow: none !important;
-    }
-}
-
-.btn:active,
-.contact-action:active,
-.pill:active,
-.tag:active,
-.doc-chip:active,
-.doc-link:active,
-.gallery-tab:active,
-.calc-tab:active,
-.calc-reset:active,
-.brow-pill:active,
-.site-search-chip:active,
-.site-search-close:active,
-.lightbox-btn:active,
-.info-modal-close:active,
-.prof-close:active,
-.nav-more-btn:active,
-#themeToggle:active,
-#toolsToggle:active,
-#navSearchBtn:active,
-#mobileToggle:active,
-#adminThemeToggle:active {
-    transform: scale(0.94) !important;
+.btn:active {
+    transform: translate3d(var(--mo-dx, 0px), var(--mo-dy, 0px), 0) scale(0.93) !important;
+    box-shadow: 0 4px 10px -6px rgba(var(--mo-ink), 0.5) !important;
     transition-duration: 0.12s !important;
 }
 
-/* ---------- 4. Карточки: пружинный lift + блик-подсветка у курсора ---------- */
+.contact-action,
+.brow-pill,
+.gallery-tab,
+.calc-tab,
+.calc-reset,
+.doc-chip,
+.site-search-chip,
+.site-search-close,
+.info-modal-close,
+.prof-close,
+.lightbox-btn,
+.nav-more-btn,
+.pill,
+.tag,
+.mod-tab,
+.auth-tab,
+.auth-close,
+.auth-submit,
+.tools-menu .tool-link {
+    transition: transform 0.55s var(--mo-spring), box-shadow 0.5s var(--mo-spring-soft), background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease !important;
+}
 
-@media (hover: hover) and (pointer: fine) {
-    .mo-ready .card:hover,
-    .mo-ready .tile:hover,
-    .mo-ready .lg-card:hover,
-    .mo-ready .quick-link:hover,
-    .mo-ready .accordion-item:hover,
-    .mo-ready .news-item:hover,
-    .mo-ready .timeline-item:hover,
-    .mo-ready .person:hover,
-    .mo-ready .director-card:hover,
-    .mo-ready .admin-card:hover {
-        transform: translate3d(0, -5px, 0) !important;
-        box-shadow: var(--mo-lift-shadow) !important;
-        background-color: var(--mo-card-bg-hover) !important;
-        background-image: radial-gradient(420px circle at var(--mo-mx, 50%) var(--mo-my, 0%), rgba(var(--mo-ink), 0.13), transparent 62%) !important;
-        border-color: var(--accent) !important;
-    }
+.contact-action:hover,
+.brow-pill:hover,
+.gallery-tab:hover,
+.calc-tab:hover,
+.calc-reset:hover,
+.doc-chip:hover,
+.site-search-chip:hover,
+.site-search-close:hover,
+.info-modal-close:hover,
+.prof-close:hover,
+.lightbox-btn:hover,
+[data-lb-close]:hover,
+[data-lb-prev]:hover,
+[data-lb-next]:hover,
+.nav-more-btn:hover,
+.pill:hover,
+.tag:hover,
+.mod-tab:hover,
+.auth-tab:hover,
+.auth-close:hover,
+.auth-submit:hover,
+.tools-menu .tool-link:hover {
+    transform: translate3d(0, -2px, 0) scale(1.045) !important;
+    box-shadow: 0 10px 20px -12px rgba(var(--mo-ink), 0.6) !important;
+}
 
-    .mo-ready .gallery-item:hover img {
-        transform: scale(1.04);
-    }
+.contact-action:active,
+.brow-pill:active,
+.gallery-tab:active,
+.calc-tab:active,
+.calc-reset:active,
+.doc-chip:active,
+.site-search-chip:active,
+.site-search-close:active,
+.info-modal-close:active,
+.prof-close:active,
+.lightbox-btn:active,
+[data-lb-close]:active,
+[data-lb-prev]:active,
+[data-lb-next]:active,
+.nav-more-btn:active,
+.pill:active,
+.tag:active,
+.mod-tab:active,
+.auth-tab:active,
+.auth-close:active,
+.auth-submit:active,
+.tools-menu .tool-link:active {
+    transform: scale(0.92) !important;
+    transition-duration: 0.1s !important;
+    box-shadow: none !important;
+}
+
+/* Кнопки-иконки в шапке */
+#siteNav .nav-search-btn,
+#siteNav .nav-tools-btn,
+#siteNav .theme-toggle,
+#siteNav .mobile-toggle,
+#siteNav .site-auth-btn,
+#siteNav .notify-btn {
+    transition: transform 0.55s var(--mo-spring), box-shadow 0.5s var(--mo-spring-soft), background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease !important;
+}
+
+#siteNav .nav-search-btn:hover,
+#siteNav .nav-tools-btn:hover,
+#siteNav .nav-tools-btn[aria-expanded="true"],
+#siteNav .theme-toggle:hover,
+#siteNav .mobile-toggle:hover,
+#siteNav .site-auth-btn:hover,
+#siteNav .notify-btn:hover {
+    transform: translate3d(0, -2px, 0) scale(1.07) rotate(-2deg) !important;
+    box-shadow: 0 10px 18px -10px rgba(var(--mo-ink), 0.6) !important;
+}
+
+#siteNav .nav-search-btn:active,
+#siteNav .nav-tools-btn:active,
+#siteNav .theme-toggle:active,
+#siteNav .mobile-toggle:active,
+#siteNav .site-auth-btn:active,
+#siteNav .notify-btn:active {
+    transform: scale(0.9) !important;
+    transition-duration: 0.1s !important;
+}
+
+/* Иконки-плитки в карточках */
+.icon-tile {
+    transition: transform 0.7s var(--mo-spring), box-shadow 0.5s var(--mo-spring-soft), background-color 0.4s ease !important;
+}
+
+.mo-ready .tile:hover .icon-tile,
+.mo-ready .card:hover .icon-tile,
+.mo-ready .quick-link:hover .icon-tile {
+    transform: translate3d(0, -2px, 0) scale(1.14) rotate(-8deg) !important;
+    box-shadow: 0 10px 18px -12px rgba(var(--mo-ink), 0.65) !important;
+}
+
+.tile-arrow {
+    transition: transform 0.65s var(--mo-spring), opacity 0.3s ease !important;
+}
+
+.mo-ready .tile:hover .tile-arrow,
+.mo-ready .card:hover .tile-arrow,
+.mo-ready .quick-link:hover .tile-arrow {
+    transform: translate3d(3px, -3px, 0) rotate(6deg) scale(1.2) !important;
+    opacity: 1 !important;
+}
+
+/* ---------- 4. Карточки: подъём, наклон за курсором, блик-прожектор ---------- */
+
+.mo-ready .tile:hover,
+.mo-ready .card:hover,
+.mo-ready .lg-card:hover,
+.mo-ready .quick-link:hover,
+.mo-ready .director-card:hover,
+.mo-ready .admin-card:hover,
+.mo-ready .person:hover {
+    transform: perspective(1000px) translate3d(0, var(--mo-lift, -6px), 0) rotateX(var(--mo-tx, 0deg)) rotateY(var(--mo-ty, 0deg)) scale(1.014) !important;
+    box-shadow: var(--mo-lift-shadow) !important;
+    background-color: var(--mo-card-bg-hover) !important;
+    background-image: radial-gradient(460px circle at var(--mo-mx, 50%) var(--mo-my, 0%), rgba(var(--mo-ink), 0.17), rgba(var(--mo-pink), 0.1) 42%, transparent 70%) !important;
+    border-color: var(--accent) !important;
+}
+
+.mo-ready .accordion-item:hover,
+.mo-ready .news-item:hover,
+.mo-ready .timeline-item:hover {
+    transform: translate3d(0, -3px, 0) !important;
+    box-shadow: var(--mo-lift-shadow) !important;
+    background-color: var(--mo-card-bg-hover) !important;
+    background-image: linear-gradient(100deg, rgba(var(--mo-ink), 0.1), rgba(var(--mo-pink), 0.08) 55%, transparent 85%) !important;
+    border-color: var(--accent) !important;
 }
 
 .gallery-item img {
-    transition: transform 0.8s var(--mo-spring-soft) !important;
+    transition: transform 1.1s var(--mo-spring-soft) !important;
 }
 
-/* ---------- 5. Жидкие блики и волны нажатия ---------- */
+.mo-ready .gallery-item:hover img {
+    transform: scale(1.07) rotate(0.5deg) !important;
+}
+
+/* ---------- 5. Liquid-слой: капля-блик и волна от нажатия ---------- */
 
 .mo-liquid {
     position: relative;
     isolation: isolate;
     overflow: hidden;
-    -webkit-tap-highlight-color: transparent;
 }
 
-.mo-blob {
+.mo-liquid > .mo-blob {
     position: absolute;
     inset: 0;
     z-index: -1;
     border-radius: inherit;
     pointer-events: none;
-    background: radial-gradient(circle 90px at var(--mo-x, 50%) var(--mo-y, 50%), var(--mo-blob, rgba(var(--mo-ink), 0.2)), transparent 72%);
     opacity: 0;
-    transition: opacity 0.4s ease;
+    transition: opacity 0.35s ease;
+    background: radial-gradient(120px circle at var(--mo-x, 50%) var(--mo-y, 50%), rgba(var(--mo-ink), 0.3), rgba(var(--mo-pink), 0.2) 42%, transparent 74%);
 }
 
-.mo-liquid.is-mo-hover .mo-blob {
+.mo-liquid.is-mo-hover > .mo-blob {
     opacity: 1;
 }
 
-.mo-ripple {
+.mo-liquid > .mo-ripple {
     position: absolute;
     left: var(--mo-rx, 50%);
     top: var(--mo-ry, 50%);
-    width: 18px;
-    height: 18px;
-    margin: -9px 0 0 -9px;
-    z-index: -1;
+    width: 20px;
+    height: 20px;
+    margin: -10px 0 0 -10px;
     border-radius: 50%;
     pointer-events: none;
-    background: radial-gradient(circle, var(--mo-blob, rgba(var(--mo-ink), 0.34)) 0%, transparent 70%);
-    animation: mo-ripple 0.75s var(--mo-liquid) forwards;
+    z-index: -1;
+    background: radial-gradient(circle, rgba(var(--mo-pink), 0.6), rgba(var(--mo-ink), 0.26) 55%, transparent 72%);
+    transform: scale(0.2);
+    opacity: 0.95;
+    animation: mo-ripple 0.9s var(--mo-out) forwards;
 }
 
 @keyframes mo-ripple {
-    0% { transform: scale(0.2); opacity: 0.85; }
-    55% { opacity: 0.5; }
-    100% { transform: scale(12); opacity: 0; }
+    0% { transform: scale(0.2); opacity: 0.95; }
+    55% { opacity: 0.55; }
+    100% { transform: scale(16); opacity: 0; }
 }
 
-/* ---------- 6. Жидкий индикатор навигации ---------- */
+/* ---------- 6. Навигация: «капля», скользящая за ссылкой ---------- */
 
 .mo-nav-drop {
     display: none;
+    position: absolute;
+    left: 0;
+    top: 0;
+    height: 34px;
+    width: 0;
+    border-radius: 10px;
+    background:
+        radial-gradient(120% 170% at 30% 0%, rgba(255, 255, 255, 0.62), transparent 58%),
+        linear-gradient(180deg, rgba(var(--mo-ink), 0.22), rgba(var(--mo-pink), 0.17));
+    box-shadow: inset 0 0 0 1px rgba(var(--mo-ink), 0.24), 0 10px 18px -10px rgba(var(--mo-ink), 0.55);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 0;
+    transition: opacity 0.35s ease;
+    will-change: transform, width;
+}
+
+.mo-nav-drop.is-on {
+    opacity: 1;
 }
 
 @media (min-width: 951px) {
-    #siteNav .nav-links {
-        position: relative !important;
-    }
-
-    #siteNav .nav-links > li {
-        position: relative;
-        z-index: 1;
-    }
-
-    #siteNav .nav-links a {
-        position: relative;
-        z-index: 1;
-    }
-
-    /* На широком экране фон-«пилюля» под ссылкой рисуется жидким индикатором. */
-    .mo-ready #siteNav .nav-links a:hover {
-        background: transparent !important;
-    }
-
-    .mo-nav-drop {
-        display: block;
-        position: absolute;
-        left: 0;
-        top: 2px;
-        height: 32px;
-        width: 0;
-        z-index: 0;
-        border-radius: 10px;
-        pointer-events: none;
-        opacity: 0;
-        background:
-            radial-gradient(120% 160% at 30% 0%, rgba(255, 255, 255, 0.5), transparent 55%),
-            linear-gradient(180deg, rgba(var(--mo-ink), 0.2), rgba(var(--mo-ink), 0.08));
-        box-shadow: inset 0 0 0 1px rgba(var(--mo-ink), 0.18), 0 6px 14px -8px rgba(var(--mo-ink), 0.5);
-        transition: opacity 0.35s ease;
-        will-change: transform, width;
-    }
-
-    .mo-nav-drop.is-on {
-        opacity: 1;
-    }
+    .mo-nav-drop { display: block; }
 }
 
-html[data-theme="dark"] .mo-nav-drop {
-    background:
-        radial-gradient(120% 160% at 30% 0%, rgba(255, 255, 255, 0.16), transparent 55%),
-        linear-gradient(180deg, rgba(var(--mo-ink), 0.26), rgba(var(--mo-ink), 0.1));
-    box-shadow: inset 0 0 0 1px rgba(var(--mo-ink), 0.34), 0 8px 18px -8px rgba(0, 0, 0, 0.6);
+#siteNav .nav-links {
+    position: relative;
 }
 
-/* ---------- 7. Появление при прокрутке ---------- */
+#siteNav .nav-links > li {
+    position: relative;
+    z-index: 1;
+}
 
-.mo-reveal {
+.mo-ready #siteNav .nav-links a:hover {
+    background: transparent !important;
+    color: var(--accent-ink) !important;
+}
+
+/* ---------- 7. Появление контента: каскадный «пазл» с пружиной ---------- */
+
+.mo-ready .mo-reveal {
     opacity: 0;
-    transform: translate3d(0, 28px, 0) scale(0.992);
-    transition: opacity 0.55s ease var(--mo-delay, 0ms), transform 0.95s var(--mo-spring-soft) var(--mo-delay, 0ms);
+    transform: perspective(900px) translate3d(var(--mo-x0, 0px), var(--mo-y0, 36px), 0) rotateX(var(--mo-rx0, 0deg)) rotateZ(var(--mo-rz0, 0deg)) scale(var(--mo-s0, 0.94));
+    filter: blur(var(--mo-blur0, 5px));
+    transform-origin: 50% 65%;
+    transition: opacity 0.62s ease var(--mo-delay, 0ms), transform 1.05s var(--mo-spring) var(--mo-delay, 0ms), filter 0.78s ease var(--mo-delay, 0ms) !important;
+    will-change: transform, opacity, filter;
 }
 
-.mo-reveal.mo-in {
+.mo-ready .mo-reveal.mo-in {
     opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
+    transform: perspective(900px) translate3d(0, 0, 0) rotateX(0deg) rotateZ(0deg) scale(1);
+    filter: blur(0);
 }
 
-/* Если элемент — карточка, при наведении после появления пружина lift остаётся сильнее. */
-.mo-ready .mo-reveal.mo-in.card:hover,
-.mo-ready .mo-reveal.mo-in.tile:hover,
-.mo-ready .mo-reveal.mo-in.admin-card:hover {
-    transform: translate3d(0, -5px, 0) !important;
+/* после завершения появления — обычные spring-переходы для hover */
+.mo-ready .mo-reveal.mo-done {
+    transition: transform 0.7s var(--mo-spring), border-color 0.35s ease, box-shadow 0.7s var(--mo-spring-soft), background-color 0.4s ease !important;
+    transition-delay: 0ms !important;
+    filter: none;
+    will-change: auto;
 }
 
-/* ---------- 8. Смена страницы SPA ---------- */
+/* Заголовок секции «выезжает» со скосом */
+.mo-ready .mo-reveal.mo-in .section-title {
+    animation: mo-title-in 0.95s var(--mo-spring-soft) backwards;
+    animation-delay: calc(var(--mo-delay, 0ms) + 70ms);
+}
 
-@keyframes mo-page-in {
-    0% { opacity: 0; transform: translate3d(0, 18px, 0) scale(0.994); }
+@keyframes mo-title-in {
+    0% { opacity: 0; transform: translate3d(-26px, 0, 0) skewX(-8deg); }
+    55% { opacity: 1; }
+    100% { opacity: 1; transform: translate3d(0, 0, 0) skewX(0deg); }
+}
+
+.mo-ready .mo-reveal.mo-in .section-subtitle {
+    animation: mo-sub-in 0.85s var(--mo-out) backwards;
+    animation-delay: calc(var(--mo-delay, 0ms) + 150ms);
+}
+
+@keyframes mo-sub-in {
+    0% { opacity: 0; transform: translate3d(-14px, 0, 0); }
     100% { opacity: 1; transform: none; }
 }
 
-.mo-ready .page:not([hidden]) {
-    animation: mo-page-in 0.62s var(--mo-spring-soft) both;
+/* Пиктограммы «выпрыгивают» с пружиной */
+.mo-ready .mo-reveal.mo-in .icon-tile {
+    animation: mo-icon-pop 0.9s var(--mo-spring-strong) backwards;
+    animation-delay: calc(var(--mo-delay, 0ms) + 240ms);
 }
 
-/* ---------- 9. Аккордеон, формы, галерея ---------- */
+@keyframes mo-icon-pop {
+    0% { opacity: 0; transform: scale(0.3) rotate(-28deg); }
+    55% { opacity: 1; transform: scale(1.14) rotate(7deg); }
+    100% { opacity: 1; transform: scale(1) rotate(0deg); }
+}
+
+.mo-ready .mo-reveal.mo-in .tile-arrow {
+    animation: mo-arrow-nudge 0.8s var(--mo-spring) backwards;
+    animation-delay: calc(var(--mo-delay, 0ms) + 330ms);
+}
+
+@keyframes mo-arrow-nudge {
+    0% { opacity: 0; transform: translate3d(-10px, 10px, 0) scale(0.4); }
+    100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+/* Фото в галерее «проявляются» лёгким поворотом */
+.mo-ready .mo-reveal.mo-in .gallery-item img {
+    animation: mo-photo-in 1.15s var(--mo-spring-soft) backwards;
+    animation-delay: calc(var(--mo-delay, 0ms) + 120ms);
+}
+
+@keyframes mo-photo-in {
+    0% { opacity: 0; transform: scale(1.12) rotate(1.2deg); }
+    100% { opacity: 1; transform: scale(1) rotate(0deg); }
+}
+
+/* Кнопки, вкладки и чипы появляются пружинным «поп» с каскадом (--mo-bd задаёт JS) */
+@keyframes mo-btn-pop {
+    0% { opacity: 0; transform: translate3d(0, 16px, 0) scale(0.62) rotate(-4deg); }
+    60% { opacity: 1; }
+    100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1) rotate(0deg); }
+}
+
+.mo-ready.mo-go .page:not([hidden]) :is(.btn, .contact-action, .gallery-tab, .calc-tab, .calc-reset, .doc-chip) {
+    animation: mo-btn-pop 0.8s var(--mo-spring-strong) backwards;
+    animation-delay: calc(var(--mo-bd, 0) * 55ms + 170ms);
+}
+
+/* Строки списков, плиток и таблиц подключаются с увеличенной задержкой JS */
+.mo-ready .mo-reveal.mo-in:is(.tile, .card, .person, .admin-card) .card-title,
+.mo-ready .mo-reveal.mo-in:is(.tile) .tile-title {
+    animation: mo-sub-in 0.7s var(--mo-out) backwards;
+    animation-delay: calc(var(--mo-delay, 0ms) + 110ms);
+}
+
+/* ---------- 8. Смена внутренней страницы ---------- */
+
+@keyframes mo-page-in {
+    0% { opacity: 0; transform: translate3d(0, 20px, 0) scale(0.985); }
+    100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+.mo-ready.mo-go .page:not([hidden]) {
+    animation: mo-page-in 0.72s var(--mo-spring-soft) both;
+}
+
+/* ---------- 9. Аккордеон и формы ---------- */
 
 .accordion-content {
-    transition: max-height 0.65s var(--mo-spring), padding 0.45s ease !important;
-}
-
-.accordion-item.open {
-    transform: translate3d(0, -1px, 0);
+    transition: max-height 0.7s var(--mo-spring), padding-bottom 0.5s ease !important;
 }
 
 .accordion-arrow {
-    transition: transform 0.65s var(--mo-spring) !important;
+    display: inline-block;
+    transition: transform 0.65s var(--mo-spring), color 0.3s ease !important;
 }
 
 .accordion-item.open .accordion-arrow {
-    transform: rotate(180deg);
+    transform: rotate(-180deg) scale(1.15);
+    color: var(--accent-ink) !important;
 }
 
-.accordion-header {
-    transition: color 0.25s ease, background-color 0.25s ease !important;
-}
-
-.accordion-header:hover {
-    color: var(--accent) !important;
+.mo-ready .accordion-item.open {
+    border-color: var(--accent) !important;
 }
 
 .form-row input,
 .form-row textarea,
 .form-row select,
-.contact-form input,
-.contact-form textarea,
 .prof-form input,
-.auth-form input,
-.auth-form select,
-.calc-input,
-.admin-card input,
-.admin-card select,
-.admin-card textarea,
-.lib-input,
-.forum-input,
-#libSearch,
-#forumSearch {
-    transition: border-color 0.3s ease, box-shadow 0.55s var(--mo-spring-soft), background-color 0.3s ease !important;
+.prof-form textarea {
+    transition: border-color 0.25s ease, box-shadow 0.45s var(--mo-spring-soft), background-color 0.25s ease !important;
 }
 
 .form-row input:focus,
 .form-row textarea:focus,
-.contact-form input:focus,
-.contact-form textarea:focus,
-.prof-form input:focus,
-.auth-form input:focus,
-.calc-input:focus,
-.admin-card input:focus,
-.admin-card select:focus,
-.admin-card textarea:focus {
-    box-shadow: 0 0 0 4px rgba(var(--mo-ink), 0.17) !important;
+.form-row select:focus,
+.prof-form input:focus-visible,
+.prof-form textarea:focus-visible {
+    box-shadow: 0 0 0 4px rgba(var(--mo-ink), 0.18) !important;
 }
 
-/* Переключение темы: лёгкий «вдох» иконки. */
-#themeToggle.is-spinning svg,
-#adminThemeToggle.is-spinning svg {
-    animation: mo-theme-wiggle 0.7s var(--mo-spring) both;
+/* ---------- 10. Pop-пружина: поиск, модалки, меню, уведомления, лайтбокс ---------- */
+
+@keyframes mo-pop {
+    0% { opacity: 0; transform: translate3d(0, 28px, 0) scale(0.86) rotate(-1.4deg); }
+    55% { opacity: 1; }
+    100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1) rotate(0deg); }
+}
+
+@keyframes mo-pop-top {
+    0% { opacity: 0; transform: translate3d(0, -18px, 0) scale(0.88) rotate(1.2deg); }
+    55% { opacity: 1; }
+    100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1) rotate(0deg); }
+}
+
+@keyframes mo-pop-right {
+    0% { opacity: 0; transform: translate3d(18px, -10px, 0) scale(0.86); }
+    55% { opacity: 1; }
+    100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+.site-search.is-open .site-search-card {
+    transform-origin: 50% 0%;
+    animation: mo-pop-top 0.66s var(--mo-spring) both;
+}
+
+.info-modal.is-open .info-modal-card {
+    animation: mo-pop 0.68s var(--mo-spring) both;
+}
+
+.director-modal.is-open .director-modal-card {
+    animation: mo-pop 0.68s var(--mo-spring) both;
+}
+
+.auth-modal.is-open .auth-card {
+    animation: mo-pop 0.68s var(--mo-spring) both;
+}
+
+.prof-modal.is-open .prof-card {
+    animation: mo-pop 0.68s var(--mo-spring) both;
+}
+
+.tools-menu.is-open {
+    transform-origin: 100% 0;
+    animation: mo-pop-top 0.55s var(--mo-spring) both;
+}
+
+.nav-more.is-open .nav-more-list {
+    transform-origin: 100% 0;
+    animation: mo-pop-top 0.5s var(--mo-spring) both;
+}
+
+.notify-panel:not([hidden]) {
+    transform-origin: 100% 0;
+    animation: mo-pop-right 0.55s var(--mo-spring) both;
+}
+
+/* Пункты «подробнее» в hero-бровке — волной */
+.page-brow.is-open .brow-list .pill {
+    animation: mo-pop 0.55s var(--mo-spring) backwards;
+    animation-delay: calc(var(--i, 0) * 55ms);
+}
+
+/* Уведомления и подсказки */
+.notify-item {
+    transition: transform 0.5s var(--mo-spring-soft), background-color 0.25s ease, border-color 0.25s ease !important;
+}
+
+.notify-item:hover {
+    transform: translate3d(3px, 0, 0) !important;
+}
+
+.toast,
+.kb-toast,
+.s73-toast {
+    animation: mo-pop-top 0.55s var(--mo-spring) both;
+}
+
+/* Лайтбокс: фото «выплывает» с пружиной */
+.lightbox.is-open #lightboxImg,
+.lightbox.is-open img {
+    animation: mo-pop 0.6s var(--mo-spring) both;
+}
+
+/* Читалка библиотеки: карточка раскрывается пружиной */
+.reader.is-open {
+    animation: mo-pop 0.62s var(--mo-spring) both;
+}
+
+/* ---------- 11. Liquid-переход темы (View Transitions) ---------- */
+
+@supports (view-transition-name: root) {
+    /* старый снимок остаётся под новым; новый раскрывается кругом из кнопки темы */
+    :root {
+        --mo-vtx: 50vw;
+        --mo-vty: 50vh;
+        --mo-vt-r: 140vmax;
+    }
+
+    ::view-transition-old(root) {
+        animation: none;
+        z-index: 1;
+    }
+
+    ::view-transition-new(root) {
+        animation: mo-vt-reveal 0.9s var(--mo-spring-soft) both;
+        z-index: 2;
+    }
+
+    #themeToggle.is-spinning svg,
+    #adminThemeToggle.is-spinning svg {
+        animation: mo-theme-wiggle 0.8s var(--mo-spring) both;
+    }
+}
+
+@keyframes mo-vt-reveal {
+    0% { clip-path: circle(0px at var(--mo-vtx, 50vw) var(--mo-vty, 50vh)); }
+    100% { clip-path: circle(var(--mo-vt-r, 140vmax) at var(--mo-vtx, 50vw) var(--mo-vty, 50vh)); }
 }
 
 @keyframes mo-theme-wiggle {
     0% { transform: rotate(0deg) scale(1); }
-    45% { transform: rotate(140deg) scale(0.86); }
-    100% { transform: rotate(360deg) scale(1); }
+    35% { transform: rotate(-28deg) scale(1.2); }
+    65% { transform: rotate(22deg) scale(0.95); }
+    100% { transform: rotate(0deg) scale(1); }
 }
 
-/* ---------- 10. Модальные окна и всплывающие панели (spring pop) ---------- */
-
-@keyframes mo-pop {
-    0% { opacity: 0; transform: translate3d(0, 22px, 0) scale(0.9); }
-    100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
-}
-
-@keyframes mo-fade-in {
-    from { opacity: 0; }
-    to { opacity: 1; }
-}
-
-/* Глобальный поиск */
-.site-search-card {
-    transform: translate3d(0, 20px, 0) scale(0.92) !important;
-    transition: transform 0.65s var(--mo-spring) !important;
-    will-change: transform;
-}
-
-.site-search.is-open .site-search-card {
-    transform: translate3d(0, 0, 0) scale(1) !important;
-    box-shadow: var(--mo-pop-shadow) !important;
-}
-
-.site-search.is-open .site-search-backdrop {
-    animation: mo-fade-in 0.35s ease both;
-}
-
-/* Информационная модалка и профиль */
-.info-modal-card,
-.prof-card {
-    transform: translate3d(0, 26px, 0) scale(0.9) !important;
-    transition: transform 0.65s var(--mo-spring) !important;
-    will-change: transform;
-}
-
-.info-modal.is-open .info-modal-card,
-.prof-modal.is-open .prof-card,
-.director-modal.is-open .director-modal-card,
-.director-modal.is-open .info-modal-card {
-    transform: translate3d(0, 0, 0) scale(1) !important;
-    box-shadow: var(--mo-pop-shadow) !important;
-}
-
-.info-modal.is-open .info-modal-backdrop,
-.prof-modal.is-open .prof-backdrop,
-.director-modal.is-open .modal-backdrop {
-    animation: mo-fade-in 0.35s ease both;
-}
-
-/* Авторизация */
-.auth-modal.is-open .auth-card {
-    animation: mo-pop 0.65s var(--mo-spring) both;
-}
-
-.auth-modal.is-open .auth-backdrop,
-.auth-modal.is-open::before {
-    animation: mo-fade-in 0.35s ease both;
-}
-
-/* Меню «Инструменты» и «подробнее» hero */
-.tools-menu {
-    transform: translate3d(0, -14px, 0) scale(0.9);
-    transform-origin: top right;
-    transition: opacity 0.28s ease, transform 0.6s var(--mo-spring) !important;
-}
-
-.tools-menu.is-open {
-    transform: translate3d(0, 0, 0) scale(1);
-}
-
-.page-brow.is-open .brow-list .pill {
-    animation: mo-pop 0.55s var(--mo-spring) both;
-    animation-delay: calc(var(--i, 0) * 55ms);
-}
-
-.nav-more.is-open .nav-more-list {
-    animation: mo-pop 0.55s var(--mo-spring) both;
-    transform-origin: top right;
-}
-
-.notify-panel:not([hidden]) {
-    animation: mo-pop 0.55s var(--mo-spring) both;
-    transform-origin: top right;
-    box-shadow: var(--mo-pop-shadow) !important;
-}
-
-/* Лайтбокс и читалка */
-#lightbox.is-open #lightboxImg,
-#lightbox.is-open.lightbox .lightbox-img {
-    animation: mo-pop 0.6s var(--mo-spring) both;
-}
-
-.lightbox-overlay,
-#lightbox .lightbox-backdrop {
-    animation: mo-fade-in 0.3s ease both;
-}
-
-.reader.is-open {
-    animation: mo-pop 0.6s var(--mo-spring-soft) both;
-}
-
-/* Всплывающие сообщения (toast), если есть */
-.toast,
-.kb-toast {
-    animation: mo-pop 0.55s var(--mo-spring) both;
-}
-
-/* ---------- 11. Смена темы: круговая View Transition ---------- */
-
-@supports (view-transition-name: root) {
-    ::view-transition-old(root),
-    ::view-transition-new(root) {
-        animation: none;
-        mix-blend-mode: normal;
-    }
-
-    ::view-transition-old(root) {
-        z-index: 0;
-    }
-
-    ::view-transition-new(root) {
-        z-index: 1;
-        animation: mo-vt-reveal 0.85s var(--mo-liquid) both;
-    }
-
-    @keyframes mo-vt-reveal {
-        from { clip-path: circle(0px at var(--mo-vtx, 50%) var(--mo-vty, 50%)); }
-        to { clip-path: circle(var(--mo-vt-r, 150vmax) at var(--mo-vtx, 50%) var(--mo-vty, 50%)); }
-    }
-}
-
-/* ---------- 12. Прелоадер: spring-вход, liquid-морфинг, растворение ---------- */
-
-.preloader {
-    transition: opacity 0.62s var(--mo-liquid), transform 0.75s var(--mo-spring-soft), filter 0.62s ease, visibility 0s linear 0s !important;
-}
+/* ---------- 12. Прелоадер: пружинный вход и «жидкий» морфинг ---------- */
 
 .preloader.is-done {
-    opacity: 0;
-    visibility: hidden;
     transform: scale(1.08);
     filter: blur(6px);
-    transition: opacity 0.62s ease, transform 0.78s var(--mo-spring-soft), filter 0.62s ease, visibility 0s linear 0.8s !important;
+    transition: opacity 0.55s ease, transform 0.75s var(--mo-liquid), filter 0.6s ease, visibility 0s 0.72s !important;
 }
 
-/* Ядро «выпрыгивает» пружиной */
-.preloader .pl-core {
+.mo-ready .pl-core {
     animation: pl-core-spring 1.05s var(--mo-spring-strong) both;
 }
 
 @keyframes pl-core-spring {
-    0% { transform: scale(0.12); opacity: 0; }
-    55% { opacity: 1; }
+    0% { transform: scale(0.08); opacity: 0; }
+    45% { opacity: 1; }
+    68% { transform: scale(1.12); opacity: 1; }
     100% { transform: scale(1); opacity: 1; }
 }
 
-/* Фигуры на орбитах появляются каскадом с пружиной (--i выставляет motion.js) */
-.preloader .pl-rotor .pl-shape,
-.preloader .pl-rotor .pl-dot,
-.preloader .pl-rotor .pl-ringlet {
+.mo-ready .pl-rotor .pl-shape,
+.mo-ready .pl-rotor .pl-dot,
+.mo-ready .pl-rotor .pl-ringlet {
     animation: pl-spring-in 0.95s var(--mo-spring-strong) backwards;
     animation-delay: calc(var(--i, 0) * 34ms + 90ms);
 }
 
 @keyframes pl-spring-in {
-    0% { scale: 0; }
-    100% { scale: 1; }
+    0% { scale: 0; opacity: 0; }
+    100% { scale: 1; opacity: 1; }
 }
 
-/* Квадраты и ромбы «текут»: бордер-радиус плавно перетекает */
-.preloader .pl-sq {
-    animation: pl-morph 7s ease-in-out infinite alternate;
-    animation-delay: calc(var(--i, 0) * -1.1s);
+/* «Жидкие» квадраты: скругления плавно перетекают */
+.mo-ready .pl-rotor .pl-sq {
+    animation: pl-spring-in 0.95s var(--mo-spring-strong) backwards, pl-morph 7s ease-in-out infinite alternate;
+    animation-delay: calc(var(--i, 0) * 34ms + 90ms), calc(-1.1s * var(--i, 0));
 }
 
 @keyframes pl-morph {
     0% { border-radius: 18%; }
-    50% { border-radius: 46% 54% 40% 60% / 52% 44% 56% 48%; }
-    100% { border-radius: 18%; }
+    100% { border-radius: 46% 54% 40% 60% / 52% 44% 56% 48%; }
 }
 
-/* Подпись и статус */
-.preloader-caption {
-    animation: pl-caption-spring 1s var(--mo-spring) both 0.4s !important;
+.mo-ready .preloader-caption {
+    animation: pl-caption-spring 1s var(--mo-spring) both;
+    animation-delay: 0.4s;
 }
 
 @keyframes pl-caption-spring {
-    0% { opacity: 0; transform: translate3d(0, 22px, 0) scale(0.94); }
-    100% { opacity: 1; transform: none; }
+    0% { opacity: 0; transform: translate3d(0, 20px, 0) scale(0.92); }
+    100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
 }
 
-.preloader-caption .pl-caption-status {
-    animation: mo-fade-in 0.6s ease both 0.75s;
-}
-
-/* ---------- 13. prefers-reduced-motion ---------- */
+/* ---------- 13. Доступность: без анимаций ---------- */
 
 @media (prefers-reduced-motion: reduce) {
-    *,
-    *::before,
-    *::after {
-        animation: none !important;
-        transition: none !important;
-    }
-
-    html {
-        scroll-behavior: auto !important;
-    }
-
-    .mo-reveal {
-        opacity: 1 !important;
-        transform: none !important;
-    }
-
     .mo-blob,
     .mo-ripple,
     .mo-nav-drop {
         display: none !important;
     }
-
+    .mo-reveal {
+        opacity: 1 !important;
+        transform: none !important;
+        filter: none !important;
+    }
     .btn,
-    .site-search-card,
-    .info-modal-card,
-    .prof-card,
-    .tools-menu {
+    .btn:hover,
+    .contact-action:hover,
+    .brow-pill:hover,
+    .gallery-tab:hover,
+    .calc-tab:hover,
+    .doc-chip:hover,
+    .pill:hover,
+    .tag:hover,
+    .auth-tab:hover,
+    .auth-submit:hover,
+    #siteNav .nav-search-btn:hover,
+    #siteNav .nav-tools-btn:hover,
+    #siteNav .theme-toggle:hover,
+    #siteNav .mobile-toggle:hover,
+    #siteNav .site-auth-btn:hover,
+    #siteNav .notify-btn:hover {
         transform: none !important;
     }
-
-    .preloader.is-done {
+    .preloader {
         transform: none !important;
         filter: none !important;
     }

@@ -37,7 +37,7 @@
   function avatarOf(u) {
     if (!u) return '<span class="fp-avatar">?</span>';
     if (u.avatar) return '<span class="fp-avatar"><img src="' + esc(u.avatar) + '" alt=""></span>';
-    return '<span class="fp-avatar" style="background:' + esc(u.color || '#3d47b8') + '">' + esc(A.initials(u.name)) + '</span>';
+    return '<span class="fp-avatar" style="background:' + esc(u.color || '#7f55c4') + '">' + esc(A.initials(u.name)) + '</span>';
   }
   function canTopicDelete(t) {
     var me = state.me;

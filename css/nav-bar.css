@@ -114,7 +114,7 @@
 
 [data-theme="dark"] #siteNav .nav-more-list a:hover,
 [data-theme="dark"] #siteNav .nav-more-list a.active {
-    background: rgba(154, 160, 255, 0.16);
+    background: rgba(196, 168, 245, 0.16);
 }
 
 /* в «компактной» зоне (см. nav-search.css) панель уже узкая —

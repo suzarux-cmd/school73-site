@@ -171,8 +171,8 @@
         var size = (N + quiet * 2) * scale;
         canvas.width = size; canvas.height = size;
         var ctx = canvas.getContext('2d');
-        ctx.fillStyle = '#f7f8fe'; ctx.fillRect(0, 0, size, size);
-        ctx.fillStyle = '#171b3a';
+        ctx.fillStyle = '#fdf8ff'; ctx.fillRect(0, 0, size, size);
+        ctx.fillStyle = '#2a2142';
         for (var r = 0; r < N; r++) for (var c = 0; c < N; c++) {
             if (M[r][c]) ctx.fillRect((c + quiet) * scale, (r + quiet) * scale, scale, scale);
         }

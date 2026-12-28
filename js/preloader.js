@@ -23,6 +23,8 @@
         setTimeout(function () {
             pl.classList.add('is-done');
             body.classList.remove('pl-lock');
+            // Событие для слоя движения: после него запускается появление контента.
+            try { document.dispatchEvent(new CustomEvent('s73:preload-done')); } catch (e) { /* старые браузеры */ }
             setTimeout(function () {
                 if (pl && pl.parentNode) pl.parentNode.removeChild(pl);
             }, FADE);

@@ -2,62 +2,62 @@
    css/admin.css — строгий официальный стиль панели управления (admin.html)
    Подключается ПОСЛЕ style.css / extras.css / library.css и ПЕРЕД official.css.
    Самодостаточен: собственные переменные --adm-* с официальной палитрой.
-   Светлая тема: bg #e8eaf8, surface #f5f6fd, text #171b3a, muted #5a6187,
-                 accent #3d47b8, accent-dark #2b3390, accent-soft #e1e4fa, line #d6daf0.
-   Тёмная тема (html[data-theme="dark"]): bg #05040d, surface #100f22, text #ecebfa,
-                 muted #8f90b8, accent #9aa0ff, accent-soft #201f4d, line #272650.
+   Светлая тема: bg #efe7f7, surface #fbf7fe, text #2a2142, muted #6f6190,
+                 accent #7f55c4, accent-dark #5c389e, accent-soft #ede1fb, line #e2d3f1.
+   Тёмная тема (html[data-theme="dark"]): bg #17132a, surface #221c38, text #f3eefc,
+                 muted #ada3c9, accent #c4a8f5, accent-soft #3a2d5c, line #3c3159.
    Без стекла, размытий и градиентов; палитра прелоадера; шрифт Onest.
    ========================================================================== */
 
 :root {
-  --adm-bg: #e8eaf8;
-  --adm-surface: #f5f6fd;
-  --adm-surface-2: #e6e9f7;
-  --adm-text: #171b3a;
-  --adm-text-soft: #343a60;
-  --adm-muted: #5a6187;
-  --adm-accent: #3d47b8;
-  --adm-accent-dark: #2b3390;
-  --adm-accent-soft: #e1e4fa;
-  --adm-line: #d6daf0;
-  --adm-line-strong: #aeb6de;
-  --adm-focus: rgba(61, 71, 184, 0.18);
-  --adm-ok: #2b3390;
-  --adm-ok-soft: #e1e4fa;
-  --adm-danger: #2b3390;
-  --adm-danger-soft: #f1e4fb;
-  --adm-topbar: #2b3390;
-  --adm-topbar-line: #050510;
-  --adm-btn-bg: #3d47b8;
-  --adm-btn-bg-hover: #2b3390;
+  --adm-bg: #efe7f7;
+  --adm-surface: #fbf7fe;
+  --adm-surface-2: #f1e8f9;
+  --adm-text: #2a2142;
+  --adm-text-soft: #4a3d66;
+  --adm-muted: #6f6190;
+  --adm-accent: #7f55c4;
+  --adm-accent-dark: #5c389e;
+  --adm-accent-soft: #ede1fb;
+  --adm-line: #e2d3f1;
+  --adm-line-strong: #c9b3e4;
+  --adm-focus: rgba(127, 85, 196, 0.18);
+  --adm-ok: #5c389e;
+  --adm-ok-soft: #ede1fb;
+  --adm-danger: #5c389e;
+  --adm-danger-soft: #f6e3fb;
+  --adm-topbar: #5c389e;
+  --adm-topbar-line: #120e24;
+  --adm-btn-bg: #7f55c4;
+  --adm-btn-bg-hover: #5c389e;
   --adm-btn-fg: #ffffff;
-  --adm-shadow: 0 1px 2px rgba(10, 8, 28, 0.06);
+  --adm-shadow: 0 1px 2px rgba(74, 52, 116, 0.06);
   --adm-radius: var(--radius, 10px);
   --adm-font: 'Onest', 'Segoe UI', system-ui, -apple-system, sans-serif;
 }
 
 html[data-theme="dark"] {
-  --adm-bg: #05040d;
-  --adm-surface: #100f22;
-  --adm-surface-2: #181736;
-  --adm-text: #ecebfa;
-  --adm-text-soft: #c4c4e6;
-  --adm-muted: #8f90b8;
-  --adm-accent: #9aa0ff;
-  --adm-accent-dark: #bcc0ff;
-  --adm-accent-soft: #201f4d;
-  --adm-line: #272650;
-  --adm-line-strong: #3c3b73;
-  --adm-focus: rgba(154, 160, 255, 0.28);
-  --adm-ok: #c8cbff;
-  --adm-ok-soft: #201f4d;
-  --adm-danger: #bcc0ff;
-  --adm-danger-soft: #201f4d;
-  --adm-topbar: #0b0a1a;
-  --adm-topbar-line: #050510;
-  --adm-btn-bg: #9aa0ff;
-  --adm-btn-bg-hover: #bcc0ff;
-  --adm-btn-fg: #05040d;
+  --adm-bg: #17132a;
+  --adm-surface: #221c38;
+  --adm-surface-2: #2d2648;
+  --adm-text: #f3eefc;
+  --adm-text-soft: #d5cde9;
+  --adm-muted: #ada3c9;
+  --adm-accent: #c4a8f5;
+  --adm-accent-dark: #dcc6fb;
+  --adm-accent-soft: #3a2d5c;
+  --adm-line: #3c3159;
+  --adm-line-strong: #57487c;
+  --adm-focus: rgba(196, 168, 245, 0.28);
+  --adm-ok: #ead9ff;
+  --adm-ok-soft: #3a2d5c;
+  --adm-danger: #dcc6fb;
+  --adm-danger-soft: #3a2d5c;
+  --adm-topbar: #1c1732;
+  --adm-topbar-line: #120e24;
+  --adm-btn-bg: #c4a8f5;
+  --adm-btn-bg-hover: #dcc6fb;
+  --adm-btn-fg: #17132a;
   --adm-shadow: none;
 }
 
@@ -134,7 +134,7 @@ html[data-theme="dark"] body.admin-page { color-scheme: dark; }
 .admin-brand-mark svg rect,
 .admin-brand-mark svg ellipse,
 .admin-brand-mark svg circle {
-  fill: #4a55c8;
+  fill: #a184d8;
 }
 .admin-brand-mark svg ellipse {
   fill: none;
@@ -598,7 +598,7 @@ html[data-theme="dark"] .admin-theme-btn .ico-moon { display: none; }
   justify-content: center;
   font-size: 0.55rem;
   line-height: 1;
-  color: #4a55c8;
+  color: #a184d8;
   background: var(--adm-surface);
   border: 1px solid var(--adm-line);
   border-radius: 50%;

@@ -1,434 +1,470 @@
-/* МБОУ «Школа №73» — motion.js: жидкие и пружинные анимации (liquid & spring).
-   Работает поверх css/motion.css (подключается после официального слоя).
-   Ничего не блокирует: если что-то недоступно (нет IntersectionObserver,
-   prefers-reduced-motion, грубый указатель), соответствующий эффект просто
-   выключается, а сайт продолжает работать как обычно.
-
-   Компоненты:
-     1. Физические пружины (stiffness / damping / mass) на requestAnimationFrame.
-     2. Каскадное появление блоков при прокрутке (IntersectionObserver).
-     3. Магнитные кнопки .btn (--mo-dx / --mo-dy).
-     4. Жидкие блики и волны нажатия .mo-liquid (--mo-x / --mo-y, .mo-ripple).
-     5. Жидкий индикатор активного пункта навигации (.mo-nav-drop).
-     6. Подсветка карточек под курсором (--mo-mx / --mo-my).
-     7. Смена темы через View Transitions: круг «раскрывается» из кнопки.
-     8. Каскадный вход фигур прелоадера (--i). */
+/* ============================================================
+   МБОУ «Школа №73» — слой движения «lilac spring» (liquid & spring)
+   Подключается на всех страницах (defer), стили — css/motion.css.
+   • появление контента: каскадный «пазл» карточек с пружиной (IntersectionObserver);
+   • liquid-слой: блик-капля под курсором и волна-ripple от нажатия;
+   • магнитные кнопки (пружинный интегратор);
+   • «капля»-индикатор в навигации, скользящая за курсором и активной ссылкой;
+   • наклон карточек за курсором и блик-прожектор;
+   • liquid-переход смены темы (View Transitions, круг из кнопки темы);
+   • прелоадер: пружинный вход ядра и фигур;
+   • при prefers-reduced-motion — без анимаций (и без прелоадера).
+   ============================================================ */
 (function () {
     'use strict';
 
-    var doc = document;
-    var root = doc.documentElement;
+    var root = document.documentElement;
+    if (!root) return;
+
     var reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     var finePointer = !!(window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches);
-    var hasIO = typeof IntersectionObserver === 'function';
-    var SPRING_SOFT = { k: 180, c: 24, m: 1 };   /* мягкая, почти без перелёта */
-    var SPRING_NAV = { k: 320, c: 24, m: 1 };    /* отзывчивая для индикатора */
 
-    function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
+    /* ---------- Пружинный интегратор (mass-spring-damper) ---------- */
 
-    /* ============================================================
-       1. Физическая пружина
-       ============================================================ */
     function makeSpring(initial, cfg, onChange) {
-        var st = { x: initial, v: 0, target: initial, raf: 0, last: 0 };
         var k = cfg.k, c = cfg.c, m = cfg.m || 1;
-
-        function step(now) {
-            st.raf = 0;
-            var dt = (now - st.last) / 1000;
-            st.last = now;
-            if (!(dt > 0)) dt = 1 / 60;
-            if (dt > 0.05) dt = 0.05;
-            var steps = Math.max(1, Math.ceil(dt / (1 / 120)));
+        var x = initial, v = 0, target = initial, raf = 0, last = 0;
+        function tick(now) {
+            if (!last) last = now;
+            var dt = Math.min(0.05, Math.max(0.001, (now - last) / 1000));
+            last = now;
+            var steps = Math.max(1, Math.round(dt / (1 / 120)));
             var h = dt / steps;
             for (var i = 0; i < steps; i++) {
-                var a = (-k * (st.x - st.target) - c * st.v) / m;
-                st.v += a * h;
-                st.x += st.v * h;
+                var a = (-k * (x - target) - c * v) / m;
+                v += a * h;
+                x += v * h;
             }
-            var done = Math.abs(st.v) < 0.03 && Math.abs(st.x - st.target) < 0.08;
-            if (done) { st.x = st.target; st.v = 0; onChange(st.x, true); return; }
-            onChange(st.x, false);
-            st.raf = window.requestAnimationFrame(step);
+            if (Math.abs(x - target) < 0.02 && Math.abs(v) < 0.05) {
+                x = target; v = 0; raf = 0; last = 0;
+                onChange(x);
+                return;
+            }
+            onChange(x);
+            raf = requestAnimationFrame(tick);
+        }
+        return {
+            to: function (t) {
+                target = t;
+                if (!raf) { last = 0; raf = requestAnimationFrame(tick); }
+            },
+            snap: function (t) {
+                if (raf) { cancelAnimationFrame(raf); raf = 0; }
+                last = 0; target = t; x = t; v = 0;
+                onChange(x);
+            },
+            value: function () { return x; }
+        };
+    }
+
+    /* ---------- 1. Появление контента: каскадный «пазл» ---------- */
+
+    var REVEAL_SECTION = '.section, .page-hero, .footer-col, .footer-bottom, .lib-shell';
+    var REVEAL_ITEM = '.tiles-grid > .tile, .quick-links > .tile, .cards-grid > .card, .people-grid > .person, .gallery > .gallery-item, .timeline > .timeline-item, .news-list > .news-item, .accordion > .accordion-item, .admin-card';
+    var REVEAL_DURATION = 1180;
+
+    function initReveal() {
+        var els = document.querySelectorAll(REVEAL_SECTION + ',' + REVEAL_ITEM);
+        if (!els.length) return;
+        var list = [];
+        Array.prototype.forEach.call(els, function (el) {
+            if (el.classList.contains('mo-reveal') || el.closest('.preloader')) return;
+            var item = el.matches(REVEAL_ITEM);
+            var i = 0;
+            if (item && el.parentElement) {
+                i = Array.prototype.indexOf.call(el.parentElement.children, el);
+                if (i < 0) i = 0;
+                if (i > 14) i = 14;
+            }
+            el.style.setProperty('--mo-delay', (item ? i * 68 : 0) + 'ms');
+            if (item) {
+                el.style.setProperty('--mo-y0', '46px');
+                el.style.setProperty('--mo-s0', '0.9');
+                el.style.setProperty('--mo-rx0', el.matches('.gallery-item, .admin-card') ? '0deg' : '10deg');
+                el.style.setProperty('--mo-rz0', (i % 2 === 0 ? '-1.6deg' : '1.6deg'));
+                el.style.setProperty('--mo-blur0', '4px');
+            } else {
+                el.style.setProperty('--mo-y0', '32px');
+                el.style.setProperty('--mo-s0', '0.985');
+                el.style.setProperty('--mo-blur0', '5px');
+            }
+            el.classList.add('mo-reveal');
+            list.push(el);
+        });
+        if (!list.length) return;
+
+        function finish(el) {
+            var d = parseFloat(el.style.getPropertyValue('--mo-delay')) || 0;
+            setTimeout(function () { el.classList.add('mo-done'); }, d + REVEAL_DURATION + 140);
         }
 
-        st.to = function (target) {
-            st.target = target;
-            if (!st.raf) {
-                st.last = window.performance && performance.now ? performance.now() : Date.now();
-                st.raf = window.requestAnimationFrame(step);
-            }
-        };
-        st.snap = function (value) {
-            if (st.raf) window.cancelAnimationFrame(st.raf);
-            st.raf = 0;
-            st.x = value; st.target = value; st.v = 0;
-            onChange(value, true);
-        };
-        return st;
-    }
-
-    /* ============================================================
-       2. Каскадное появление при прокрутке
-       ============================================================ */
-    function initReveal() {
-        if (!hasIO) return;
-        var sel = '.section, .page-hero, .footer-col, .footer-bottom, .lib-shell, .admin-card';
-        var els = Array.prototype.slice.call(doc.querySelectorAll(sel));
-        if (!els.length) return;
+        if (!('IntersectionObserver' in window)) {
+            list.forEach(function (el) { el.classList.add('mo-in', 'mo-done'); });
+            return;
+        }
 
         var io = new IntersectionObserver(function (entries) {
-            entries.forEach(function (en) {
-                if (en.isIntersecting) {
-                    en.target.classList.add('mo-in');
-                    io.unobserve(en.target);
-                }
+            entries.forEach(function (entry) {
+                if (!entry.isIntersecting) return;
+                var el = entry.target;
+                if (el.classList.contains('mo-in')) { io.unobserve(el); return; }
+                el.classList.add('mo-in');
+                finish(el);
+                io.unobserve(el);
             });
-        }, { rootMargin: '0px 0px -7% 0px', threshold: 0.01 });
+        }, { rootMargin: '0px 0px -6% 0px', threshold: 0.01 });
 
-        /* Каскад: задержка растёт с номером блока внутри одного родителя
-           (герой страницы → первый блок → второй…), но не больше 6 шагов. */
-        var counters = new Map();
-        els.forEach(function (el) {
-            el.classList.add('mo-reveal');
-            var parent = el.parentElement || doc.body;
-            var n = counters.get(parent) || 0;
-            counters.set(parent, n + 1);
-            el.style.setProperty('--mo-delay', Math.min(n, 6) * 65 + 'ms');
-            io.observe(el);
-        });
+        list.forEach(function (el) { io.observe(el); });
 
-        /* Страховка: если IO не успел (печать, скрытая вкладка), показываем всё,
-           что уже находится в видимой области. */
-        window.setTimeout(function () {
-            els.forEach(function (el) {
+        // Страховка: видимое, но ещё не показанное содержимое (например, после сбоя IO).
+        setTimeout(function () {
+            list.forEach(function (el) {
                 if (el.classList.contains('mo-in')) return;
                 var r = el.getBoundingClientRect();
-                if (r.top < window.innerHeight * 0.92 && r.bottom > 0) el.classList.add('mo-in');
+                if (r.width === 0 && r.height === 0) return;
+                if (r.top < window.innerHeight * 0.95 && r.bottom > 0) {
+                    el.classList.add('mo-in');
+                    finish(el);
+                    io.unobserve(el);
+                }
             });
-        }, 2200);
+        }, 2400);
     }
 
-    /* ============================================================
-       3. Магнитные кнопки .btn
-       ============================================================ */
-    function bindMagnet(el) {
-        if (el.__moMag) return;
-        el.__moMag = true;
-        if (!finePointer) return;
-        var x = makeSpring(0, { k: 250, c: 16, m: 0.9 }, function (v) {
-            el.style.setProperty('--mo-dx', v.toFixed(2) + 'px');
-        });
-        var y = makeSpring(0, { k: 250, c: 16, m: 0.9 }, function (v) {
-            el.style.setProperty('--mo-dy', v.toFixed(2) + 'px');
-        });
-        var rect = null;
-        el.addEventListener('pointerenter', function (e) {
-            if (e.pointerType && e.pointerType !== 'mouse') return;
-            rect = el.getBoundingClientRect();
-        });
-        el.addEventListener('pointermove', function (e) {
-            if (e.pointerType && e.pointerType !== 'mouse') return;
-            if (!rect) rect = el.getBoundingClientRect();
-            var cx = rect.left + rect.width / 2;
-            var cy = rect.top + rect.height / 2;
-            x.to(clamp((e.clientX - cx) * 0.22, -5, 5));
-            y.to(clamp((e.clientY - cy) * 0.3, -4.5, 4.5));
-        });
-        el.addEventListener('pointerleave', function () {
-            rect = null;
-            x.to(0);
-            y.to(0);
-        });
-        el.addEventListener('pointercancel', function () {
-            rect = null;
-            x.to(0);
-            y.to(0);
-        });
-    }
+    /* ---------- 2. Liquid-слой: капля-блик и волна от нажатия ---------- */
 
-    /* ============================================================
-       4. Жидкие блики и волны нажатия
-       ============================================================ */
-    var LIQUID_SEL = '.btn, .contact-action, .brow-pill, .gallery-tab, .calc-tab, .calc-reset, ' +
-        '.doc-chip, .doc-link, .site-search-chip, .site-search-close, .info-modal-close, .prof-close, ' +
-        '.lightbox-btn, .nav-more-btn, .pill, .tag, .lib-btn, .mod-tab, .auth-tab, .auth-close, .auth-submit';
+    var LIQUID_SEL = '.btn, .contact-action, .brow-pill, .gallery-tab, .calc-tab, .calc-reset, .doc-chip, .doc-link, ' +
+        '.site-search-chip, .site-search-close, .info-modal-close, .prof-close, .lightbox-btn, .nav-more-btn, ' +
+        '.pill, .tag, .lib-btn, .mod-tab, .auth-tab, .auth-close, .auth-submit';
 
     function bindLiquid(el) {
-        if (el.dataset.moLiquid === '1') return;
+        if (!el || el.dataset.moLiquid) return;
         el.dataset.moLiquid = '1';
         el.classList.add('mo-liquid');
-
-        var blob = doc.createElement('span');
-        blob.className = 'mo-blob';
-        blob.setAttribute('aria-hidden', 'true');
-        el.appendChild(blob);
-
-        el.addEventListener('pointermove', function (e) {
-            var r = el.getBoundingClientRect();
-            el.style.setProperty('--mo-x', (e.clientX - r.left).toFixed(0) + 'px');
-            el.style.setProperty('--mo-y', (e.clientY - r.top).toFixed(0) + 'px');
-        });
+        var blob = el.querySelector(':scope > .mo-blob');
+        if (!blob) {
+            blob = document.createElement('span');
+            blob.className = 'mo-blob';
+            blob.setAttribute('aria-hidden', 'true');
+            el.insertBefore(blob, el.firstChild);
+        }
         el.addEventListener('pointerenter', function (e) {
             if (e.pointerType === 'touch') return;
             el.classList.add('is-mo-hover');
         });
-        el.addEventListener('pointerleave', function () {
-            el.classList.remove('is-mo-hover');
+        el.addEventListener('pointermove', function (e) {
+            if (e.pointerType === 'touch') return;
+            var r = el.getBoundingClientRect();
+            el.style.setProperty('--mo-x', (e.clientX - r.left).toFixed(1) + 'px');
+            el.style.setProperty('--mo-y', (e.clientY - r.top).toFixed(1) + 'px');
         });
-
+        function leave() { el.classList.remove('is-mo-hover'); }
+        el.addEventListener('pointerleave', leave);
+        el.addEventListener('pointercancel', leave);
         el.addEventListener('pointerdown', function (e) {
             var r = el.getBoundingClientRect();
-            el.style.setProperty('--mo-rx', (e.clientX - r.left).toFixed(0) + 'px');
-            el.style.setProperty('--mo-ry', (e.clientY - r.top).toFixed(0) + 'px');
-            var rip = doc.createElement('span');
-            rip.className = 'mo-ripple';
-            rip.setAttribute('aria-hidden', 'true');
-            el.appendChild(rip);
-            var kill = function () { if (rip.parentNode) rip.parentNode.removeChild(rip); };
-            rip.addEventListener('animationend', kill);
-            window.setTimeout(kill, 950);
+            el.style.setProperty('--mo-rx', (e.clientX - r.left).toFixed(1) + 'px');
+            el.style.setProperty('--mo-ry', (e.clientY - r.top).toFixed(1) + 'px');
+            var ripple = document.createElement('span');
+            ripple.className = 'mo-ripple';
+            ripple.setAttribute('aria-hidden', 'true');
+            el.appendChild(ripple);
+            var gone = false;
+            function remove() {
+                if (gone) return;
+                gone = true;
+                if (ripple.parentNode) ripple.parentNode.removeChild(ripple);
+            }
+            ripple.addEventListener('animationend', remove);
+            setTimeout(remove, 980);
         });
     }
 
-    /* ============================================================
-       5. Жидкий индикатор навигации
-       ============================================================ */
-    function initNavDrop() {
-        var ul = doc.querySelector('#siteNav .nav-links');
-        if (!ul) return;
+    /* ---------- 3. Магнитные кнопки ---------- */
 
-        var drop = doc.createElement('span');
+    function bindMagnet(el) {
+        if (!el || el.dataset.moMagnet) return;
+        el.dataset.moMagnet = '1';
+        var cfg = { k: 250, c: 16, m: 0.9 };
+        var sx = makeSpring(0, cfg, function (v) { el.style.setProperty('--mo-dx', v.toFixed(2) + 'px'); });
+        var sy = makeSpring(0, cfg, function (v) { el.style.setProperty('--mo-dy', v.toFixed(2) + 'px'); });
+        el.addEventListener('pointermove', function (e) {
+            if (e.pointerType === 'touch') return;
+            var r = el.getBoundingClientRect();
+            if (!r.width || !r.height) return;
+            var x = (e.clientX - r.left) / r.width - 0.5;
+            var y = (e.clientY - r.top) / r.height - 0.5;
+            sx.to(Math.max(-5, Math.min(5, x * 10)));
+            sy.to(Math.max(-4.5, Math.min(4.5, y * 9)));
+        });
+        function home() { sx.to(0); sy.to(0); }
+        el.addEventListener('pointerleave', home);
+        el.addEventListener('pointercancel', home);
+    }
+
+    /* ---------- 4. «Капля» в навигации ---------- */
+
+    function initNavDrop() {
+        var ul = document.querySelector('#siteNav .nav-links');
+        if (!ul || !finePointer) return;
+        var drop = document.createElement('span');
         drop.className = 'mo-nav-drop';
         drop.setAttribute('aria-hidden', 'true');
         ul.insertBefore(drop, ul.firstChild);
 
-        var cur = null;            /* ссылка, под которой сейчас плашка */
-        function apply() {
-            drop.style.transform = 'translate3d(' + sx.x.toFixed(2) + 'px, 0, 0)';
-            drop.style.width = Math.max(0, sw.x).toFixed(2) + 'px';
-        }
-        var sx = makeSpring(0, SPRING_NAV, apply);
-        var sw = makeSpring(0, SPRING_NAV, apply);
-
-        function measure(link) {
-            var r = link.getBoundingClientRect();
-            var u = ul.getBoundingClientRect();
-            return { left: r.left - u.left, width: r.width, top: (u.height - 32) / 2, visible: link.offsetParent !== null && r.width > 2 };
-        }
-
-        function place(link, animate) {
-            if (!link) { drop.classList.remove('is-on'); cur = null; return; }
-            var m = measure(link);
-            if (!m.visible) { drop.classList.remove('is-on'); cur = null; return; }
-            drop.style.top = Math.max(0, m.top).toFixed(1) + 'px';
-            if (!animate) { sx.snap(m.left); sw.snap(m.width); }
-            else { sx.to(m.left); sw.to(m.width); }
-            drop.classList.add('is-on');
-            cur = link;
-        }
-
-        function activeLink() { return ul.querySelector(':scope > li > a.active'); }
-
-        Array.prototype.forEach.call(ul.querySelectorAll(':scope > li > a'), function (a) {
-            a.addEventListener('pointerenter', function () {
-                if (!finePointer) return;
-                var m = measure(a);
-                if (!m.visible) return;
-                drop.style.top = Math.max(0, m.top).toFixed(1) + 'px';
-                sx.to(m.left);
-                /* капля: плашка вытягивается шире ссылки, затем пружина
-                   возвращает её к точной ширине — эффект жидкого перетекания. */
-                sw.to(m.width * 1.16);
-                window.setTimeout(function () {
-                    if (cur === a && a.matches(':hover')) sw.to(m.width);
-                }, 150);
-                drop.classList.add('is-on');
-                cur = a;
-            });
-            a.addEventListener('pointerleave', function () {
-                if (cur === a) place(activeLink(), true);
-            });
+        var top = 0, cur = null, timer = 0;
+        var sx = makeSpring(0, { k: 320, c: 24, m: 1 }, function (v) {
+            drop.style.transform = 'translate3d(' + v.toFixed(2) + 'px,' + top.toFixed(2) + 'px,0)';
+        });
+        var sw = makeSpring(0, { k: 320, c: 24, m: 1 }, function (v) {
+            drop.style.width = Math.max(0, v).toFixed(2) + 'px';
         });
 
+        function measure(a) {
+            if (!a || !a.getBoundingClientRect) return null;
+            var r = a.getBoundingClientRect();
+            if (r.width < 2) return null;
+            var ur = ul.getBoundingClientRect();
+            return { left: r.left - ur.left, width: r.width, top: (ul.clientHeight - 34) / 2 };
+        }
+        function activeLink() { return ul.querySelector(':scope > li > a.active'); }
+        function place(a, animate) {
+            var m = measure(a);
+            if (!m) { if (!cur) drop.classList.remove('is-on'); return; }
+            top = m.top;
+            drop.classList.add('is-on');
+            if (animate) { sx.to(m.left); sw.to(m.width); }
+            else { sx.snap(m.left); sw.snap(m.width); }
+        }
+        function linkFrom(target) {
+            if (!target || !target.closest) return null;
+            var a = target.closest('a');
+            if (!a || !a.parentElement || a.parentElement.parentElement !== ul) return null;
+            return a;
+        }
+        function schedule(delay) {
+            clearTimeout(timer);
+            timer = setTimeout(function () { cur = null; place(activeLink(), true); }, delay);
+        }
+
+        ul.addEventListener('pointerover', function (e) {
+            var a = linkFrom(e.target);
+            if (!a) return;
+            var m = measure(a);
+            if (!m) return;
+            cur = a; top = m.top;
+            drop.classList.add('is-on');
+            sx.to(m.left);
+            sw.to(m.width * 1.22);
+            clearTimeout(timer);
+            timer = setTimeout(function () {
+                if (cur === a && drop.classList.contains('is-on')) sw.to(m.width);
+            }, 160);
+        });
         ul.addEventListener('pointerleave', function () {
+            cur = null;
+            clearTimeout(timer);
             place(activeLink(), true);
         });
-
-        window.addEventListener('resize', function () { place(cur || activeLink(), false); }, { passive: true });
-        window.addEventListener('hashchange', function () { window.setTimeout(function () { place(activeLink(), true); }, 80); });
-        doc.addEventListener('click', function () { window.setTimeout(function () { place(activeLink(), true); }, 140); });
-
-        /* первичная установка — без анимации; повтор после раскладки навигации */
+        window.addEventListener('resize', function () { cur = null; place(activeLink(), false); });
+        window.addEventListener('hashchange', function () { schedule(90); });
+        ul.addEventListener('click', function (e) { if (linkFrom(e.target)) schedule(170); });
+        if ('MutationObserver' in window) {
+            new MutationObserver(function () { schedule(100); }).observe(ul, {
+                attributes: true, attributeFilter: ['class'], subtree: true
+            });
+        }
         place(activeLink(), false);
-        window.setTimeout(function () { place(activeLink(), false); }, 450);
-        window.setTimeout(function () { place(activeLink(), true); }, 1500);
+        setTimeout(function () { if (!cur) place(activeLink(), false); }, 450);
+        setTimeout(function () { if (!cur) place(activeLink(), true); }, 1500);
+        window.__s73NavDrop = function () { place(activeLink(), false); };
     }
 
-    /* ============================================================
-       6. Подсветка карточек под курсором
-       ============================================================ */
+    /* ---------- 5. Наклон карточек за курсором и блик-прожектор ---------- */
+
+    var CARD_SEL = '.card, .tile, .lg-card, .quick-link, .accordion-item, .news-item, .timeline-item, .person, .director-card, .admin-card';
+    var TILT_SEL = '.tile, .card, .quick-link, .person, .director-card, .admin-card';
+
     function initCardSpotlight() {
         if (!finePointer) return;
-        var CARD_SEL = '.card, .tile, .lg-card, .quick-link, .accordion-item, .news-item, .timeline-item, .person, .director-card, .admin-card';
-        var queued = false, last = null;
-        doc.addEventListener('pointermove', function (e) {
-            if (e.pointerType && e.pointerType !== 'mouse') return;
-            last = e;
-            if (queued) return;
-            queued = true;
-            window.requestAnimationFrame(function () {
-                queued = false;
-                var t = last && last.target && last.target.closest ? last.target.closest(CARD_SEL) : null;
-                if (!t) return;
-                var r = t.getBoundingClientRect();
-                t.style.setProperty('--mo-mx', (last.clientX - r.left).toFixed(0) + 'px');
-                t.style.setProperty('--mo-my', (last.clientY - r.top).toFixed(0) + 'px');
-            });
+        var rafId = 0, pending = null, hot = null;
+        function resetTilt(t) {
+            if (!t) return;
+            t.style.setProperty('--mo-tx', '0deg');
+            t.style.setProperty('--mo-ty', '0deg');
+        }
+        function apply(ev) {
+            var t = ev.target && ev.target.closest ? ev.target.closest(CARD_SEL) : null;
+            if (t && t.closest('.preloader')) t = null;
+            if (hot && hot !== t) { resetTilt(hot); hot = null; }
+            if (!t) return;
+            hot = t;
+            var r = t.getBoundingClientRect();
+            if (!r.width || !r.height) return;
+            var x = ev.clientX - r.left, y = ev.clientY - r.top;
+            t.style.setProperty('--mo-mx', x.toFixed(1) + 'px');
+            t.style.setProperty('--mo-my', y.toFixed(1) + 'px');
+            if (t.matches && t.matches(TILT_SEL)) {
+                var nx = (y / r.height - 0.5) * 2;
+                var ny = (x / r.width - 0.5) * 2;
+                t.style.setProperty('--mo-tx', (nx * 2.8).toFixed(2) + 'deg');
+                t.style.setProperty('--mo-ty', (ny * 3.2).toFixed(2) + 'deg');
+            }
+        }
+        document.addEventListener('pointermove', function (e) {
+            if (e.pointerType === 'touch') return;
+            pending = e;
+            if (rafId) return;
+            rafId = requestAnimationFrame(function () { rafId = 0; if (pending) apply(pending); });
         }, { passive: true });
+        document.documentElement.addEventListener('mouseleave', function () {
+            if (hot) { resetTilt(hot); hot = null; }
+        });
     }
 
-    /* ============================================================
-       7. Смена темы: круговая View Transition
-       ============================================================ */
-    function initThemeRipple() {
-        var STORAGE_KEY = 'school73-theme';
+    /* ---------- 6. Liquid-переход смены темы ---------- */
 
+    function initThemeRipple() {
         function isDark() { return root.getAttribute('data-theme') === 'dark'; }
 
-        function applyTheme(theme) {
-            if (theme === 'dark') root.setAttribute('data-theme', 'dark');
+        function toggle(dark, which) {
+            if (dark) root.setAttribute('data-theme', 'dark');
             else root.removeAttribute('data-theme');
-            var btn = doc.getElementById('themeToggle');
+            try { window.localStorage.setItem('school73-theme', dark ? 'dark' : 'light'); } catch (e) {}
+            if (which === 'admin') return;
+            var btn = document.getElementById('themeToggle');
             if (btn) {
-                btn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
-                btn.title = theme === 'dark' ? 'Включить светлую тему' : 'Включить тёмную тему';
+                btn.setAttribute('aria-pressed', dark ? 'true' : 'false');
+                btn.title = dark ? 'Включить светлую тему' : 'Включить тёмную тему';
             }
         }
-
-        function toggle(which) {
-            var dark = isDark();
-            if (which === 'admin') {
-                /* то же, что делает admin.js: переключение и запись в localStorage */
-                if (dark) root.removeAttribute('data-theme'); else root.setAttribute('data-theme', 'dark');
-                try { localStorage.setItem(STORAGE_KEY, dark ? 'light' : 'dark'); } catch (e) {}
-            } else {
-                var next = dark ? 'light' : 'dark';
-                try { localStorage.setItem(STORAGE_KEY, next); } catch (e) {}
-                applyTheme(next);
-            }
-        }
-
         function wiggle(btn) {
             btn.classList.add('is-spinning');
-            window.setTimeout(function () { btn.classList.remove('is-spinning'); }, 800);
+            setTimeout(function () { btn.classList.remove('is-spinning'); }, 820);
         }
 
-        function go(btn, which) {
-            if (reduce || !doc.startViewTransition) { toggle(which); wiggle(btn); return; }
-            var r = btn.getBoundingClientRect();
-            var x = r.left + r.width / 2;
-            var y = r.top + r.height / 2;
-            var rad = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
-            var rs = root.style;
-            rs.setProperty('--mo-vtx', x.toFixed(0) + 'px');
-            rs.setProperty('--mo-vty', y.toFixed(0) + 'px');
-            rs.setProperty('--mo-vt-r', rad.toFixed(0) + 'px');
-            var vt;
-            try {
-                vt = doc.startViewTransition(function () { toggle(which); wiggle(btn); });
-            } catch (e) { toggle(which); wiggle(btn); return; }
-            var cleanup = function () {
-                rs.removeProperty('--mo-vtx');
-                rs.removeProperty('--mo-vty');
-                rs.removeProperty('--mo-vt-r');
-            };
-            if (vt && vt.finished && vt.finished.finally) vt.finished.finally(cleanup);
-            else window.setTimeout(cleanup, 1000);
-        }
-
-        /* capture-фаза на document: перехватываем клик раньше обработчиков
-           main.js / admin.js, потому что смена темы должна происходить внутри
-           startViewTransition (снимок «после»), иначе переход не анимируется. */
-        doc.addEventListener('click', function (e) {
+        document.addEventListener('click', function (e) {
             var btn = e.target && e.target.closest ? e.target.closest('#themeToggle, #adminThemeToggle') : null;
             if (!btn) return;
-            if (e.button !== undefined && e.button !== 0) return;
+            e.preventDefault();
             e.stopPropagation();
-            if (e.preventDefault) e.preventDefault();
-            go(btn, btn.id === 'adminThemeToggle' ? 'admin' : 'site');
+            if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+
+            var which = btn.id === 'adminThemeToggle' ? 'admin' : 'site';
+            var next = !isDark();
+
+            if (reduce || !document.startViewTransition) {
+                toggle(next, which);
+                if (!reduce) wiggle(btn);
+                return;
+            }
+
+            var r = btn.getBoundingClientRect();
+            var x = r.left + r.width / 2, y = r.top + r.height / 2;
+            var rad = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+            root.style.setProperty('--mo-vtx', x.toFixed(1) + 'px');
+            root.style.setProperty('--mo-vty', y.toFixed(1) + 'px');
+            root.style.setProperty('--mo-vt-r', Math.ceil(rad + 60) + 'px');
+
+            var vt = null;
+            try {
+                vt = document.startViewTransition(function () {
+                    toggle(next, which);
+                    wiggle(btn);
+                });
+            } catch (err) {
+                toggle(next, which);
+                cleanup();
+                return;
+            }
+            function cleanup() {
+                root.style.removeProperty('--mo-vtx');
+                root.style.removeProperty('--mo-vty');
+                root.style.removeProperty('--mo-vt-r');
+            }
+            if (vt && vt.finished && vt.finished.finally) vt.finished.finally(cleanup);
+            else if (vt && vt.finished) vt.finished.then(cleanup, cleanup);
+            else cleanup();
         }, true);
     }
 
-    /* ============================================================
-       8. Прелоадер: каскад фигур
-       ============================================================ */
+    /* ---------- 7. Прелоадер: индексы для каскада фигур ---------- */
+
     function initPreloaderMotion() {
-        var pl = doc.getElementById('preloader');
-        if (!pl) return;
-        var shapes = pl.querySelectorAll('.pl-rotor .pl-shape, .pl-rotor .pl-dot, .pl-rotor .pl-ringlet');
-        Array.prototype.forEach.call(shapes, function (el, i) {
+        var figs = document.querySelectorAll('.pl-rotor .pl-shape, .pl-rotor .pl-dot, .pl-rotor .pl-ringlet');
+        Array.prototype.forEach.call(figs, function (el, i) {
             el.style.setProperty('--i', String(i % 24));
         });
     }
 
-    /* ============================================================
-       Запуск
-       ============================================================ */
+    /* ---------- 8. Усиление динамических элементов ---------- */
+
     function enhance() {
-        var els = doc.querySelectorAll(LIQUID_SEL);
-        for (var i = 0; i < els.length; i++) bindLiquid(els[i]);
-        var btns = doc.querySelectorAll('.btn');
-        for (var j = 0; j < btns.length; j++) bindMagnet(btns[j]);
+        var nodes = document.querySelectorAll(LIQUID_SEL);
+        for (var i = 0; i < nodes.length; i++) bindLiquid(nodes[i]);
+        if (finePointer) {
+            var btns = document.querySelectorAll('.btn');
+            for (var j = 0; j < btns.length; j++) bindMagnet(btns[j]);
+        }
+        var stagger = document.querySelectorAll('.page :is(.btn, .contact-action, .gallery-tab, .calc-tab, .calc-reset, .doc-chip)');
+        for (var k = 0; k < stagger.length; k++) {
+            var el = stagger[k];
+            if (el.dataset.moStagger) continue;
+            el.dataset.moStagger = '1';
+            var p = el.parentElement;
+            var idx = p ? Array.prototype.indexOf.call(p.children, el) : 0;
+            if (idx < 0) idx = 0;
+            el.style.setProperty('--mo-bd', String(Math.min(idx, 9)));
+        }
+    }
+
+    /* ---------- 9. Запуск ---------- */
+
+    function whenReady(cb) {
+        var done = false;
+        function fire() {
+            if (done) return;
+            done = true;
+            document.removeEventListener('s73:preload-done', fire);
+            cb();
+        }
+        if (!document.getElementById('preloader')) { fire(); return; }
+        document.addEventListener('s73:preload-done', fire);
+        setTimeout(fire, 2700);
     }
 
     function init() {
-        var plEl = doc.getElementById('preloader');
         if (reduce) {
-            /* без анимаций: прелоадер не должен зависнуть поверх страницы */
-            if (plEl) {
-                try { if (plEl.parentNode) plEl.parentNode.removeChild(plEl); } catch (e) {}
-                doc.body.classList.remove('pl-lock');
-            }
-        }
-        initThemeRipple();
-
-        if (reduce) {
-            /* всё выключено: никаких reveal-классов, бликов, индикаторов */
+            // Без анимаций: прелоадер не показываем, контент виден сразу.
+            var pl = document.getElementById('preloader');
+            if (pl && pl.parentNode) pl.parentNode.removeChild(pl);
+            document.body.classList.remove('pl-lock');
+            initThemeRipple();
             return;
         }
 
         root.classList.add('mo-ready');
-        initReveal();
+        initPreloaderMotion();
         initNavDrop();
         initCardSpotlight();
-        initPreloaderMotion();
+        initThemeRipple();
         enhance();
 
-        /* динамические блоки (поиск, библиотека, форум, модалки, уведомления):
-           переподключаем liquid-блики после каждого изменения DOM. */
-        var pending = false;
-        if (typeof MutationObserver === 'function') {
+        if ('MutationObserver' in window) {
+            var moRaf = 0;
             var mo = new MutationObserver(function () {
-                if (pending) return;
-                pending = true;
-                window.requestAnimationFrame(function () { pending = false; enhance(); });
+                if (moRaf) return;
+                moRaf = requestAnimationFrame(function () { moRaf = 0; enhance(); });
             });
-            mo.observe(doc.body, { childList: true, subtree: true });
+            mo.observe(document.body, { childList: true, subtree: true });
         }
 
-        /* Страховка для печати/скриншотов: после полной загрузки показать
-           всё, что уже попадает в видимую область. */
-        window.addEventListener('load', function () {
-            window.setTimeout(function () {
-                Array.prototype.forEach.call(doc.querySelectorAll('.mo-reveal:not(.mo-in)'), function (el) {
-                    var r = el.getBoundingClientRect();
-                    if (r.top < window.innerHeight * 0.95 && r.bottom > -20) el.classList.add('mo-in');
-                });
-            }, 900);
+        whenReady(function () {
+            root.classList.add('mo-go');
+            initReveal();
         });
     }
 
-    if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', init);
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
     else init();
 })();
