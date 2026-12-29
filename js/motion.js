@@ -59,7 +59,10 @@
 
     /* ---------- 1. Появление контента: каскадный «пазл» ---------- */
 
-    var REVEAL_SECTION = '.section, .page-hero, .footer-col, .footer-bottom, .lib-shell';
+    /* .footer-bottom намеренно не анимируется появлением: он всегда в самом низу
+       страницы и при rootMargin снизу не попадал в зону видимости — оставался
+       невидимым и из-за сдвига transform давал пустую полосу под подвалом. */
+    var REVEAL_SECTION = '.section, .page-hero, .footer-col, .lib-shell';
     var REVEAL_ITEM = '.tiles-grid > .tile, .quick-links > .tile, .cards-grid > .card, .people-grid > .person, .gallery > .gallery-item, .timeline > .timeline-item, .news-list > .news-item, .accordion > .accordion-item, .admin-card';
     var REVEAL_DURATION = 1180;
 
@@ -112,7 +115,7 @@
                 finish(el);
                 io.unobserve(el);
             });
-        }, { rootMargin: '0px 0px -6% 0px', threshold: 0.01 });
+        }, { rootMargin: '0px 0px 0px 0px', threshold: 0.01 });
 
         list.forEach(function (el) { io.observe(el); });
 
