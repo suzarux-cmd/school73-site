@@ -128,16 +128,11 @@ function pageSection(slug, title, desc) {
   add({ kind: 'page', slug: slug, section: title, title: title, desc: desc || '', extra: 'раздел страницы ' + title });
 }
 
-/* Заголовок и подзаголовок страницы из <header class="page-hero"> */
+/* Заголовок страницы из <header class="page-hero"> */
 function heroOf(block) {
   const hm = block.match(/<h1[^>]*>([\s\S]*?)<\/h1>/);
-  if (!hm) return { title: '', sub: '' };
-  const full = textOf(hm[1]);
-  const subM = hm[1].match(/<span class="hero-sub"[^>]*>([\s\S]*?)<\/span>/);
-  const sub = subM ? textOf(subM[1]) : '';
-  let title = full;
-  if (sub && full.endsWith(sub)) title = full.slice(0, full.length - sub.length).trim();
-  return { title: title, sub: sub };
+  if (!hm) return { title: '' };
+  return { title: textOf(hm[1]) };
 }
 
 function parsePage(block) {
@@ -149,10 +144,10 @@ function parsePage(block) {
   const leadM = body.match(/<p class="section-subtitle"[^>]*>([\s\S]*?)<\/p>/) || body.match(/<p class="section-subtitle[^"]*"[^>]*>([\s\S]*?)<\/p>/);
   const lead = leadM ? textOf(leadM[1]) : '';
   /* Запись раздела */
-  pageSection(slug, name, (hero.sub ? hero.sub + '. ' : '') + (mainTitle !== name ? mainTitle + '. ' : '') + lead);
+  pageSection(slug, name, (mainTitle !== name ? mainTitle + '. ' : '') + lead);
   /* Отдельная запись с h1 раздела («О школе», «Прием в 1-й класс» и т. д.) */
   if (hero.title && hero.title.toLowerCase() !== name.toLowerCase()) {
-    pageSection(slug, name, hero.sub ? hero.title + ' — ' + hero.sub : hero.title);
+    pageSection(slug, name, hero.title);
     items[items.length - 1].title = hero.title;
   }
   const pageSlug = slug;

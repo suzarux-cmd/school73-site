@@ -119,8 +119,6 @@ h1, h2, h3, h4, .section-title, .card-title, .tile-title, .logo, .logo-text b, .
   position: relative;
   z-index: 5;
 }
-.brow-label { color: var(--muted); font-size: .8rem; font-weight: 600; }
-
 /* ---------- карточки: центрирование и одинаковая высота ---------- *//* ---------- карточки: центрирование и одинаковая высота ---------- */
 .cards-grid, .tiles-grid, .people-grid, .quick-links, .info-row {
   align-items: stretch;
