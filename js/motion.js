@@ -213,10 +213,13 @@
         ul.insertBefore(drop, ul.firstChild);
 
         var top = 0, cur = null, timer = 0;
-        var sx = makeSpring(0, { k: 320, c: 24, m: 1 }, function (v) {
+        /* Чуть демпфированнее, чем раньше: подчёркивание приходит к пункту
+           без «качелей» туда-обратно, но сохраняет мягкую пружину. */
+        var NAV_SPRING = { k: 380, c: 34, m: 1 };
+        var sx = makeSpring(0, NAV_SPRING, function (v) {
             drop.style.transform = 'translate3d(' + v.toFixed(2) + 'px,' + top.toFixed(2) + 'px,0)';
         });
-        var sw = makeSpring(0, { k: 320, c: 24, m: 1 }, function (v) {
+        var sw = makeSpring(0, NAV_SPRING, function (v) {
             drop.style.width = Math.max(0, v).toFixed(2) + 'px';
         });
 
@@ -230,9 +233,9 @@
         function activeLink() { return ul.querySelector(':scope > li > a.active'); }
         function place(a, animate) {
             var m = measure(a);
-            if (!m) { if (!cur) drop.classList.remove('is-on'); return; }
+            if (!m) { if (!cur) setOn(false); return; }
             top = m.top;
-            drop.classList.add('is-on');
+            setOn(true);
             if (animate) { sx.to(m.left); sw.to(m.width); }
             else { sx.snap(m.left); sw.snap(m.width); }
         }
@@ -242,24 +245,31 @@
             if (!a || !a.parentElement || a.parentElement.parentElement !== ul) return null;
             return a;
         }
-        function schedule(delay) {
+        function setOn(on) {
+            if (on === drop.classList.contains('is-on')) return;
+            drop.classList.toggle('is-on', on);
+        }
+        /* Возврат подчёркивания «на место»: если курсор всё ещё над каким-то
+           пунктом — остаёмся под ним, иначе — под активным пунктом. */
+        function restore(delay) {
             clearTimeout(timer);
-            timer = setTimeout(function () { cur = null; place(activeLink(), true); }, delay);
+            timer = setTimeout(function () {
+                if (cur && cur.isConnected && measure(cur)) { place(cur, true); }
+                else { cur = null; place(activeLink(), true); }
+            }, delay);
         }
 
         ul.addEventListener('pointerover', function (e) {
             var a = linkFrom(e.target);
-            if (!a) return;
+            if (!a || a === cur) return;
             var m = measure(a);
             if (!m) return;
             cur = a; top = m.top;
-            drop.classList.add('is-on');
-            sx.to(m.left);
-            sw.to(m.width * 1.22);
             clearTimeout(timer);
-            timer = setTimeout(function () {
-                if (cur === a && drop.classList.contains('is-on')) sw.to(m.width);
-            }, 160);
+            setOn(true);
+            /* Подчёркивание ровно по ширине пункта и плавно перетекает к нему */
+            sx.to(m.left);
+            sw.to(m.width);
         });
         ul.addEventListener('pointerleave', function () {
             cur = null;
@@ -267,10 +277,21 @@
             place(activeLink(), true);
         });
         window.addEventListener('resize', function () { cur = null; place(activeLink(), false); });
-        window.addEventListener('hashchange', function () { schedule(90); });
-        ul.addEventListener('click', function (e) { if (linkFrom(e.target)) schedule(170); });
+        window.addEventListener('hashchange', function () { restore(90); });
+        ul.addEventListener('click', function (e) { if (linkFrom(e.target)) restore(170); });
         if ('MutationObserver' in window) {
-            new MutationObserver(function () { schedule(100); }).observe(ul, {
+            /* Следим только за реальными изменениями пунктов (active, скрытие
+               лишних), но НЕ за самим подчёркиванием: его class/style меняются
+               на каждом наведении и раньше сбрасывали пружину назад к активному
+               пункту — из-за этого подводка «скакала туда-сюда». */
+            new MutationObserver(function (muts) {
+                for (var i = 0; i < muts.length; i++) {
+                    var t = muts[i].target;
+                    if (t === drop || drop.contains(t)) continue;
+                    restore(100);
+                    return;
+                }
+            }).observe(ul, {
                 attributes: true, attributeFilter: ['class'], subtree: true
             });
         }

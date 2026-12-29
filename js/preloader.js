@@ -1,7 +1,12 @@
 /* Прелоадер «Титульный лист».
-   Показывает циферблат, словесный знак школы и линейку загрузки: считает
-   прогресс до 100 %, меняет стадии и поднимает «штору» clip-path. Минимальное
-   время показа — 4,2 с (при prefers-reduced-motion — 0,5 с, без анимаций).
+   Показывает циферблат, словесный знак страницы и линейку загрузки: считает
+   прогресс до 100 %, меняет стадии и поднимает «штору» clip-path.
+   • Главная / админка — полный показ 4,2 с, шторка 0,9 с.
+   • Библиотека и форум — собственный короткий титул (0,62 с, шторка 0,44 с):
+     переход с главной на подстраницу быстрый.
+   • Возврат на главную с подстраниц (флаг s73-return-fast в sessionStorage) —
+     главная заставка тоже показывается укороченно (0,68 с, шторка 0,44 с).
+   При prefers-reduced-motion — 0,5 с без анимаций и без шторки.
    Без зависимости от библиотек. */
 (function () {
     'use strict';
@@ -12,15 +17,64 @@
     var body = document.body;
     var mq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
     var reduce = !!(mq && mq.matches);
+    var PAGE = document.documentElement.getAttribute('data-page') || 'main';
+    var isSub = PAGE === 'library' || PAGE === 'forum';
 
-    var MIN_SHOW = reduce ? 500 : 4200;
-    var EXIT = reduce ? 0 : 900;
-    var STAGES = [
-        { at: 0, text: 'Открываем страницу' },
-        { at: 950, text: 'Собираем разделы' },
-        { at: 2000, text: 'Готовим документы' },
-        { at: 3100, text: 'Последние штрихи' }
-    ];
+    var PRESETS = {
+        main: {
+            min: 4200,
+            exit: 900,
+            stages: [
+                { at: 0, text: 'Открываем страницу' },
+                { at: 950, text: 'Собираем разделы' },
+                { at: 2000, text: 'Готовим документы' },
+                { at: 3100, text: 'Последние штрихи' }
+            ]
+        },
+        library: {
+            min: 620,
+            exit: 440,
+            stages: [
+                { at: 0, text: 'Открываем каталог' },
+                { at: 200, text: 'Расставляем книги' },
+                { at: 400, text: 'Готовим читалку' }
+            ]
+        },
+        forum: {
+            min: 620,
+            exit: 440,
+            stages: [
+                { at: 0, text: 'Открываем разделы' },
+                { at: 200, text: 'Собираем темы' },
+                { at: 400, text: 'Готовим обсуждения' }
+            ]
+        }
+    };
+
+    var preset = PRESETS[PAGE] || PRESETS.main;
+    var fast = false;
+    if (!isSub) {
+        try {
+            fast = window.sessionStorage.getItem('s73-return-fast') === '1';
+            if (fast) window.sessionStorage.removeItem('s73-return-fast');
+        } catch (e) {}
+    }
+    if (fast) {
+        preset = {
+            min: 680,
+            exit: 440,
+            stages: [
+                { at: 0, text: 'Возвращаемся на главную' },
+                { at: 240, text: 'Собираем разделы' },
+                { at: 430, text: 'Последние штрихи' }
+            ]
+        };
+    }
+    if (isSub || fast) pl.classList.add('is-fast');
+
+    var MIN_SHOW = reduce ? 500 : preset.min;
+    var EXIT = reduce ? 0 : preset.exit;
+    var STAGES = preset.stages;
 
     var stageEl = document.getElementById('plStageText');
     var countEl = document.getElementById('plCount');

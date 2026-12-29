@@ -2545,6 +2545,71 @@ body.pl-lock {
     to { opacity: 1; transform: none; }
 }
 
+/* ---------- Короткий режим (библиотека, форум, возврат на главную) ----------
+   Тот же «Титульный лист», но показан ~0,7 с и с ускоренными входами, чтобы
+   переход с главной на подстраницу и обратно занимал меньше двух секунд. */
+
+.preloader.is-fast {
+    transition: clip-path 0.44s cubic-bezier(0.72, 0, 0.2, 1), visibility 0s linear 0s;
+}
+
+.preloader.is-fast.is-done {
+    transition: clip-path 0.44s cubic-bezier(0.72, 0, 0.2, 1), visibility 0s linear 0.44s;
+}
+
+.preloader.is-fast .pl-dial {
+    animation-duration: 0.7s;
+}
+
+.preloader.is-fast .pl-ring-outer {
+    animation-duration: 0.8s;
+    animation-delay: 0s;
+}
+
+.preloader.is-fast .pl-ring-inner {
+    animation-duration: 0.8s;
+    animation-delay: 0.05s;
+}
+
+.preloader.is-fast .pl-ticks {
+    animation-delay: 0.1s;
+}
+
+.preloader.is-fast .pl-orbit {
+    animation-duration: 0.8s;
+    animation-delay: 0.05s;
+}
+
+.preloader.is-fast .pl-badge {
+    animation-duration: 0.6s;
+    animation-delay: 0.08s;
+}
+
+.preloader.is-fast .pl-badge-num {
+    animation-duration: 0.5s;
+    animation-delay: 0.2s;
+}
+
+.preloader.is-fast .pl-sat {
+    animation-duration: 0.45s;
+    animation-delay: 0.3s;
+}
+
+.preloader.is-fast .pl-sweep {
+    animation-duration: 0.45s;
+    animation-delay: 0.15s;
+}
+
+.preloader.is-fast .pl-w {
+    animation-duration: 0.55s;
+    animation-delay: calc(var(--i, 0) * 35ms + 45ms);
+}
+
+.preloader.is-fast .pl-foot {
+    transition-duration: 0.3s, 0.4s;
+    transition-delay: 0s, 0s;
+}
+
 /* ---------- Уменьшение движения: SMIL-элементы скрываем ---------- */
 
 @media (prefers-reduced-motion: reduce) {

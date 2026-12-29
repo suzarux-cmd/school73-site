@@ -1,0 +1,100 @@
+/* МБОУ «Школа №73» — библиотека и форум: без верхней навигации.
+   Вверху страницы — только кнопка «На Главную» (липкая тонкая полоса),
+   заголовок раздела начинается сразу под ней. Подключается последним
+   только на library.html и forum.html. */
+
+/* ---------- Верхняя полоса с единственной кнопкой ---------- */
+
+.subpage-top {
+    position: sticky;
+    top: 0;
+    z-index: 900;
+    display: flex;
+    justify-content: center;
+    padding: 0.55rem 1.25rem;
+    background: color-mix(in srgb, var(--surface) 88%, transparent);
+    -webkit-backdrop-filter: blur(12px) saturate(1.2);
+    backdrop-filter: blur(12px) saturate(1.2);
+    border-bottom: 1px solid var(--line);
+}
+
+.subpage-top-inner {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    max-width: 1280px;
+}
+
+.subpage-home {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    height: 36px;
+    padding: 0 1rem 0 0.85rem;
+    border-radius: var(--radius, 6px) !important;
+    font-size: 0.82rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    text-decoration: none !important;
+}
+
+.subpage-home svg {
+    width: 16px;
+    height: 16px;
+    flex: 0 0 auto;
+    transition: transform 0.45s var(--mo-spring, cubic-bezier(0.34, 1.56, 0.64, 1));
+}
+
+.subpage-home:hover svg,
+.subpage-home:focus-visible svg {
+    transform: translateX(-3px);
+}
+
+html[data-theme="dark"] .subpage-top {
+    background: color-mix(in srgb, var(--surface) 90%, transparent);
+}
+
+/* ---------- Заголовок раздела без фиксированной шапки ---------- */
+
+html[data-page="library"] .page-hero,
+html[data-page="forum"] .page-hero {
+    padding-top: 1.35rem;
+    padding-bottom: 0.9rem;
+}
+
+/* ---------- Прелоадер подстраниц: короче и со своим наборным знаком ---------- */
+
+html[data-page="library"] .pl-dial,
+html[data-page="forum"] .pl-dial {
+    width: min(64vmin, 330px);
+}
+
+html[data-page="library"] .pl-name,
+html[data-page="forum"] .pl-name {
+    font-size: clamp(1.85rem, 4.4vmin, 2.6rem);
+}
+
+@media (max-width: 480px) {
+    .subpage-top {
+        padding: 0.45rem 1rem;
+    }
+    .subpage-home {
+        height: 40px;
+        font-size: 0.8rem;
+    }
+    html[data-page="library"] .pl-name,
+    html[data-page="forum"] .pl-name {
+        font-size: clamp(1.6rem, 8vw, 2rem);
+    }
+}
+
+/* При уменьшении движения короткий прелоадер подстраниц тоже без анимаций */
+@media (prefers-reduced-motion: reduce) {
+    .subpage-top {
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+    }
+    .subpage-home svg {
+        transition: none;
+    }
+}

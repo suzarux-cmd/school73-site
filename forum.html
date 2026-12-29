@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru" class="js">
+<html lang="ru" class="js" data-page="forum">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -13,6 +13,8 @@
 <link rel="stylesheet" href="css/nav-bar.css">
     <link rel="stylesheet" href="css/official.css">
     <link rel="stylesheet" href="css/motion.css">
+    <link rel="stylesheet" href="css/subpage.css">
+    <link rel="stylesheet" href="css/page-transition.css">
     <script>
       (function() {
         try {
@@ -61,9 +63,9 @@
                     <circle class="pl-ring pl-ring-progress" cx="180" cy="180" r="172" pathLength="1" transform="rotate(-90 180 180)"/>
                 </svg>
             </div>
-            <p class="pl-overline"><span class="pl-w" style="--i:0">Муниципальное</span> <span class="pl-w" style="--i:1">бюджетное</span> <span class="pl-w" style="--i:2">общеобразовательное</span> <span class="pl-w" style="--i:3">учреждение</span></p>
-            <p class="pl-name"><span class="pl-w" style="--i:4">Школа</span> <span class="pl-w" style="--i:5">№73</span></p>
-            <p class="pl-place"><span class="pl-w" style="--i:6">г. о. Самара</span><span class="pl-sep"></span><span class="pl-w" style="--i:7">с 1960 года</span></p>
+            <p class="pl-overline"><span class="pl-w" style="--i:0">МБОУ</span> <span class="pl-w" style="--i:1">«Школа</span> <span class="pl-w" style="--i:2">№73»</span> <span class="pl-w" style="--i:3">· г. о. Самара</span></p>
+            <p class="pl-name"><span class="pl-w" style="--i:4">Онлайн-форум</span></p>
+            <p class="pl-place"><span class="pl-w" style="--i:5">Школьное сообщество</span></p>
         </div>
         <div class="pl-foot" aria-hidden="true">
             <div class="pl-foot-row">
@@ -76,38 +78,18 @@
     <script src="js/preloader.js"></script>
     <!-- preloader:end -->
     <script src="js/bg-video.js" defer></script>
-<!-- nav:start -->
-    <nav id="siteNav" aria-label="Основная навигация">
-        <div class="nav-container">
-            <a href="index.html#/home" class="logo" aria-label="МБОУ «Школа №73» — на главную"><svg class="logo-mark" width="34" height="34" viewBox="0 0 40 40" fill="none" aria-hidden="true"><rect x="2" y="2" width="36" height="36" rx="10" fill="#2b2b2b"/><ellipse cx="20" cy="11.6" rx="11.5" ry="4.4" transform="rotate(-16 20 11.6)" stroke="#f6f6f6" stroke-opacity=".6" stroke-width="1.05"/><circle cx="30.9" cy="8.5" r="1.7" fill="#f6f6f6"/><circle cx="9.2" cy="14.6" r="1.05" fill="#f6f6f6" fill-opacity=".85"/><text x="20" y="29.4" text-anchor="middle" font-family="Onest, 'Segoe UI', Arial, sans-serif" font-weight="700" font-size="16.5" letter-spacing="-0.5" fill="#f6f6f6">73</text></svg><span class="logo-text"><b>Школа 73</b><i>г.о. Самара</i></span></a>
-            <ul class="nav-links" id="navLinks">
-                <li><a href="index.html#/home">Главная</a></li>
-                <li><a href="index.html#/about">О школе</a></li>
-                <li><a href="index.html#/history">История и люди</a></li>
-                <li><a href="index.html#/admission">Прием</a></li>
-                <li><a href="index.html#/life">Школьная жизнь</a></li>
-                <li><a href="index.html#/programs">Образование</a></li>
-                <li><a href="index.html#/parents">Родителям</a></li>
-                <li><a href="index.html#/students">Ученикам</a></li>
-                <li><a href="index.html#/extra">Сервисы</a></li>
-                <li><a href="index.html#/documents">Документы</a></li>
-                <li><a href="index.html#/contacts">Контакты</a></li>
-            </ul>
-            <div class="nav-tools">
-                <button class="nav-tool nav-search-btn" id="navSearchBtn" type="button" aria-label="Поиск по сайту" aria-haspopup="dialog" aria-controls="siteSearchModal" title="Поиск по сайту (Ctrl+K)">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.4-4.4"/></svg>
-                </button>
-                <button class="theme-toggle" id="themeToggle" type="button" aria-pressed="false" title="Включить тёмную тему">
-                    <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>
-                    <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg>
-                </button>
-                <button class="mobile-toggle" id="mobileToggle" type="button" aria-expanded="false" aria-label="Меню">☰</button>
-            </div>
-        </div>
-    </nav>
-    <!-- nav:end -->
+<!-- subpage-top:start -->
+<div class="subpage-top">
+    <div class="subpage-top-inner">
+        <a class="btn subpage-home" href="index.html#/home">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M19 12H5"/><path d="M11 18l-6-6 6-6"/></svg>
+            <span>На Главную</span>
+        </a>
+    </div>
+</div>
+<!-- subpage-top:end -->
 
-    <div class="page" id="forumPage">
+<div class="page" id="forumPage">
 <header class="page-hero">
             <span class="hero-sub">Школьное сообщество</span>
             <h1>Онлайн-форум</h1>
@@ -203,11 +185,11 @@
     <script src="js/site-track.js" defer></script>
     <script src="js/site-auth.js" defer></script>
     <script src="js/site-profile.js" defer></script>
-    <script src="js/notify-bell.js" defer></script>
     <script src="js/main.js" defer></script>
     <script src="js/site-extras.js" defer></script>
     <script src="js/site-search.js" defer></script>
     <script src="js/forum.js" defer></script>
 <script src="js/motion.js" defer></script>
+<script src="js/page-transition.js" defer></script>
 </body>
 </html>
