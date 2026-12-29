@@ -231,6 +231,27 @@ redesigned-school/
 - Фоновые видео `assets/video/light-bg.mp4` и `assets/video/dark-bg.mp4` и их постеры `assets/img/bg-light-poster.jpg`, `assets/img/bg-dark-poster.jpg` (кадры из этих же роликов) предоставлены для сайта школы.
 - Остальные фотографии и изображения — материалы сайта школы.
 
+## История версий
+
+Все версии сайта — в разделе [Releases](https://github.com/suzarux-cmd/school73-site/releases) и [тегах](https://github.com/suzarux-cmd/school73-site/tags). Старые и первые версии проекта из предыдущих чатов собраны в ветке [`history`](https://github.com/suzarux-cmd/school73-site/tree/history) — 13 снимков (`v0.1` … `v0.13`), описание — в [VERSIONS.md](VERSIONS.md).
+
+| Версия | Дата | Что это |
+| --- | --- | --- |
+| `v1.0` | 29.12.2026 | Текущая версия сайта (ветка `main`) |
+| [`v0.1-library-flask`](https://github.com/suzarux-cmd/school73-site/releases/tag/v0.1-library-flask) | 2026-10-06 | school-library — первый Flask-прототип онлайн-библиотеки |
+| [`v0.2-library-ui`](https://github.com/suzarux-cmd/school73-site/releases/tag/v0.2-library-ui) | 2026-10-06 | UI-прототип библиотеки (одностраничная тема) |
+| [`v0.3-library-0.1.3`](https://github.com/suzarux-cmd/school73-site/releases/tag/v0.3-library-0.1.3) | 2026-10-06 | school-library v0.1.3 |
+| [`v0.4-library-0.1.4`](https://github.com/suzarux-cmd/school73-site/releases/tag/v0.4-library-0.1.4) | 2026-10-06 | school-library v0.1.4 |
+| [`v0.5-library-0.1.5`](https://github.com/suzarux-cmd/school73-site/releases/tag/v0.5-library-0.1.5) | 2026-10-06 | school-library v0.1.5.0 Cookie |
+| [`v0.6-library-deploy`](https://github.com/suzarux-cmd/school73-site/releases/tag/v0.6-library-deploy) | 2026-11-03 | school-library v0.1.4.1 — деплой и админ-консоль |
+| [`v0.7-library-release-1.0`](https://github.com/suzarux-cmd/school73-site/releases/tag/v0.7-library-release-1.0) | 2026-11-03 | Библиотека №73 — Release v1.0 (ранняя сборка) |
+| [`v0.8-library-73`](https://github.com/suzarux-cmd/school73-site/releases/tag/v0.8-library-73) | 2026-11-03 | Библиотека №73 (lib73): книги, форум, новости, заметки и выделения |
+| [`v0.9-library-1.0-final`](https://github.com/suzarux-cmd/school73-site/releases/tag/v0.9-library-1.0-final) | 2026-11-04 | Библиотека №73 — Release v1.0 (финальная сборка) |
+| [`v0.10-site-prototype`](https://github.com/suzarux-cmd/school73-site/releases/tag/v0.10-site-prototype) | 2026-12-19 | Прототип официального сайта школы №73 |
+| [`v0.11-redesign-early`](https://github.com/suzarux-cmd/school73-site/releases/tag/v0.11-redesign-early) | 2026-12-20 | redesigned-school — ранний редизайн (до ассетов) |
+| [`v0.12-redesign-v1`](https://github.com/suzarux-cmd/school73-site/releases/tag/v0.12-redesign-v1) | 2026-12-22 | redesigned-school v1 — оригинал до редизайна 27.12.2026 |
+| [`v0.13-redesign-minimal`](https://github.com/suzarux-cmd/school73-site/releases/tag/v0.13-redesign-minimal) | 2026-12-22 | redesigned-school-minimal — минималистичный вариант |
+
 ## Лицензия
 
 Учебный проект школы. Материалы сайта (тексты, фотографии, документы) принадлежат МБОУ «Школа №73» г. о. Самара.
